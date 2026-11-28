@@ -408,7 +408,7 @@ export const DESIGN: Entry[] = [
     id: "role",
     q: "What kind of role are you looking for?",
     a: [
-      "UI/UX and product design — and I'm open to both internships and early-grad roles.",
+      "UI/UX and product design — and I'm open to both internships and early-career roles.",
       "If you're excited about thoughtful, behavior-driven design and building things that make an impact, let's connect — I'd love to talk.",
     ],
     keywords: [
@@ -431,7 +431,7 @@ export const DESIGN: Entry[] = [
     q: "When do you graduate?",
     a: [
       "2027! I'm at UC Davis finishing UI/UX Design and Psychology.",
-      "I'm looking at both internships and early-grad roles, so my timing is pretty flexible — if something lines up sooner, let's talk.",
+      "I'm looking at both internships and early-career roles, so my timing is pretty flexible — if something lines up sooner, let's talk.",
     ],
     keywords: [
       "when do you graduate",

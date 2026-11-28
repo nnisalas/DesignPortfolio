@@ -662,7 +662,7 @@ export default function HeroVisuals() {
             stagger={0.04}
             style={{ margin: "var(--space-paragraph) 0 0", textWrap: "balance" }}
           >
-            Seeking Product &amp; UX Design early grad and internship roles in SaaS and B2C
+            Seeking Product &amp; UX Design early career and internship roles in SaaS and B2C
           </RevealText>
         </div>
       </div>

@@ -224,7 +224,7 @@ export default function CityscapeFooter() {
             </a>
           </p>
           <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0" }}>
-            Open to Product and UX Design early grad and intern roles
+            Open to Product and UX Design early career and intern roles
           </p>
           <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0", fontSize: "var(--label-size)", lineHeight: "var(--label-line)", fontWeight: "var(--weight-medium)", letterSpacing: "var(--label-tracking)", color: "var(--footer-mut)" }}>
             Last updated {LAST_UPDATED}
