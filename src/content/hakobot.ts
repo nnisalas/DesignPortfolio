@@ -48,11 +48,27 @@
    gets a real answer instead of the fallback.
    ============================================================= */
 
+/** A photo shown under an answer. Every one of these is already on the
+ *  site somewhere -- the About Me snippets, the work cards -- so the bot
+ *  is showing you the same things, not a second set to keep in sync. */
+export type Shot = {
+  src: string;
+  alt: string;
+  caption: string;
+};
+
 export type Entry = {
   id: string;
   q: string;
   a: string[];
   keywords: string[];
+  /** Optional photos, shown under the reply once it has finished typing.
+   *  Two or more become a swipeable strip; one fills the bubble. */
+  shots?: Shot[];
+  /** Width ÷ height of this entry's photos, so the strip crops nothing.
+   *  The About Me snapshots are all 5:6, which is the default; the work
+   *  covers and the wide group shots set their own. */
+  shotAr?: number;
 };
 
 /* ---------------- About Design ---------------- */
@@ -157,6 +173,24 @@ export const DESIGN: Entry[] = [
       "what should i look at",
       "best work",
     ],
+    shotAr: 1.39,
+    shots: [
+      {
+        src: "/assets/cover-threadit.webp",
+        alt: "A neatly organized closet of hanging clothes, shoes, and storage bins",
+        caption: "Threadit",
+      },
+      {
+        src: "/assets/cover-dicircle.webp",
+        alt: "The di.circle My Connections screen, showing community member cards with their relationship states",
+        caption: "di.circle",
+      },
+      {
+        src: "/assets/cover-triceratops.webp",
+        alt: "The Triceratops Club site homepage, showing the hero banner and Our Mission section",
+        caption: "Triceratops Club",
+      },
+    ],
   },
   {
     id: "collab",
@@ -224,6 +258,14 @@ export const DESIGN: Entry[] = [
       "consistency",
       "reusable",
       "pattern library",
+    ],
+    shotAr: 1.21,
+    shots: [
+      {
+        src: "/assets/tri-uikit.webp",
+        alt: "The Triceratops UI kit: desktop button styles, a typography scale for desktop and mobile, and the color palette",
+        caption: "The Triceratops UI kit",
+      },
     ],
   },
   {
@@ -403,6 +445,14 @@ export const DESIGN: Entry[] = [
       "hackdavis",
       "design interactive",
     ],
+    shotAr: 1,
+    shots: [
+      {
+        src: "/assets/about/di-workshop.webp",
+        alt: "Nathan and his co-lead Alyse running a workshop from the front of a classroom",
+        caption: "Leading a workshop with my co-lead (Alyse)!",
+      },
+    ],
   },
   {
     id: "role",
@@ -491,6 +541,18 @@ export const NATHAN: Entry[] = [
       // Apostrophes are stripped before matching, so this is "you're".
       "when youre not designing",
     ],
+    shots: [
+      {
+        src: "/assets/about/fun-3.webp",
+        alt: "Friends posing at a garden and outside a cafe called JANDii",
+        caption: "Cafe hopping!",
+      },
+      {
+        src: "/assets/about/food-1.webp",
+        alt: "Two bento boxes and iced drinks on a red picnic blanket",
+        caption: "Komeya No Bento in SF!",
+      },
+    ],
   },
   {
     id: "fun",
@@ -509,6 +571,25 @@ export const NATHAN: Entry[] = [
       "weekend",
       "games",
       "play",
+    ],
+    // In the order the answer names them, so the photos read as the
+    // sentence rather than as a gallery bolted underneath it.
+    shots: [
+      {
+        src: "/assets/about/fun-2.webp",
+        alt: "A mahjong wall built up on a wooden table mid-game",
+        caption: "I love mahjong!",
+      },
+      {
+        src: "/assets/about/fun-3.webp",
+        alt: "Friends posing at a garden and outside a cafe called JANDii",
+        caption: "Cafe hopping!",
+      },
+      {
+        src: "/assets/about/fun-1.webp",
+        alt: "A six-frame photobooth strip of friends piling in with props",
+        caption: "Photobooths anyone?",
+      },
     ],
   },
   {
@@ -582,6 +663,24 @@ export const NATHAN: Entry[] = [
       "recommendations",
       "beli",
     ],
+    // The same three places the answer names, in the same order.
+    shots: [
+      {
+        src: "/assets/about/food-1.webp",
+        alt: "Two bento boxes and iced drinks on a red picnic blanket",
+        caption: "Komeya No Bento in SF!",
+      },
+      {
+        src: "/assets/about/food-2.webp",
+        alt: "A spread of Thai dishes — noodles, curry and broccoli beef — across a table",
+        caption: "Marnee Thai in SF!",
+      },
+      {
+        src: "/assets/about/food-3.webp",
+        alt: "Two bingsu desserts on brass trays, one mango and one ube",
+        caption: "U:Dessert Story in SF & Berkeley!",
+      },
+    ],
   },
   {
     id: "music",
@@ -622,6 +721,24 @@ export const NATHAN: Entry[] = [
       "figma campus",
       "hackdavis",
       "organizations",
+    ],
+    shotAr: 2.77,
+    shots: [
+      {
+        src: "/assets/about/di-community.webp",
+        alt: "The whole Design Interactive cohort filling a lecture room, making a heart shape with their hands",
+        caption: "The best design community ever",
+      },
+      {
+        src: "/assets/about/figma-fof.webp",
+        alt: "A room full of students at the Friends of Figma x Figma @ UCD event",
+        caption: "Friends of Figma x Figma @ UCD!",
+      },
+      {
+        src: "/assets/about/hd-group.webp",
+        alt: "The full HackDavis organizing team on stage under a balloon arch",
+        caption: "HackDavis — stay tuned for 2027!",
+      },
     ],
   },
   {

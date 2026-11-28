@@ -1420,6 +1420,58 @@ html.hb-open .hb-panel {
 .hb-bubble-bot p { margin: 0; }
 .hb-bubble-bot p + p { margin-top: var(--space-paragraph, 14px); }
 
+/* ---- photos under an answer ----
+   A swipeable strip. --hb-ar is the photos' width over their height, set
+   per answer, and it drives both the crop and the card width -- so the
+   strip is a constant 168px tall whatever it is showing, and no photo is
+   cut. A lone photo takes the full bubble instead, since there is
+   nothing to swipe to and the detail is usually the point. */
+.hb-shots {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.hb-shots::-webkit-scrollbar { display: none; }
+.hb-shots:focus-visible {
+  outline: 2px solid var(--hb-ink);
+  outline-offset: 3px;
+  border-radius: 13px;
+}
+/* A bubble carrying photos earns a little more room. Harmless where
+   :has() isn't supported -- the strip just scrolls sooner. */
+.hb-bubble-bot:has(.hb-shots) { max-width: 92%; }
+.hb-shot {
+  flex: none;
+  /* Never wider than 86% of the strip, so the next photo always peeks
+     past the edge. Without the cap the wide group shots filled the
+     bubble exactly and the other two were invisible -- a strip that
+     looks like a single photo gets read as a single photo. */
+  width: min(calc(168px * var(--hb-ar)), 86%);
+  margin: 0;
+  scroll-snap-align: start;
+}
+.hb-shot:only-child { width: 100%; }
+.hb-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--hb-ar);
+  object-fit: cover;
+  border-radius: 12px;
+  /* Holds the space while the photo loads, so the strip doesn't jump. */
+  background: #ececeb;
+}
+.hb-shot figcaption {
+  margin-top: 7px;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
+  color: var(--color-label, #6b7280);
+}
+
 /* Sits at the end of the text while the reply types itself in. Sized in
    em so it tracks the body size, and it leaves with the last character. */
 .hb-caret {

@@ -22,10 +22,22 @@ import {
   findAnswer,
   suggestions,
   type Entry,
+  type Shot,
 } from "@/content/hakobot";
 
 type TabKey = "design" | "nathan";
-type Msg = { key: number; role: "user" | "bot"; text: string[]; fallback?: boolean };
+type Msg = {
+  key: number;
+  role: "user" | "bot";
+  text: string[];
+  fallback?: boolean;
+  shots?: Shot[];
+  shotAr?: number;
+};
+
+/** The default shape of a photo strip: the About Me snapshots are all
+ *  5:6, and they are most of what the bot has to show. */
+const SHOT_AR = 5 / 6;
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "design", label: "About Design" },
@@ -108,6 +120,32 @@ function IconClose() {
   );
 }
 
+/** Photos under an answer. A strip rather than a stack: three portraits
+ *  stacked would be nearly a thousand pixels of scrolling for one reply,
+ *  and these are glanceable things, not figures to study. Height is
+ *  constant and width follows the ratio, so nothing is cropped. */
+function Shots({ shots, ar }: { shots: Shot[]; ar: number }) {
+  return (
+    <div
+      className="hb-shots"
+      style={{ ["--hb-ar" as string]: String(ar) }}
+      role="group"
+      aria-label={shots.length > 1 ? `${shots.length} photos, scrollable` : "Photo"}
+      /* A region you can only reach by dragging is a region a keyboard
+         can't reach. One photo doesn't scroll, so it stays out of the
+         tab order rather than being a stop that does nothing. */
+      tabIndex={shots.length > 1 ? 0 : undefined}
+    >
+      {shots.map((s) => (
+        <figure key={s.src} className="hb-shot">
+          <img src={s.src} alt={s.alt} loading="lazy" decoding="async" draggable={false} />
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 function IconUser() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -185,6 +223,18 @@ export default function HakoBot() {
     return () => cancelAnimationFrame(raf);
   }, [typing]);
 
+  /* The photo strip and the suggestion chips both appear the moment the
+     typing stops, which can add a few hundred pixels at once. Follow it
+     down -- but only for a reader who was already at the bottom. */
+  useEffect(() => {
+    if (typing) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 460) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
+  }, [typing]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -224,7 +274,10 @@ export default function HakoBot() {
         setThinking(false);
         const text = hit ? hit.a : FALLBACK;
         const key = ++seq.current;
-        setMsgs((m) => [...m, { key, role: "bot", text, fallback: !hit }]);
+        setMsgs((m) => [
+          ...m,
+          { key, role: "bot", text, fallback: !hit, shots: hit?.shots, shotAr: hit?.shotAr },
+        ]);
         setRevealed(0);
         setTyping({ key, total: text.reduce((n, p) => n + p.length, 0) });
         if (hit) setAsked((a) => (a.includes(hit.id) ? a : [...a, hit.id]));
@@ -351,12 +404,20 @@ export default function HakoBot() {
                   {(() => {
                     const live = typing?.key === m.key;
                     const paras = live ? sliceParagraphs(m.text, revealed) : m.text;
-                    return paras.map((p, i) => (
-                      <p key={i}>
-                        {p}
-                        {live && i === paras.length - 1 && <span className="hb-caret" aria-hidden="true" />}
-                      </p>
-                    ));
+                    return (
+                      <>
+                        {paras.map((p, i) => (
+                          <p key={i}>
+                            {p}
+                            {live && i === paras.length - 1 && <span className="hb-caret" aria-hidden="true" />}
+                          </p>
+                        ))}
+                        {/* Held back until the typing finishes, like the
+                            suggestion chips: photos appearing mid-sentence
+                            would shove the words the reader is on. */}
+                        {!live && m.shots && <Shots shots={m.shots} ar={m.shotAr ?? SHOT_AR} />}
+                      </>
+                    );
                   })()}
                 </div>
               </div>
