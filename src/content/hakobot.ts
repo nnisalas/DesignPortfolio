@@ -162,7 +162,7 @@ export const DESIGN: Entry[] = [
     id: "collab",
     q: "How do you work with PMs and engineers?",
     a: [
-      "Cross-functionally, and as early as I can! Right now I'm UI/UX Lead at HackDavis, where I direct the early product mapping, goals, and competitive research for my design team.",
+      "Cross-functionally, and as early as I can! Right now I'm Creative Director and Design Lead at HackDavis, where I direct the early product mapping, goals, and competitive research for my design team.",
       "I talk to the dev lead before anything gets designed — goals, technical constraints, deadlines — so we're not discovering a limitation three screens in. My PM equivalents have mostly been design mentors, and the rhythm is the same either way: agree on what we're solving before anyone opens Figma.",
     ],
     keywords: [
@@ -188,7 +188,7 @@ export const DESIGN: Entry[] = [
     q: "How do you hand off to developers?",
     a: [
       "I treat handoff as a conversation, not a delivery! It keeps going after the files are sent, and it usually means another round of iteration once the first questions come back.",
-      "At HackDavis I had my designers annotate the specific interactions and what each one actually does, so nothing has to be guessed at. We also built design system components and assets with usage cases, under our Creative Director — so what gets handed over isn't just screens, it's the pieces to rebuild them.",
+      "At HackDavis I had my designers annotate the specific interactions and what each one actually does, so nothing has to be guessed at. I also had the team build design system components and assets with usage cases — so what gets handed over isn't just screens, it's the pieces to rebuild them.",
     ],
     keywords: [
       "hand off",
