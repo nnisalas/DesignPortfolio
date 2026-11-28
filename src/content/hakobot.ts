@@ -114,7 +114,10 @@ export const DESIGN: Entry[] = [
       "design process",
       "your process",
       "how do you work",
-      "workflow",
+      // "your workflow", not "workflow": the bare word matched the token
+      // "work" by prefix, so "are you open to remote work" and "do you
+      // want to work at a startup" were both answered with the process.
+      "your workflow",
       "approach",
       "methodology",
       "steps",
@@ -135,7 +138,17 @@ export const DESIGN: Entry[] = [
       "projects",
       "case study",
       "case studies",
-      "work",
+      // Phrases, not a bare "work": that one word was eating "is your
+      // work accessible", "how do you work with engineers" and "how
+      // would you know if a design worked", and answering all three
+      // with the same three-line project summary.
+      // Not a bare "your work" either -- it swallowed "is your work
+      // accessible". Every phrase here has to be an ASK to see it.
+      "see your work",
+      "can i see your work",
+      "look at your work",
+      "show me your work",
+      "work have you done",
       "portfolio",
       "threadit",
       "dicircle",
@@ -143,6 +156,192 @@ export const DESIGN: Entry[] = [
       "triceratops",
       "what should i look at",
       "best work",
+    ],
+  },
+  {
+    id: "collab",
+    q: "How do you work with PMs and engineers?",
+    a: [
+      "Cross-functionally, and as early as I can! Right now I'm UI/UX Lead at HackDavis, where I direct the early product mapping, goals, and competitive research for my design team.",
+      "I talk to the dev lead before anything gets designed — goals, technical constraints, deadlines — so we're not discovering a limitation three screens in. My PM equivalents have mostly been design mentors, and the rhythm is the same either way: agree on what we're solving before anyone opens Figma.",
+    ],
+    keywords: [
+      "work with engineers",
+      "work with developers",
+      "work with pms",
+      "work with a pm",
+      "work with product managers",
+      "cross functional",
+      "crossfunctional",
+      "collaborate",
+      "collaboration",
+      "engineers",
+      "developers",
+      "stakeholders",
+      "product manager",
+      "pms",
+      "pm",
+    ],
+  },
+  {
+    id: "handoff",
+    q: "How do you hand off to developers?",
+    a: [
+      "I treat handoff as a conversation, not a delivery! It keeps going after the files are sent, and it usually means another round of iteration once the first questions come back.",
+      "At HackDavis I had my designers annotate the specific interactions and what each one actually does, so nothing has to be guessed at. We also built design system components and assets with usage cases, under our Creative Director — so what gets handed over isn't just screens, it's the pieces to rebuild them.",
+    ],
+    keywords: [
+      "hand off",
+      "handoff",
+      "hand it off",
+      "dev handoff",
+      "developer handoff",
+      "annotate",
+      "annotation",
+      "annotations",
+      "redlines",
+      "specs",
+      "spec",
+      "documentation for developers",
+    ],
+  },
+  {
+    id: "design-systems",
+    q: "What's your experience with design systems?",
+    a: [
+      "Growing, and it's become one of my favorite parts of the job — most recently as Design Systems Lead on the Triceratops Club site, building a 0 → 1 UI kit six designers worked from.",
+      "When I'm making components and variants I keep tying them back to the research and the project goal, with my team in the loop, so the system stays a tool and not a museum.",
+      "Then I document the usage cases — color, type styles, when to reach for what. That's the part that actually keeps it consistent once other people start building from it.",
+    ],
+    keywords: [
+      "design system",
+      "design systems",
+      "ui kit",
+      "component library",
+      "components",
+      "variants",
+      "tokens",
+      "consistency",
+      "reusable",
+      "pattern library",
+    ],
+  },
+  {
+    id: "accessibility",
+    q: "Do you design for accessibility?",
+    a: [
+      "WCAG AA as my baseline, always.",
+      "And I start it well before color. In early wireframing I'm mapping flows and navigation so the structure itself is accessible — tap targets big enough to actually hit, a logical order to move through, nothing that only works if you can see it.",
+    ],
+    keywords: [
+      "accessibility",
+      "accessible",
+      "a11y",
+      "wcag",
+      "screen reader",
+      "color contrast",
+      "tap target",
+      "tap targets",
+      "inclusive design",
+      "disabilities",
+    ],
+  },
+  {
+    id: "mobile-desktop",
+    q: "How do you design for mobile vs desktop?",
+    a: [
+      "Mobile-first, because the constraint is useful! Starting small forces me to decide what actually matters on a screen instead of fitting everything on it.",
+      "On mobile I design for quick, focused tasks — no density, no clutter, nobody should open a screen and get hit with everything at once. Desktop gives me room to lean into denser information and data, but the accessibility thinking doesn't get to relax just because there's more space.",
+    ],
+    keywords: [
+      "mobile vs desktop",
+      "mobile first",
+      "mobile",
+      "desktop",
+      "responsive",
+      "breakpoints",
+      "small screen",
+      "screen sizes",
+      "app vs web",
+    ],
+  },
+  {
+    id: "type-color",
+    q: "How do you approach type and color?",
+    a: [
+      "My favorite part of any project, genuinely!",
+      "Typography is how I build hierarchy — a consistent type scale, real contrast between the weights — so someone can scan a page and find the thing that matters without reading all of it.",
+      "Color I keep simple and functional, because too many colors and nothing reads. I use semantic tokens for things like alerts and primary CTAs, so the color is telling you where to look and what to click rather than just decorating.",
+    ],
+    keywords: [
+      "type and color",
+      "typography",
+      "typeface",
+      "typefaces",
+      "fonts",
+      "font",
+      "type scale",
+      // Just "color", never "colors" too: a keyword and its own plural
+      // both score on one typed word, and the double count was beating
+      // the accessibility entry's "color contrast" phrase. Prefix
+      // matching already catches the plural on its own.
+      "color",
+      "colour",
+      "palette",
+      "hierarchy",
+      "visual hierarchy",
+      "semantic tokens",
+    ],
+  },
+  {
+    id: "metrics",
+    q: "How do you measure success?",
+    a: [
+      "Honestly? I haven't had hands-on experience measuring live metrics yet — so here's how I'd go about it.",
+      "I'd align with the PM, the stakeholders and my design team on what success even means before exploring any solutions, not after. Then pick the measure that matches the actual goal: task completion rate for a flow, conversion for something like a simplified onboarding.",
+      "There's a worked version of this in the di.circle case study — a metric per design moment, since it was a cohort prototype with no live usage data to point at.",
+    ],
+    keywords: [
+      "measure success",
+      "how do you measure",
+      "measure impact",
+      "metrics",
+      "metric",
+      "kpi",
+      "kpis",
+      "success",
+      "measurement",
+      "track results",
+      "north star",
+      // Normalisation turns "A/B" into "a b", and the single letters are
+      // then dropped as too short -- so this has to be a phrase.
+      "a b test",
+      "split test",
+      "if it worked",
+      "design worked",
+      "know it worked",
+    ],
+  },
+  {
+    id: "code",
+    q: "Do you code?",
+    a: [
+      "Not by hand! But I have a solid grasp of HTML, CSS, and how frontend components are structured.",
+      "Mostly that shows up as not handing developers something unbuildable. I know why responsive layouts matter, I keep my files organized, and I try to make sure what I design is realistic to actually build.",
+      "This site is the exception — I built it, with AI doing the typing.",
+    ],
+    keywords: [
+      "do you code",
+      "can you code",
+      "write code",
+      "html",
+      "css",
+      "javascript",
+      "frontend",
+      "front end",
+      "coding",
+      "technical",
+      "developer yourself",
     ],
   },
   {
@@ -209,7 +408,7 @@ export const DESIGN: Entry[] = [
     id: "role",
     q: "What kind of role are you looking for?",
     a: [
-      "I'm seeking full-time Product & UX Design roles!",
+      "UI/UX and product design — and I'm open to both internships and early-grad roles.",
       "If you're excited about thoughtful, behavior-driven design and building things that make an impact, let's connect — I'd love to talk.",
     ],
     keywords: [
@@ -225,6 +424,48 @@ export const DESIGN: Entry[] = [
       "position",
       "work with you",
       "hire",
+    ],
+  },
+  {
+    id: "graduation",
+    q: "When do you graduate?",
+    a: [
+      "2027! I'm at UC Davis finishing UI/UX Design and Psychology.",
+      "I'm looking at both internships and early-grad roles, so my timing is pretty flexible — if something lines up sooner, let's talk.",
+    ],
+    keywords: [
+      "when do you graduate",
+      "graduate",
+      "graduating",
+      "graduation",
+      "class of",
+      "2027",
+      "finish school",
+      "when can you start",
+      "start date",
+      // No "timeline": it caught the bare word "time" by prefix, so
+      // "tell me about a time you were wrong" was answered with a
+      // graduation year.
+    ],
+  },
+  {
+    id: "relocation",
+    q: "Would you relocate?",
+    a: [
+      "Yes — anywhere in the US!",
+      "SF is home and I'm up at Davis for school, but I'm not tied to the Bay for the right team. Happy to go where the interesting work is.",
+    ],
+    keywords: [
+      "relocate",
+      "relocating",
+      "relocation",
+      "willing to move",
+      "would you move",
+      "move for a job",
+      "open to moving",
+      "where would you work",
+      "can you work in",
+      "able to work in",
     ],
   },
 ];
@@ -288,7 +529,9 @@ export const NATHAN: Entry[] = [
       "sf",
       "bay area",
       "hometown",
-      "relocate",
+      // "relocate" moved to the `relocation` entry: "where are you from"
+      // and "would you move" are different questions with different
+      // answers, and this entry only answers the first one.
     ],
   },
   {
@@ -308,8 +551,10 @@ export const NATHAN: Entry[] = [
       "uc davis",
       "davis",
       "degree",
-      "graduate",
       "student",
+      // "graduate" deliberately lives on the `graduation` entry instead:
+      // "when do you graduate" was being answered with the major and the
+      // year in school, never with the date the asker wanted.
       // A phrase, not a bare "year": that caught "what year is it" and
       // answered it with a degree, which is exactly the kind of
       // confidently-wrong reply the fallback exists to prevent.
@@ -393,7 +638,10 @@ export const NATHAN: Entry[] = [
       "called",
       "why hako",
       "username",
-      "handle",
+      // "your handle", not "handle": the bare word answered "how do you
+      // handle ambiguity" and "how do you handle feedback" with the
+      // story behind the bot's name.
+      "your handle",
       "who are you",
       /* Deliberately NOT "what are you": it is a prefix of "what are you
          studying", "what are you working on", "what are you looking for"
@@ -449,6 +697,14 @@ const STOP = new Set([
   "would", "should", "like", "have", "has", "had", "any", "some", "so", "im",
   "hey", "hi", "hello", "please", "thanks", "thank", "us", "we", "be", "been",
   "get", "got", "there", "here", "from", "into", "out", "up", "down", "just",
+  /* "work" carries no signal on a design portfolio -- it turns up in
+     "remote work", "work on", "work at a startup", "work you can't
+     show" -- and because it is exactly four letters it prefix-matched
+     every keyword beginning with it ("workflow", "workshops"), handing
+     those questions to the process and leadership answers. The phrases
+     that need it ("work with engineers", "see your work") are matched
+     against the raw text, so they are unaffected. */
+  "work",
 ]);
 
 export function normalize(s: string): string {
