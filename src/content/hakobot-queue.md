@@ -15,18 +15,20 @@ falls through to "that one's not in my head yet" (or lands somewhere wrong).
 
 ---
 
-## 1. Hiring logistics — the recruiter block
+## ✅ Written and live (28 Nov)
 
-The biggest hole. Someone deciding whether to email you asks these first.
+Graduation · relocation · what role · working with PMs and engineers ·
+developer handoff · design systems · accessibility · mobile vs desktop ·
+type and color · measuring success · do you code.
 
-**When do you graduate?**
-> _currently answered by "What are you studying?", which says 5th year but never gives a date_
+What's left in those three groups:
 
-**When can you start?**
+---
 
-**Are you open to relocating?**
+## 1. Hiring logistics — still open
 
 **Are you open to remote work / hybrid?**
+> _the relocation answer covers "would you move", not this_
 
 **Do you need visa sponsorship?**
 
@@ -39,27 +41,20 @@ The biggest hole. Someone deciding whether to email you asks these first.
 
 **What kind of product do you want to work on?**
 
-**Have you done an internship?**
+**Have you done an internship before?**
+> _different from "are you looking for one", which is answered_
 
 **Why should we hire you?**
-> _currently routes to the contact answer, which reads as dodging_
+> _still routes to the contact answer, which reads as dodging_
 
 **What's your biggest weakness?**
 
 ---
 
-## 2. Working with other people
-
-Nothing in the bank covers collaboration, and this is most of a PM screen.
-
-**How do you work with engineers?**
-
-**How do you hand off designs?**
-> _currently routes to "Why are you called HakoBot?"_
-
-**How do you work with PMs?**
+## 2. Working with other people — still open
 
 **What happens when a stakeholder disagrees with you?**
+> _lands on the cross-functional answer; close, but it isn't the question_
 
 **How do you take feedback?**
 
@@ -68,7 +63,6 @@ Nothing in the bank covers collaboration, and this is most of a PM screen.
 **Tell me about a time you were wrong**
 
 **How do you handle ambiguity?**
-> _currently routes to "Why are you called HakoBot?"_
 
 **How do you prioritize?**
 
@@ -76,29 +70,9 @@ Nothing in the bank covers collaboration, and this is most of a PM screen.
 
 ---
 
-## 3. Craft specifics
-
-"What's your process" is answered. The follow-ups aren't.
-
-**Do you think about accessibility?**
-
-**How do you design for mobile vs desktop?**
-
-**What is a design system to you?**
-> _you led one on Triceratops and it's a selling point — worth its own answer_
-
-**How do you measure success?**
-
-**What metrics do you care about?**
-
-**Do you code?**
-> _a real question now that this site exists_
+## 3. Craft specifics — still open
 
 **Do you write your own copy?**
-
-**How do you choose type?**
-
-**How do you pick colors?**
 
 **How do you think about visual design vs UX?**
 
