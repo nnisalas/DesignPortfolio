@@ -2038,3 +2038,37 @@ html.hb-open .hb-panel {
      floating button does; losing a quarter of the reading measure on
      the pages people actually read is not worth trading for it. */
 }
+
+/* =====================================================================
+   THE HERO PIXEL FIELD
+   =====================================================================
+
+   The layer HeroPixelField portals into #page-wall. The three.js field
+   inside it is PixelField.tsx, unchanged from the train hero.
+
+   Fixed and viewport-sized: the field is a backdrop the page scrolls
+   over, not a band that scrolls with it, and keeping the canvas one
+   viewport tall is also the difference between a drawing buffer of
+   ~1400x800 and one the full height of the home page.
+
+   Starting at --rail-w (0 below the rail breakpoint) so no part of the
+   canvas is drawn under an opaque rail that would hide it anyway.
+
+   z-index:-1 puts it behind the page's content but still in front of
+   the wall's white background -- #page-wall is positioned with a
+   z-index, so it is a stacking context and the negative index cannot
+   escape it to end up behind the wall, where nothing would be visible.
+
+   pointer-events:none: PixelField listens on the window, so the cursor
+   and clicks reach the field without this layer ever intercepting one
+   meant for a link underneath. The bottom edge is clipped from
+   useClipAtFooter, not set here. */
+.pixel-field-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--rail-w);
+  z-index: -1;
+  pointer-events: none;
+}

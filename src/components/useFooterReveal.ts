@@ -47,6 +47,48 @@ export function useRideWithWall(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/* Same measurement as useRideWithWall, spent differently: instead of
+   moving the element up with the wall, this cuts the same number of
+   pixels off its bottom edge.
+
+   For a fixed, full-viewport background layer that is meant to belong to
+   the page rather than to the window, riding up is wrong -- the layer
+   would slide off the top and leave the content it sits behind bare.
+   Clipping keeps it exactly where it is and lets the footer eat into it
+   from below as the wall rises, so the layer ends where the page ends.
+
+   clip-path rather than a height change on purpose: the layer holds a
+   WebGL canvas sized from its own box, so shrinking the box would resize
+   the drawing buffer and squash the scene. Clipping never touches it. */
+export function useClipAtFooter(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const el = ref.current;
+      const wall = document.getElementById("page-wall");
+      if (!el || !wall) return;
+      const risen = Math.max(0, window.innerHeight - wall.getBoundingClientRect().bottom);
+      el.style.clipPath = risen > 0 ? `inset(0 0 ${risen}px 0)` : "";
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    const wall = document.getElementById("page-wall");
+    if (wall && ro) ro.observe(wall);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      ro?.disconnect();
+    };
+  }, [ref]);
+}
+
 export function useFooterReveal(threshold = 48): boolean {
   const [revealed, setRevealed] = useState(false);
 

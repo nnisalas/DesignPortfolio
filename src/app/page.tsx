@@ -2,6 +2,7 @@ import SiteHeader from "@/components/SiteHeader";
 import HomeHero from "@/components/HomeHero";
 import WorkCards from "@/components/WorkCards";
 import SparkleClicks from "@/components/SparkleClicks";
+import HeroPixelField from "@/components/HeroPixelField";
 // import ScrollHighlightIntro from "@/components/ScrollHighlightIntro"; // unmounted -- see below
 // import PixelIntro from "@/components/PixelIntro";   // unmounted -- see below
 // import HeroVisuals from "@/components/HeroVisuals"; // unmounted -- see below
@@ -37,6 +38,13 @@ export default function Home() {
       {/* <Marquee /> */}
       <WorkCards />
       {/* <ScrollHighlightIntro /> */}
+
+      {/* The train hero's 3D pixel field, now behind the whole page --
+          it renders nothing here, portalling its layer into #page-wall
+          instead, for the reasons in the component. HeroVisuals still
+          holds the other copy; the two never run at once, because that
+          component is unmounted. */}
+      <HeroPixelField />
     </div>
   );
 }
