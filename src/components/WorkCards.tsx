@@ -49,25 +49,24 @@ export default function WorkCards() {
   return (
     <section
       id="work"
+      className="page-col"
       style={{
         position: "relative",
         zIndex: 1,
         background: "#ffffff",
-        padding: "clamp(70px,11vh,130px) clamp(16px,3vw,40px) clamp(60px,9vh,110px)",
+        padding: "0 0 clamp(60px,9vh,110px)",
       }}
     >
-      <div style={{ maxWidth: 1340, margin: "0 auto" }}>
+      <div>
+        {/* One column, not the old auto-fit grid. Beside the rail the
+            page is a single reading column, and a card at half of 800px
+            would be smaller than the thumbnails it is trying to sell. */}
         <div
           className="workstack"
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))",
-            // Row gap is deliberately larger than the column gap: once a
-            // third card wraps to a second row, the shared value left it
-            // crowding the card above.
-            gap: "clamp(56px,6vw,88px) clamp(20px,2.4vw,36px)",
-            alignItems: "start",
-            justifyItems: "stretch",
+            display: "flex",
+            flexDirection: "column",
+            gap: "clamp(56px,7vh,96px)",
           }}
         >
           <Link href="/threadit-case-study" data-cursor="view" className="work-card-trigger work-card-link" style={{ display: "block", position: "relative", width: "100%", textDecoration: "none", color: "inherit" }}>

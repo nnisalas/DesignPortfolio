@@ -3,7 +3,6 @@
 import { useState } from "react";
 import SubpageHeader from "@/components/SubpageHeader";
 import CaseStudySidebar from "@/components/CaseStudySidebar";
-import CityscapeFooter from "@/components/CityscapeFooter";
 import Lightbox from "@/components/Lightbox";
 import BeforeAfterToggle from "@/components/BeforeAfterToggle";
 import PhoneVideo from "@/components/PhoneVideo";
@@ -477,7 +476,6 @@ export default function ThreadItCaseStudy() {
         </article>
       </div>
 
-      <CityscapeFooter />
       <Lightbox />
     </div>
   );

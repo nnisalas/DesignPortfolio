@@ -113,6 +113,52 @@
      avoiding. Lines do run to roughly 105 characters here, so the page
      leans on its generous 26px leading to keep them trackable. */
   --measure-case: 53.75rem;    /* 860px */
+
+  /* ---- THE RAIL ----
+     The sticky left navigation. --rail-w is 0 by default and only takes a
+     real width inside the --rail-break query below, so every page can
+     offset itself with one expression (margin-left: var(--rail-w)) that
+     resolves to nothing on a phone, where the top bar is still the nav. */
+  --rail-w: 0px;
+  --rail-pad: 28px;
+
+  /* ---- THE CONTENT COLUMN ----
+     One column for every page body beside the rail. It is left-biased
+     rather than centred, as drawn: the gutter on the left is roughly
+     half the space left on the right, which keeps the text anchored to
+     the rail instead of drifting into the middle of a wide screen. */
+  --page-gutter: clamp(22px, 6vw, 104px);
+  --page-measure: 50rem;       /* 800px */
+}
+
+/* The column itself. Pages opt in with class="page-col"; anything that
+   wants the full width beside the rail (a case study's hero image, the
+   design wall) simply does not.
+
+   Margins, never padding: pages set their own vertical padding inline,
+   and a `padding` shorthand there would wipe out a horizontal value set
+   here. */
+.page-col {
+  max-width: var(--page-measure);
+  margin-left: var(--page-gutter);
+  margin-right: var(--page-gutter);
+}
+@media (min-width: 1080px) {
+  /* Beside the rail there is no need to reserve a matching right gutter:
+     the column keeps its width and the slack falls to the right. */
+  .page-col { margin-right: 0; }
+}
+
+/* The width at which the rail replaces the top bar. Below it the page is
+   not wide enough to give up ~300px and still hold a case study's figures,
+   so SiteHeader / SubpageHeader stay exactly as they were. Written out
+   rather than kept in a variable because a media query cannot read one. */
+@media (min-width: 1080px) {
+  :root { --rail-w: clamp(260px, 21vw, 330px); }
+  /* The one top bar the site has always had, hidden only where the rail
+     takes over. Nothing was deleted -- drop --rail-w to 0 and remove this
+     rule and the old header is the navigation again at every width. */
+  .top-nav { display: none !important; }
 }
 
 @media (min-width: 768px) {
@@ -713,7 +759,14 @@ a:hover .pc-pop { opacity: 1; transform: scale(1) rotate(0deg) !important; }
 
 section[id] { scroll-margin-top: 96px; }
 
-@media (max-width: 1099px) {
+/* Was 1099px, when the case study had the whole window to itself. The
+   rail now takes ~21vw off the same row before the section nav and the
+   article get a look in, so the point where all three stop fitting has
+   moved up by about the rail's width: at 1100px the article was being
+   squeezed to ~465px, narrower than a phone. Below this it drops the
+   section nav and the article takes the full column, which is what it
+   already did on a tablet. */
+@media (max-width: 1280px) {
   #ts-side { display: none !important; }
 }
 
@@ -1165,6 +1218,212 @@ section[id] { scroll-margin-top: 96px; }
   }
   .dw-item-video { border-radius: var(--rm, 0); }
   .dw-item-zoom { transform: scale(var(--sm, var(--s, 1))); }
+}
+
+/* =====================================================================
+   THE RAIL + THE WALL
+   =====================================================================
+
+   Two pieces of one idea. #page-wall is the white surface every page
+   renders onto; the footer is fixed behind it at the bottom of the
+   viewport, and the wall slides up off the footer at the end of the
+   scroll rather than the footer scrolling up into view. The wall
+   therefore needs a real background (otherwise you would read the
+   cityscape through every page) and a bottom margin the height of the
+   footer (otherwise there is nothing left to scroll once the wall ends
+   and the footer can never be reached).
+
+   The rail sits above both, and slides out of the way once the footer
+   is showing -- the cityscape runs the full width, starting under it.
+   ===================================================================== */
+
+#page-wall {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  min-height: 100vh;
+  /* Set from the footer's own measured height; the fallback is roughly a
+     desktop footer, so the page is scrollable even before measurement. */
+  margin-bottom: var(--footer-h, 520px);
+  margin-left: var(--rail-w);
+  transition: margin-left .3s ease;
+}
+
+/* The footer. Two columns: the cityscape on the left, the words on the
+   right. It is HEIGHT-CONSTRAINED on purpose -- fixed to the bottom of
+   the viewport, anything taller than the viewport can only ever show its
+   bottom edge, which is what the old 1400px full-bleed band would have
+   done. Everything inside scales to the box rather than the box growing
+   to fit. */
+#skyline {
+  position: fixed;
+  left: 0;
+  /* Fixed elements ignore body's margin, so the footer reads HakoBot's
+     inset itself to stay flush with the page above it. */
+  right: var(--hb-inset);
+  bottom: 0;
+  z-index: 0;
+  display: flex;
+  align-items: stretch;
+  /* The floor is 470, not 420: at a 760px-tall window 58vh came to 441
+     and the text column needed 446, so the credit line lost its second
+     line off the bottom. 470 clears the tallest the words get. */
+  height: clamp(470px, 58vh, 580px);
+  /* The footer is a fixed box: anything that spilled out of it would
+     paint over the page above rather than extending the footer. */
+  overflow: hidden;
+  transition: right var(--hb-speed) var(--hb-ease), background-color .6s ease, border-color .6s ease;
+}
+
+.foot-city { position: relative; flex: 0 0 43%; overflow: hidden; }
+.foot-sky { position: absolute; inset: 0; }
+/* The city and the water sit at the foot of the column; the sky is
+   simply whatever space is left above them. */
+.foot-stack { position: absolute; left: 0; right: 0; bottom: 0; }
+.foot-sun {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: clamp(44px,4.6vw,78px);
+  height: clamp(44px,4.6vw,78px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform .3s ease;
+}
+
+.foot-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(30px,4.4vh,54px) clamp(24px,3.4vw,56px) clamp(22px,3vh,38px);
+}
+.foot-cols {
+  display: flex;
+  gap: clamp(32px,5vw,78px);
+  margin-top: auto;
+  padding-top: clamp(24px,3.4vh,42px);
+}
+.foot-col { display: flex; flex-direction: column; gap: clamp(9px,1.3vh,13px); }
+.foot-sign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: clamp(18px,2.6vh,32px);
+}
+.foot-px { display: inline-grid; grid-template-columns: repeat(2,1fr); gap: 3px; flex: none; }
+.foot-px img { width: 13px; height: 13px; display: block; }
+
+/* Under the rail breakpoint the two columns will not both fit, so the
+   city becomes a band beneath the words -- the shape the footer had
+   before this layout, just shorter. */
+@media (max-width: 900px) {
+  /* `column` with an explicit order, NOT `column-reverse`. Both put the
+     words above the city, but a reversed column lays its content out
+     from the bottom, so anything that does not fit overflows UPWARD --
+     and the first thing off the top was "Based in San Francisco!" and
+     the email address. This way the words take the height they need and
+     any shortfall comes off the bottom of the scenery instead. */
+  #skyline { flex-direction: column; height: clamp(440px, 86vh, 680px); }
+  .foot-text {
+    order: 1;
+    flex: 0 0 auto;
+    padding: clamp(24px,3vh,34px) clamp(20px,5vw,34px) clamp(14px,1.8vh,22px);
+  }
+  .foot-city { order: 2; flex: 1 1 auto; min-height: 132px; }
+  .foot-cols { margin-top: clamp(20px,2.6vh,30px); padding-top: 0; }
+  .foot-sign { justify-content: flex-start; }
+  .foot-sign p { text-align: left !important; max-width: none; }
+}
+
+.rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 42;
+  display: none;
+  flex-direction: column;
+  width: var(--rail-w);
+  padding: 0 0 calc(var(--rail-pad) + 10px);
+  background: #ffffff;
+  border-right: 1px solid #ececec;
+  font-family: var(--font-family);
+  transition: transform .45s cubic-bezier(.65,0,.35,1);
+}
+@media (min-width: 1080px) { .rail { display: flex; } }
+
+.rail-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: calc(var(--rail-pad) - 4px) var(--rail-pad);
+  margin-bottom: calc(var(--rail-pad) + 6px);
+  border-bottom: 1px solid #ececec;
+  color: var(--color-headline);
+  text-decoration: none;
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--headline-tracking);
+}
+.rail-id img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e3e3e3;
+}
+
+.rail-nav { display: flex; flex-direction: column; gap: 6px; }
+
+.rail-link {
+  position: relative;
+  display: block;
+  /* The left padding leaves room for the square, so an item does not
+     shift sideways when it becomes the current one. */
+  padding: 7px var(--rail-pad) 7px calc(var(--rail-pad) + 18px);
+  color: #b4b4b4;
+  text-decoration: none;
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-regular);
+  transition: color .22s ease;
+}
+.rail-link::before {
+  content: "";
+  position: absolute;
+  left: var(--rail-pad);
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  background: #2f7ff0;
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.rail-link.is-on { color: var(--color-headline); font-weight: var(--weight-medium); }
+.rail-link.is-on::before { opacity: 1; }
+@media (hover: hover) {
+  .rail-link:hover { color: var(--color-headline); }
+  .rail-link:hover::before { opacity: .45; }
+  .rail-link.is-on:hover::before { opacity: 1; }
+}
+
+.rail-contacts { margin-top: auto; padding-top: 30px; }
+.rail-heading {
+  margin: 0 0 6px;
+  padding: 0 var(--rail-pad);
+  color: var(--color-headline);
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--headline-tracking);
 }
 
 /* =====================================================================

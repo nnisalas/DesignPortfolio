@@ -1,6 +1,5 @@
 import SubpageHeader from "@/components/SubpageHeader";
 import CaseStudySidebar, { type SidebarSection } from "@/components/CaseStudySidebar";
-import CityscapeFooter from "@/components/CityscapeFooter";
 import Lightbox from "@/components/Lightbox";
 import RevealPhoneMockup from "@/components/RevealPhoneMockup";
 import CaseStudyVideo from "@/components/CaseStudyVideo";
@@ -174,7 +173,6 @@ export default function TriceratopsCaseStudy() {
         </article>
       </div>
 
-      <CityscapeFooter />
       <Lightbox />
     </div>
   );

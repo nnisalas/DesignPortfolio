@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import SubpageHeader from "@/components/SubpageHeader";
-import CityscapeFooter from "@/components/CityscapeFooter";
 import StickyWall from "@/components/StickyWall";
 
 export const metadata: Metadata = {
@@ -30,7 +29,6 @@ export default function StickiesPage() {
         <StickyWall />
       </main>
 
-      <CityscapeFooter />
     </div>
   );
 }

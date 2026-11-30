@@ -1,24 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import HopLink from "./HopLink";
+import { useFooterReveal } from "./useFooterReveal";
 
 const RESUME_URL = "/resume.pdf";
 
 export default function SubpageHeader() {
-  const [onFooter, setOnFooter] = useState(false);
+  // The footer is fixed behind the page now, so the old
+  // IntersectionObserver on #skyline would report true forever and leave
+  // this bar permanently hidden. useFooterReveal asks the question the
+  // old test was really asking: has the page slid up off the footer yet?
+  const onFooter = useFooterReveal();
 
-  // The header's white glass fill clashes with the footer's dark night
-  // sky, so slide it off-screen while any part of the footer is in view
-  // and bring it back once the user scrolls away from it.
-  useEffect(() => {
-    const footer = document.getElementById("skyline");
-    if (!footer) return;
-    const io = new IntersectionObserver(([entry]) => setOnFooter(entry.isIntersecting), { threshold: 0 });
-    io.observe(footer);
-    return () => io.disconnect();
-  }, []);
 
   const navLinkStyle: React.CSSProperties = { color: "inherit", textDecoration: "none" };
   const hideStyle: React.CSSProperties = {
@@ -33,6 +27,7 @@ export default function SubpageHeader() {
     <>
       <div
         id="ts-header-desktop"
+        className="top-nav"
         style={{
           position: "sticky",
           top: 0,

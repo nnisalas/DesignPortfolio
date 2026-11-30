@@ -1,31 +1,38 @@
 import SiteHeader from "@/components/SiteHeader";
-import HeroVisuals from "@/components/HeroVisuals";
-import ScrollHighlightIntro from "@/components/ScrollHighlightIntro";
-import Marquee from "@/components/Marquee";
+import HomeHero from "@/components/HomeHero";
 import WorkCards from "@/components/WorkCards";
-import CityscapeFooter from "@/components/CityscapeFooter";
+import ScrollHighlightIntro from "@/components/ScrollHighlightIntro";
 import SparkleClicks from "@/components/SparkleClicks";
-// import PixelIntro from "@/components/PixelIntro"; // unmounted for now
+// import PixelIntro from "@/components/PixelIntro";   // unmounted -- see below
+// import HeroVisuals from "@/components/HeroVisuals"; // unmounted -- see below
+// import Marquee from "@/components/Marquee";         // unmounted -- see below
 
 export default function Home() {
   return (
     <div style={{ position: "relative", width: "100%", background: "transparent" }}>
-      {/* Pixel-dissolve loading screen (the blue screen that typed the name
-          and broke into tiles), unmounted for now. Nothing was deleted --
-          src/components/PixelIntro.tsx is untouched, and so is its
-          `pixel-intro-blink` keyframe in globals.css.
+      {/* Three components are on disk and simply not mounted. Nothing was
+          deleted, and each comes back by uncommenting its import above
+          and its line here:
 
-          To bring it back: uncomment the import above and this line, then
-          restore the logo-click replay in SiteHeader.tsx, which is
-          commented out there for the same reason. */}
+            PixelIntro    the blue pixel-dissolve loading screen that
+                          typed the name and broke into tiles. Its
+                          `pixel-intro-blink` keyframe is still in
+                          globals.css, and SiteHeader still carries the
+                          commented-out logo click that replayed it.
+            HeroVisuals   the train-window hero -- the carriage, the
+                          city passing the window, the clouds, the
+                          pixel-trail play area. HomeHero replaces it.
+            Marquee       the scrolling strip between the hero and the
+                          work. The new layout runs the hero straight
+                          into the first card. */}
       {/* <PixelIntro /> */}
       <SiteHeader />
       <SparkleClicks />
-      <HeroVisuals />
-      <Marquee />
+      {/* <HeroVisuals /> */}
+      <HomeHero />
+      {/* <Marquee /> */}
       <WorkCards />
       <ScrollHighlightIntro />
-      <CityscapeFooter />
     </div>
   );
 }

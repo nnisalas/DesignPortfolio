@@ -5,6 +5,8 @@ import "./globals.css";
 // import CustomCursor from "@/components/CustomCursor"; // unmounted for now
 import PageTransition from "@/components/PageTransition";
 import HakoBot from "@/components/HakoBot";
+import SideNav from "@/components/SideNav";
+import CityscapeFooter from "@/components/CityscapeFooter";
 
 // Two weights only, per the type system in globals.css. Kept on
 // next/font rather than the spec's <link> to fonts.googleapis.com:
@@ -54,7 +56,32 @@ export default function RootLayout({
             in src/components/CustomCursor.tsx -- restore by uncommenting this
             line and its import above. */}
         {/* <CustomCursor /> */}
-        <PageTransition>{children}</PageTransition>
+
+        {/* The rail lives outside PageTransition for the same reason
+            HakoBot does, plus one of its own: that wrapper puts a
+            transform on itself during the entrance animation, and a
+            transformed ancestor becomes the containing block for every
+            fixed descendant -- the rail would be dragged along with the
+            page as it slid in. */}
+        <SideNav />
+
+        {/* THE WALL. Every page paints onto this surface, and the footer
+            below is fixed behind it: scrolling to the end slides the wall
+            up off the footer rather than bringing the footer up into
+            view. Both the white background and the bottom margin (the
+            footer's measured height) are in globals.css under THE RAIL +
+            THE WALL -- without the margin there is nothing left to
+            scroll once the wall ends, and the footer is unreachable. */}
+        <div id="page-wall">
+          <PageTransition>{children}</PageTransition>
+        </div>
+
+        {/* Global now, rather than rendered by each page. The reveal only
+            works if the footer is a sibling painted behind the wall, and
+            a per-page copy inside the wall could not be. Design Wall,
+            which never had a footer, now gets one too. */}
+        <CityscapeFooter />
+
         {/* Outside PageTransition on purpose: that wrapper is keyed on the
             pathname and remounts on every navigation, which would throw
             away an open conversation the moment a visitor clicked a link. */}

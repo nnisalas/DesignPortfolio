@@ -1,5 +1,4 @@
 import SubpageHeader from "@/components/SubpageHeader";
-import CityscapeFooter from "@/components/CityscapeFooter";
 import MusicSnippets from "@/components/MusicSnippets";
 import RevealText from "@/components/RevealText";
 import AboutCarousel from "@/components/AboutCarousel";
@@ -290,7 +289,6 @@ export default function AboutMe() {
         </AboutCarousel>
       </main>
 
-      <CityscapeFooter />
     </div>
   );
 }

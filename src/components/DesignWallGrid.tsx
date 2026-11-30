@@ -1,6 +1,5 @@
 "use client";
 
-import CityscapeFooter from "./CityscapeFooter";
 import Lightbox from "./Lightbox";
 
 /**
@@ -336,7 +335,6 @@ export default function DesignWallGrid() {
         </div>
       </div>
 
-      <CityscapeFooter />
       <Lightbox />
     </div>
   );

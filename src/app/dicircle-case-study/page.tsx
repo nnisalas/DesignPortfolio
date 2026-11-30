@@ -3,7 +3,6 @@
 import { useState } from "react";
 import SubpageHeader from "@/components/SubpageHeader";
 import CaseStudySidebar, { type SidebarSection } from "@/components/CaseStudySidebar";
-import CityscapeFooter from "@/components/CityscapeFooter";
 import Lightbox from "@/components/Lightbox";
 import BeforeAfterToggle from "@/components/BeforeAfterToggle";
 import CaseStudyVideo from "@/components/CaseStudyVideo";
@@ -426,7 +425,6 @@ export default function DiCircleCaseStudy() {
         </article>
       </div>
 
-      <CityscapeFooter />
       <Lightbox />
     </div>
   );

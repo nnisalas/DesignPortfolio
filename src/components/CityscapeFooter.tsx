@@ -8,7 +8,7 @@ const RESUME_URL = "/resume.pdf";
 // Bumped by hand whenever a change goes out -- not auto-computed, since a
 // build-time Date() in a client component would drift/mismatch on hydration
 // once a visitor loads the page after the actual deploy.
-const LAST_UPDATED = "November 24, 2026";
+const LAST_UPDATED = "November 29, 2026";
 
 const DAY = { fg: "#1c1f24", mut: "#b3afa3", link: "#3a3d42", accent: "#2f7ff0" };
 const NIGHT = { fg: "#eef2ff", mut: "#93a4dd", link: "#d7e0ff", accent: "#a9c8ff" };
@@ -100,33 +100,36 @@ export default function CityscapeFooter() {
   const sectionRef = useRef<HTMLElement>(null);
   const cityscapeRef = useRef<HTMLDivElement>(null);
 
-  // "Curtain reveal": as the cityscape enters from the bottom of the
-  // viewport it settles the last ~240px with an eased, damped rise.
-  // Scoped to the cityscape wrapper only (a sibling of .footer-text, not
-  // an ancestor) -- animating a transform on the section itself would
-  // give it a non-none transform value permanently (translateY(0) still
-  // counts as "not none"), which reintroduces the bug where the sticky
-  // footer text stops sticking.
+  /* The old "curtain reveal" -- a damped rise as the cityscape entered
+     from the bottom of the viewport -- is gone, and deliberately: the
+     footer is now fixed to the bottom of the viewport and never enters
+     at all. The page slides up off it instead. The effect was a
+     requestAnimationFrame loop on cityscapeRef that eased a translateY
+     over the last ~240px; git history has it if the footer ever goes
+     back to sitting at the end of the document.
+
+     What the footer owes the rest of the layout instead is its own
+     height. #page-wall carries that as its bottom margin -- without it
+     the document ends where the wall ends and the footer can never be
+     scrolled to. Measured rather than guessed, because it changes with
+     the viewport (every size in here is a clamp) and with wrapping. */
   useEffect(() => {
-    const el = cityscapeRef.current;
+    const el = sectionRef.current;
     if (!el) return;
-    let rendered = 0;
-    let raf = 0;
-    const loop = () => {
-      const vh = window.innerHeight;
-      const P = Math.min(vh * 0.28, 240);
-      const untransTop = el.getBoundingClientRect().top - rendered;
-      let prog = (vh - untransTop) / P;
-      prog = Math.max(0, Math.min(1, prog));
-      const ease = 1 - Math.pow(1 - prog, 3);
-      const target = -P * (1 - ease);
-      const next = rendered + (target - rendered) * 0.12;
-      rendered = Math.abs(target - next) < 0.15 ? target : next;
-      el.style.transform = rendered === 0 ? "" : `translateY(${rendered.toFixed(1)}px)`;
-      raf = requestAnimationFrame(loop);
+    const publish = () => {
+      document.documentElement.style.setProperty(
+        "--footer-h",
+        `${Math.round(el.getBoundingClientRect().height)}px`
+      );
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    publish();
+    window.addEventListener("resize", publish);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
+    ro?.observe(el);
+    return () => {
+      window.removeEventListener("resize", publish);
+      ro?.disconnect();
+    };
   }, []);
 
   const C = night ? NIGHT : DAY;
@@ -169,105 +172,31 @@ export default function CityscapeFooter() {
     <section
       ref={sectionRef}
       id="skyline"
-      style={{
-        position: "relative",
-        zIndex: 1,
-        background: night ? "#2A3B77" : "#ffffff",
-        borderTop: `1px solid ${night ? "#1e2c5c" : "#e6e3d9"}`,
-        color: "#2c3036",
-        fontFamily: "var(--font-family)",
-        transition: "background-color .6s ease, border-color .6s ease",
-        ["--footer-fg" as string]: C.fg,
-        ["--footer-mut" as string]: C.mut,
-        ["--footer-link" as string]: C.link,
-        ["--footer-accent" as string]: C.accent,
-      } as React.CSSProperties}
+      style={
+        {
+          /* position / inset / z-index deliberately live in globals.css
+             under THE RAIL + THE WALL, not here: an inline position would
+             win over the stylesheet and the footer would scroll with the
+             page instead of being revealed from behind it. */
+          background: night ? "#2A3B77" : "#ffffff",
+          borderTop: `1px solid ${night ? "#1e2c5c" : "#e6e3d9"}`,
+          color: "#2c3036",
+          fontFamily: "var(--font-family)",
+          ["--footer-fg" as string]: C.fg,
+          ["--footer-mut" as string]: C.mut,
+          ["--footer-link" as string]: C.link,
+          ["--footer-accent" as string]: C.accent,
+        } as React.CSSProperties
+      }
     >
-      {/* TEXT CONTENT */}
-      <div
-        className="footer-text"
-        style={{
-          zIndex: 5,
-          pointerEvents: "none",
-          padding: "clamp(40px,6vw,72px) clamp(28px,6vw,80px) clamp(26px,5vh,52px)",
-          background: night ? "linear-gradient(180deg,#2A3B77 62%,rgba(42,59,119,0))" : "linear-gradient(180deg,#ffffff 62%,rgba(255,255,255,0))",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "clamp(30px,6vw,80px)",
-          justifyContent: "space-between",
-          transition: "background .6s ease",
-        }}
-      >
-        <div style={{ flex: "1 1 360px", minWidth: 260 }}>
-          <RevealText
-            tag="h2"
-            trigger="scroll"
-            variant="words"
-            stagger={0.06}
-            style={{
-              margin: 0,
-              fontFamily: "var(--font-family)",
-              fontSize: "var(--headline-size)",
-              lineHeight: "var(--headline-line)",
-              fontWeight: "var(--weight-medium)",
-              letterSpacing: "var(--headline-tracking)",
-              color: "var(--footer-fg)",
-              transition: "color .5s ease",
-            }}
-          >
-            Based in San Francisco!
-          </RevealText>
-          <p style={footerBody}>
-            Reach out to me at{" "}
-            <a href="mailto:nnisalas710@gmail.com" style={{ pointerEvents: "auto", color: "var(--footer-accent)", textDecoration: "none", fontWeight: "var(--weight-medium)", transition: "color .5s ease" }}>
-              nnisalas710@gmail.com
-            </a>
-          </p>
-          <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0" }}>
-            Open to Product and UX Design early career and intern roles
-          </p>
-          <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0", fontSize: "var(--label-size)", lineHeight: "var(--label-line)", fontWeight: "var(--weight-medium)", letterSpacing: "var(--label-tracking)", color: "var(--footer-mut)" }}>
-            Last updated {LAST_UPDATED}
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: "clamp(36px,6vw,80px)", pointerEvents: "auto", paddingRight: "clamp(0px,4vw,32px)" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(11px,1.6vh,15px)" }}>
-            <span style={colHeadStyle}>Menu</span>
-            <HopLink href="/#work" className="footer-link" style={linkStyle}>My Works</HopLink>
-            <HopLink href="/about-me" className="footer-link" style={linkStyle}>About Me</HopLink>
-            <HopLink href="/design-wall" className="footer-link" style={linkStyle}>Design Wall</HopLink>
-            <HopLink href="/stickies" className="footer-link" style={linkStyle}>Stickies</HopLink>
-            <a href={RESUME_URL} target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
-              {"Resume".split("").map((c, i) => (
-                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
-              ))}
-            </a>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(11px,1.6vh,15px)" }}>
-            <span style={colHeadStyle}>Contacts</span>
-            <a href="https://www.linkedin.com/in/nathan-salas-a55565351" target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
-              {"LinkedIn".split("").map((c, i) => (
-                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
-              ))}
-            </a>
-            <a href="mailto:nnisalas710@gmail.com" className="hoplink footer-link" style={linkStyle}>
-              {"Email".split("").map((c, i) => (
-                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
-              ))}
-            </a>
-            <a href="https://x.com/Hojichakohako" target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
-              {"Twitter/X".split("").map((c, i) => (
-                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
-              ))}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* SKY + CITYSCAPE */}
-      <div ref={cityscapeRef} style={{ position: "relative", width: "100%" }}>
-        {/* SKY BAND */}
-        <div aria-hidden="true" style={{ position: "relative", width: "100%", height: "clamp(170px,20vw,340px)", overflow: "hidden" }}>
+      {/* ---- LEFT: the cityscape, scaled into its own column ----
+          The same sky, clouds, sun/moon, cars, train and water as before.
+          What changed is the frame: it used to be a full-bleed band under
+          the text and roughly 1400px tall, which a fixed footer can only
+          ever show the bottom edge of. Now it is a column, and the city
+          sits at the foot of it with the sky filling whatever is left. */}
+      <div ref={cityscapeRef} className="foot-city">
+        <div className="foot-sky" aria-hidden="true">
           {/* first in the band, so the clouds drift in front of the stars */}
           <StarField opacity={night ? 1 : 0} />
           {CLOUDS.map((cl, i) => (
@@ -308,66 +237,133 @@ export default function CityscapeFooter() {
               }}
             />
           ))}
-          <div
-            role="button"
-            tabIndex={0}
-            title={night ? "Switch to day" : "Switch to night"}
-            aria-label="Toggle day and night"
-            onClick={() => setNight((n) => !n)}
-            onMouseEnter={() => setHoverSun(true)}
-            onMouseLeave={() => setHoverSun(false)}
+        </div>
+
+        {/* The toggle is a sibling of the sky, not a child of it: the sky
+            is aria-hidden, and a control inside it would be hidden from a
+            screen reader along with the scenery. */}
+        <div
+          role="button"
+          tabIndex={0}
+          title={night ? "Switch to day" : "Switch to night"}
+          aria-label="Toggle day and night"
+          onClick={() => setNight((n) => !n)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setNight((n) => !n);
+            }
+          }}
+          onMouseEnter={() => setHoverSun(true)}
+          onMouseLeave={() => setHoverSun(false)}
+          className="foot-sun"
+          style={{ transform: hoverSun ? "translate(-50%,-50%) scale(1.12)" : "translate(-50%,-50%)" }}
+        >
+          <img src="/assets/sun.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+          <img src="/assets/moon.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "auto", height: "134%", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+        </div>
+
+        {/* City + water, pinned to the foot of the column. */}
+        <div className="foot-stack" aria-hidden="true">
+          <div style={{ position: "relative", width: "100%", aspectRatio: "2880 / 1090" }}>
+            <img src="/assets/city-back.webp" alt="" style={{ position: "absolute", left: 0, bottom: "6%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+            <CarLayer src="/assets/car-day.webp" opacity={night ? 0 : 1} />
+            <img src="/assets/city-l2.webp" alt="" style={{ position: "absolute", left: 0, bottom: "13%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+            <img src="/assets/city-l3.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+            <TrainLayer src="/assets/train-day.webp" opacity={night ? 0 : 1} />
+            <img src="/assets/city-front.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+
+            <img src="/assets/night-city-back.webp" alt="" style={{ position: "absolute", left: 0, bottom: "6%", width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+            <CarLayer src="/assets/car-night.webp" opacity={night ? 1 : 0} />
+            <img src="/assets/night-city-l2.webp" alt="" style={{ position: "absolute", left: 0, bottom: "13%", width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+            <img src="/assets/night-city-l3.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+            <TrainLayer src="/assets/train-night.webp" opacity={night ? 1 : 0} />
+            <img src="/assets/night-city-front.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+          </div>
+
+          <div style={{ position: "relative", width: "100%", marginTop: -1 }}>
+            {/* SVG, not WebP: the raster exports were lossy-compressed pixel
+                art, which smeared every hard edge into a 2-4px ramp. */}
+            <img src="/assets/city-reflection.svg" alt="" style={{ display: "block", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
+            <img src="/assets/night-city-reflection.svg" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "auto", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+          </div>
+        </div>
+      </div>
+
+      {/* ---- RIGHT: the words ---- */}
+      <div className="foot-text">
+        <div>
+          <h2
             style={{
-              position: "absolute",
-              top: "40%",
-              left: "47%",
-              transform: hoverSun ? "translate(-50%,-50%) scale(1.12)" : "translate(-50%,-50%)",
-              width: "clamp(48px,6.5vw,96px)",
-              height: "clamp(48px,6.5vw,96px)",
-              cursor: "pointer",
-              pointerEvents: "auto",
-              // Below the text block's gradient (z 5), not above it. Nothing
-              // between here and #skyline creates a stacking context, so this
-              // number is compared against that gradient, not against the
-              // clouds -- at 8 the sun and moon punched through the mist.
-              // Still above the stars (0) and clouds (auto). The gradient is
-              // pointer-events:none, so the toggle stays clickable under it.
-              zIndex: 4,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              transition: "transform .3s ease",
+              margin: 0,
+              fontFamily: "var(--font-family)",
+              fontSize: "var(--display-size)",
+              lineHeight: "var(--display-line)",
+              fontWeight: "var(--weight-medium)",
+              letterSpacing: "var(--display-tracking)",
+              color: "var(--footer-fg)",
+              transition: "color .5s ease",
             }}
           >
-            <img src="/assets/sun.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-            <img src="/assets/moon.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "auto", height: "134%", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+            Based in San Francisco!
+          </h2>
+          <p style={footerBody}>
+            Thanks for visiting! Reach out to me at{" "}
+            <a href="mailto:nnisalas710@gmail.com" style={{ color: "var(--footer-accent)", textDecoration: "none", fontWeight: "var(--weight-medium)", transition: "color .5s ease" }}>
+              nnisalas710@gmail.com
+            </a>
+          </p>
+          <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0" }}>
+            Open to 2027 Early Career &amp; Internship roles in consumer and creator tech
+          </p>
+          <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0", fontSize: "var(--label-size)", lineHeight: "var(--label-line)", fontWeight: "var(--weight-medium)", letterSpacing: "var(--label-tracking)", color: "var(--footer-mut)" }}>
+            Last Updated: {LAST_UPDATED}
+          </p>
+        </div>
+
+        <div className="foot-cols">
+          <div className="foot-col">
+            <span style={colHeadStyle}>Page Links</span>
+            <HopLink href="/" className="footer-link" style={linkStyle}>Home</HopLink>
+            <HopLink href="/#work" className="footer-link" style={linkStyle}>Works</HopLink>
+            <HopLink href="/about-me" className="footer-link" style={linkStyle}>About Me</HopLink>
+            <HopLink href="/design-wall" className="footer-link" style={linkStyle}>Design Wall</HopLink>
+            <HopLink href="/stickies" className="footer-link" style={linkStyle}>Stickies</HopLink>
+            <a href={RESUME_URL} target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
+              {"Resume".split("").map((c, i) => (
+                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
+              ))}
+            </a>
+          </div>
+          <div className="foot-col">
+            <span style={colHeadStyle}>Say Hi!</span>
+            <a href="https://www.linkedin.com/in/nathan-salas-a55565351" target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
+              {"LinkedIn".split("").map((c, i) => (
+                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
+              ))}
+            </a>
+            <a href="https://x.com/Hojichakohako" target="_blank" rel="noopener" className="hoplink footer-link" style={linkStyle}>
+              {"Twitter/X".split("").map((c, i) => (
+                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
+              ))}
+            </a>
+            <a href="mailto:nnisalas710@gmail.com" className="hoplink footer-link" style={linkStyle}>
+              {"Email".split("").map((c, i) => (
+                <span key={i} className="hl" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>{c}</span>
+              ))}
+            </a>
           </div>
         </div>
 
-        {/* CITY LAYERS: back-to-front, all full-bleed and bottom-aligned. Day + night stacked. */}
-        <div aria-hidden="true" style={{ position: "relative", width: "100%", aspectRatio: "2880 / 1090" }}>
-          <img src="/assets/city-back.webp" alt="" style={{ position: "absolute", left: 0, bottom: "6%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-          <CarLayer src="/assets/car-day.webp" opacity={night ? 0 : 1} />
-          <img src="/assets/city-l2.webp" alt="" style={{ position: "absolute", left: 0, bottom: "13%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-          <img src="/assets/city-l3.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-          <TrainLayer src="/assets/train-day.webp" opacity={night ? 0 : 1} />
-          <img src="/assets/city-front.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-
-          <img src="/assets/night-city-back.webp" alt="" style={{ position: "absolute", left: 0, bottom: "6%", width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
-          <CarLayer src="/assets/car-night.webp" opacity={night ? 1 : 0} />
-          <img src="/assets/night-city-l2.webp" alt="" style={{ position: "absolute", left: 0, bottom: "13%", width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
-          <img src="/assets/night-city-l3.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
-          <TrainLayer src="/assets/train-night.webp" opacity={night ? 1 : 0} />
-          <img src="/assets/night-city-front.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
-        </div>
-
-        {/* WATER REFLECTION */}
-        <div aria-hidden="true" style={{ position: "relative", width: "100%", marginTop: -1 }}>
-          {/* SVG, not WebP: the raster exports were lossy-compressed pixel art,
-              which smeared every hard edge into a 2-4px ramp. Vector stays
-              crisp at any DPR. Same 1440x274 aspect as the old files, so the
-              footer's height is unchanged. */}
-          <img src="/assets/city-reflection.svg" alt="" style={{ display: "block", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
-          <img src="/assets/night-city-reflection.svg" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "auto", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
+        <div className="foot-sign">
+          <p style={{ ...colHeadStyle, margin: 0, maxWidth: "16em", textAlign: "right" }}>
+            Designed &amp; Built with Love &amp; Coffee - Nathan :D
+          </p>
+          <span className="foot-px" aria-hidden="true">
+            {["orange", "blue", "green", "yellow"].map((n, i) => (
+              <img key={n} src={`/assets/px-${n}.webp`} alt="" style={{ animationDelay: `${i * 0.12}s` }} />
+            ))}
+          </span>
         </div>
       </div>
     </section>
