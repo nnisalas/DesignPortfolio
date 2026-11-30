@@ -150,15 +150,32 @@
   margin-right: var(--page-gutter);
 }
 @media (min-width: 1080px) {
-  /* Beside the rail the left gutter tightens -- the rail is already a
-     300px margin, and the old 6vw on top of it pushed the column's right
-     edge to within 16px of HakoBot's launcher. The right margin now
-     reserves the launcher's corner outright, so a work card's frame can
-     never come up against it. */
+  /* Centred in the space beside the rail, not anchored to it. The rail
+     is already a ~300px margin on the left, so a left-biased column on
+     top of that left the page visibly weighted to one side.
+
+     The max-width is what keeps HakoBot's launcher clear: equal margins
+     mean the right one is at least --fab-gutter whenever the column is
+     capped by it, so a work card's frame can never come up against the
+     button the way it did at a 16px gap. */
   .page-col {
-    margin-left: clamp(24px, 3.2vw, 64px);
-    margin-right: var(--fab-gutter);
+    margin-left: auto;
+    margin-right: auto;
+    max-width: min(var(--page-measure), calc(100% - 2 * var(--fab-gutter)));
   }
+}
+
+/* The home page headline. Beside the rail it can start high -- the rail
+   is a quiet white column, not something to clear. Under the rail
+   breakpoint the sticky top bar sits directly on top of it and needs
+   real air, which is what the second rule buys. */
+.home-hero { padding: clamp(40px,7vh,86px) 0 clamp(34px,5vh,56px); }
+@media (max-width: 1079px) {
+  /* The top bar is position:fixed, so it takes no space in the flow and
+     the padding has to cover its 71px itself before any of it reads as
+     a gap. At the old clamp(40px,7vh,86px) the headline started at 53px
+     -- underneath the bar. */
+  .home-hero { padding-top: calc(72px + clamp(36px,5.5vh,64px)); }
 }
 
 /* The width at which the rail replaces the top bar. Below it the page is
@@ -1300,8 +1317,10 @@ section[id] { scroll-margin-top: 96px; }
   overflow: hidden;
   container-type: size;
   /* Headroom the scenery leaves itself for the sun: its own height, the
-     gap below it, and the 20px it travels on the hover bob. */
-  --sun-reserve: 104px;
+     gap below it, the hover scale, and real air above. 104 was exactly
+     what the sun consumed, which on a wide screen -- where the band is
+     at its thinnest -- left it grazing the footer's top border. */
+  --sun-reserve: 150px;
 }
 .foot-sky { position: absolute; inset: 0; }
 /* The city and the water sit at the foot of the column; the sky is
@@ -1383,15 +1402,26 @@ section[id] { scroll-margin-top: 96px; }
      stacked the words and the city are competing for the same column.
      It still stops short of the viewport, so the wall above it is
      visible on arrival and the reveal still reads as a reveal. */
-  #skyline { flex-direction: column; height: clamp(460px, 94vh, 720px); }
-  /* dvh, not vh: on a phone `vh` is the LARGE viewport -- the height the
-     page would have with the browser's toolbars retracted. With them
-     showing, a 94vh footer anchored to the bottom runs past the visible
-     area and the bottom of the artwork is simply gone. dvh tracks what
-     is actually on screen. (The vh line above stays as the fallback.) */
-  @supports (height: 100dvh) {
-    #skyline { height: clamp(460px, 94dvh, 720px); }
+  /* NO WALL REVEAL ON A PHONE.
+     Pinned, the footer can never be taller than the screen, so stacked
+     the words (~390px, 450 where they wrap at 320px) and the scenery
+     (~170 under them) fight over one budget -- and on a real phone the
+     budget is worse than `vh` claims, because `vh` is the height the
+     page would have with the browser's toolbars retracted. Every
+     mobile clipping bug in this footer traced back to that.
+
+     So on a phone it is simply a footer again: in the flow at the end
+     of the document, as tall as it wants to be, scrolled into like any
+     other page end. The reveal is a desktop effect now. */
+  #skyline {
+    flex-direction: column;
+    position: static;
+    height: auto;
+    right: auto;
   }
+  /* The margin only existed to leave something to scroll once the wall
+     ended. In the flow the footer is that something. */
+  #page-wall { margin-bottom: 0; }
   .foot-text {
     order: 1;
     flex: 0 0 auto;
@@ -1402,22 +1432,23 @@ section[id] { scroll-margin-top: 96px; }
      skyline inside it, so the buildings were cut off at the bottom and
      the sun -- which hangs above them -- was clipped away entirely. The
      floor now covers the scenery plus a band of sky for the sun. */
+  /* An explicit height, because both of the column's children are
+     absolutely positioned and it would otherwise measure zero. Width
+     times the artwork's 0.565 ratio, plus a fixed band of sky for the
+     sun -- so the cityscape runs the full width, as it did before. */
   .foot-city {
     order: 2;
-    flex: 1 1 auto;
-    min-height: clamp(196px, 27vh, 240px);
-    --sun-reserve: 110px;
+    flex: none;
+    height: calc(56.5vw + 104px);
+    --sun-reserve: 104px;
   }
   /* The water stops just short of the frame rather than running into it,
-     so the reflection reads as finishing rather than as being cut off by
-     the bottom of the screen. */
-  .foot-stack { bottom: clamp(8px, 1.4vh, 16px); }
-  /* 68% of the width, or whatever the column's height allows -- whichever
-     is smaller. Stacked, the words take their height first and the city
-     lives on the remainder, so the height is the binding constraint far
-     more often here than it is beside them. */
-  .foot-stack { width: min(68%, calc((100cqh - var(--sun-reserve)) * 1.76)); }
-  .foot-sun { width: 40px; height: 40px; bottom: calc(100% + 10px); }
+     so the reflection reads as finishing rather than as being cut off. */
+  .foot-stack {
+    bottom: clamp(8px, 1.4vh, 16px);
+    width: min(100%, calc((100cqh - var(--sun-reserve)) * 1.76));
+  }
+  .foot-sun { width: 40px; height: 40px; bottom: calc(100% + 14px); }
 
   .foot-cols { margin-top: clamp(16px,2.2vh,26px); padding-top: 0; }
   /* Page Links in two columns of three rather than one of six: those
@@ -1440,63 +1471,9 @@ section[id] { scroll-margin-top: 96px; }
   .foot-sign p { text-align: left !important; max-width: none; }
 }
 
-/* A short phone has the same words to fit in less height. The width cap
-   above already shrinks the scenery to whatever sky is left; this just
-   takes the sun down with it so the reserve it needs shrinks too. */
-@media (max-width: 900px) and (max-height: 700px) {
-  .foot-sun { width: 32px; height: 32px; }
-  .foot-city {
-    --sun-reserve: 80px;
-    /* Only as much floor as the smaller scenery plus its sun actually
-       need. Below roughly 600px of viewport the words alone outgrow the
-       footer and the city starts losing its reflection off the bottom;
-       a lower floor is what postpones that. */
-    min-height: 168px;
-  }
-}
-
-/* =====================================================================
-   THE ESCAPE HATCH: a short screen gets the old footer back
-   =====================================================================
-
-   Everything above shares one budget -- the viewport -- because a fixed
-   footer can never be taller than the screen it is pinned to. Stacked,
-   the words take ~390px (450 at 320px wide, where more of it wraps) and
-   the scenery needs ~170 under them. Below roughly 620px of viewport
-   there is no split of that budget that works, and the city loses its
-   reflection off the bottom.
-
-   So below that, stop pinning it. The footer goes back into the flow at
-   the end of the document and takes whatever height it wants -- which
-   is exactly what it did before the wall existed, and why this never
-   came up then. The page loses the reveal on a phone that short; it
-   does not lose any of the footer. Nothing here changes the markup, so
-   the wall, the rail and the two top bars all behave the same.
-   ===================================================================== */
-@media (max-width: 900px) and (max-height: 620px),
-       (max-width: 340px) and (max-height: 700px) {
-  #skyline {
-    position: static;
-    height: auto;
-    right: auto;
-  }
-  /* The margin only existed to leave something to scroll once the wall
-     ended. In the flow the footer is that something. */
-  #page-wall { margin-bottom: 0; }
-  /* An explicit height, because both of the column's children are
-     absolutely positioned and it would otherwise measure zero. Width
-     times the artwork's 0.565 ratio, plus a fixed band of sky for the
-     sun -- so the cityscape runs the full width again, as it used to. */
-  .foot-city {
-    flex: none;
-    min-height: 0;
-    height: calc(56.5vw + 96px);
-  }
-  /* Full width, not the 68% the pinned layout shrinks it to. The 68%
-     exists to buy sky out of a height the footer does not have; here
-     the height is whatever the artwork asks for, so it gets it all. */
-  .foot-stack { width: min(100%, calc((100cqh - var(--sun-reserve)) * 1.76)); }
-}
+/* The short-screen and escape-hatch blocks that used to sit here are
+   gone: both existed only to ration a pinned footer's height on a
+   phone, and the phone footer is not pinned any more. */
 
 .rail {
   position: fixed;

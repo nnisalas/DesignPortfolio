@@ -10,7 +10,11 @@ import RevealText from "./RevealText";
    this component. Nothing here depends on it being gone. */
 export default function HomeHero() {
   return (
-    <section className="page-col" style={{ padding: "clamp(40px,7vh,86px) 0 clamp(34px,5vh,56px)" }}>
+    // Padding lives in globals.css (.home-hero), not inline: under the
+    // rail breakpoint the sticky top bar sits directly above this
+    // headline and needs more clear air than it does beside the rail,
+    // and that is a media query's job.
+    <section className="page-col home-hero">
       <RevealText
         tag="h1"
         trigger="load"

@@ -17,11 +17,20 @@ const NIGHT = { fg: "#eef2ff", mut: "#93a4dd", link: "#d7e0ff", accent: "#a9c8ff
    used to be vw-based, from when the sky was a full-bleed band; in a
    column 43% as wide, 17vw came out at roughly 40% of the frame and the
    clouds read as bigger than the skyline under them. */
+/* All four live in the TOP THIRD of the column, which is the only part
+   of it that is sky -- the cityscape fills the bottom ~65%, and clouds
+   at 50-66% were simply parked behind the buildings, which is why only
+   one of them was ever visible. The centre-bottom of the band is left
+   clear because that is where the sun sits.
+
+   Widths are a share of the sky they sit in, not of the viewport. They
+   used to be vw-based, from when the sky was a full-bleed band; in a
+   column 43% as wide, 17vw came out at roughly 40% of the frame. */
 const CLOUDS = [
-  { day: "/assets/cloud1.webp", night: "/assets/night-cloud1.webp", top: "10%", left: "60%", dayW: "23%", nightW: "24%", dur: 15, delay: 0 },
-  { day: "/assets/cloud3.webp", night: "/assets/night-cloud3.webp", top: "50%", left: "-2%", dayW: "21%", nightW: "21%", dur: 18, delay: 1 },
-  { day: "/assets/cloud4.webp", night: "/assets/night-cloud4.webp", top: "58%", right: "-1%", dayW: "18%", nightW: "18%", dur: 17, delay: 2.4 },
-  { day: "/assets/cloud2.webp", night: "/assets/night-cloud2.webp", top: "66%", left: "24%", dayW: "13%", nightW: "13%", dur: 13, delay: 0.6 },
+  { day: "/assets/cloud1.webp", night: "/assets/night-cloud1.webp", top: "3%", left: "57%", dayW: "21%", nightW: "22%", dur: 15, delay: 0 },
+  { day: "/assets/cloud3.webp", night: "/assets/night-cloud3.webp", top: "15%", left: "1%", dayW: "18%", nightW: "18%", dur: 18, delay: 1 },
+  { day: "/assets/cloud4.webp", night: "/assets/night-cloud4.webp", top: "5%", left: "25%", dayW: "14%", nightW: "14%", dur: 17, delay: 2.4 },
+  { day: "/assets/cloud2.webp", night: "/assets/night-cloud2.webp", top: "19%", left: "80%", dayW: "12%", nightW: "12%", dur: 13, delay: 0.6 },
 ];
 
 // Night-sky sparkles. Positions are a fixed hand-placed list rather than
@@ -212,7 +221,6 @@ export default function CityscapeFooter() {
                 position: "absolute",
                 top: cl.top,
                 left: cl.left,
-                right: cl.right,
                 width: cl.dayW,
                 height: "auto",
                 opacity: night ? 0 : 1,
@@ -231,7 +239,6 @@ export default function CityscapeFooter() {
                 position: "absolute",
                 top: cl.top,
                 left: cl.left,
-                right: cl.right,
                 width: cl.nightW,
                 height: "auto",
                 opacity: night ? 1 : 0,
@@ -269,7 +276,12 @@ export default function CityscapeFooter() {
           onMouseEnter={() => setHoverSun(true)}
           onMouseLeave={() => setHoverSun(false)}
           className="foot-sun"
-          style={{ transform: hoverSun ? "translate(-50%,-50%) scale(1.12)" : "translate(-50%,-50%)" }}
+          /* translateX only. The old -50% on Y lifted the sun half its
+             own height ABOVE where `bottom` had placed it, so it needed
+             1.5x its height of clearance rather than 1x -- which is what
+             pushed it through the top edge of the footer on a wide
+             screen, where the sky band is at its thinnest. */
+          style={{ transform: hoverSun ? "translateX(-50%) scale(1.12)" : "translateX(-50%)" }}
         >
           <img src="/assets/sun.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
           <img src="/assets/moon.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "auto", height: "134%", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
