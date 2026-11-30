@@ -13,11 +13,15 @@ const LAST_UPDATED = "November 29, 2026";
 const DAY = { fg: "#1c1f24", mut: "#b3afa3", link: "#3a3d42", accent: "#2f7ff0" };
 const NIGHT = { fg: "#eef2ff", mut: "#93a4dd", link: "#d7e0ff", accent: "#a9c8ff" };
 
+/* Widths are a share of the SKY they sit in, not of the viewport. They
+   used to be vw-based, from when the sky was a full-bleed band; in a
+   column 43% as wide, 17vw came out at roughly 40% of the frame and the
+   clouds read as bigger than the skyline under them. */
 const CLOUDS = [
-  { day: "/assets/cloud1.webp", night: "/assets/night-cloud1.webp", top: "8%", left: "62%", dayW: "clamp(112px,17vw,236px)", nightW: "clamp(120px,18vw,250px)", dur: 15, delay: 0 },
-  { day: "/assets/cloud3.webp", night: "/assets/night-cloud3.webp", top: "50%", left: "-3%", dayW: "clamp(96px,15vw,214px)", nightW: "clamp(96px,15vw,214px)", dur: 18, delay: 1 },
-  { day: "/assets/cloud4.webp", night: "/assets/night-cloud4.webp", top: "56%", right: "-2%", dayW: "clamp(84px,13vw,190px)", nightW: "clamp(84px,13vw,190px)", dur: 17, delay: 2.4 },
-  { day: "/assets/cloud2.webp", night: "/assets/night-cloud2.webp", top: "64%", left: "22%", dayW: "clamp(60px,9vw,140px)", nightW: "clamp(60px,9vw,140px)", dur: 13, delay: 0.6 },
+  { day: "/assets/cloud1.webp", night: "/assets/night-cloud1.webp", top: "10%", left: "60%", dayW: "23%", nightW: "24%", dur: 15, delay: 0 },
+  { day: "/assets/cloud3.webp", night: "/assets/night-cloud3.webp", top: "50%", left: "-2%", dayW: "21%", nightW: "21%", dur: 18, delay: 1 },
+  { day: "/assets/cloud4.webp", night: "/assets/night-cloud4.webp", top: "58%", right: "-1%", dayW: "18%", nightW: "18%", dur: 17, delay: 2.4 },
+  { day: "/assets/cloud2.webp", night: "/assets/night-cloud2.webp", top: "66%", left: "24%", dayW: "13%", nightW: "13%", dur: 13, delay: 0.6 },
 ];
 
 // Night-sky sparkles. Positions are a fixed hand-placed list rather than

@@ -1,8 +1,8 @@
 import SiteHeader from "@/components/SiteHeader";
 import HomeHero from "@/components/HomeHero";
 import WorkCards from "@/components/WorkCards";
-import ScrollHighlightIntro from "@/components/ScrollHighlightIntro";
 import SparkleClicks from "@/components/SparkleClicks";
+// import ScrollHighlightIntro from "@/components/ScrollHighlightIntro"; // unmounted -- see below
 // import PixelIntro from "@/components/PixelIntro";   // unmounted -- see below
 // import HeroVisuals from "@/components/HeroVisuals"; // unmounted -- see below
 // import Marquee from "@/components/Marquee";         // unmounted -- see below
@@ -24,7 +24,12 @@ export default function Home() {
                           pixel-trail play area. HomeHero replaces it.
             Marquee       the scrolling strip between the hero and the
                           work. The new layout runs the hero straight
-                          into the first card. */}
+                          into the first card.
+            ScrollHighlight
+                          the value statement under the work -- "If
+                          you're excited about thoughtful,
+                          behavior-driven design...", highlighted word
+                          by word on scroll. */}
       {/* <PixelIntro /> */}
       <SiteHeader />
       <SparkleClicks />
@@ -32,7 +37,7 @@ export default function Home() {
       <HomeHero />
       {/* <Marquee /> */}
       <WorkCards />
-      <ScrollHighlightIntro />
+      {/* <ScrollHighlightIntro /> */}
     </div>
   );
 }

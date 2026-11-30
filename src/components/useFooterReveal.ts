@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 /* The footer no longer sits at the end of the document. It is fixed to the
    bottom of the viewport, BEHIND the page, and #page-wall -- the white
@@ -13,6 +13,40 @@ import { useEffect, useState } from "react";
    used to run. That test now reports true permanently, because a fixed
    footer is always intersecting the viewport, which would have left the
    navigation hidden on every page at every scroll position. */
+/* How far the wall has risen off the footer, in pixels, written straight
+   onto an element's transform. Deliberately NOT React state: this runs on
+   every scroll event, and a setState per frame on a fixed element that the
+   whole page is composited against drops frames on a trackpad flick.
+   One rAF-coalesced style write instead. */
+export function useRideWithWall(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const el = ref.current;
+      const wall = document.getElementById("page-wall");
+      if (!el || !wall) return;
+      const risen = Math.max(0, window.innerHeight - wall.getBoundingClientRect().bottom);
+      el.style.transform = risen > 0 ? `translateY(${-risen}px)` : "";
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    const wall = document.getElementById("page-wall");
+    if (wall && ro) ro.observe(wall);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      ro?.disconnect();
+    };
+  }, [ref]);
+}
+
 export function useFooterReveal(threshold = 48): boolean {
   const [revealed, setRevealed] = useState(false);
 

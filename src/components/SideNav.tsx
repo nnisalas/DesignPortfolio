@@ -9,9 +9,11 @@
    around by a page's own scroll container, and it never reads --hb-inset:
    HakoBot opens from the right, so the left edge never moves. */
 
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import HopLink from "./HopLink";
+import { useRideWithWall } from "./useFooterReveal";
 
 const RESUME_URL = "/resume.pdf";
 
@@ -46,19 +48,20 @@ const CONTACTS = [
 
 export default function SideNav() {
   const pathname = usePathname() || "/";
+  const ref = useRef<HTMLElement>(null);
 
-  /* The rail never leaves. It stayed put in the reference, and it is the
-     only navigation at this width -- sliding it away at the end of a
-     page would strand the reader exactly where they are most likely to
-     want to go somewhere else.
+  /* The rail is fixed for the whole scroll, then rides up with the wall
+     for the last stretch -- it is part of the wall, and the footer is
+     revealed from behind BOTH of them together. (Earlier it either slid
+     out sideways, or stayed nailed to the viewport while the wall moved
+     without it, which read as the footer sliding under a frame.)
 
-     What makes that possible is that the footer starts at the rail's
-     right edge rather than at x=0 (see #skyline in globals.css), so
-     nothing of the cityscape is ever hidden behind it. The two top bars
-     still slide away over the footer, because on a phone there is no
-     rail and the footer does run the full width. */
+     Because it leaves, the footer can run the full width again:
+     #skyline is back to left:0 rather than starting at the rail's edge. */
+  useRideWithWall(ref);
+
   return (
-    <aside id="side-nav" className="rail" aria-label="Main">
+    <aside id="side-nav" ref={ref} className="rail" aria-label="Main">
       <Link href="/" className="rail-id">
         <img src="/assets/about/me-headshot.webp" alt="" aria-hidden="true" />
         <span>Nathan Salas</span>
