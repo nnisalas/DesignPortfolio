@@ -1,337 +1,437 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import Lightbox from "./Lightbox";
 
 /**
- * The design wall as a scrolling grid of framed projects, replacing the
- * drag-around canvas (DesignWallStage, still in the tree).
+ * The design wall: a two-column masonry of framed pieces, filterable by
+ * category, where a piece that has more than one graphic is a SET the
+ * reader clicks through.
  *
- * Grid follows the two layout guides from the design file exactly:
- *   desktop  12 columns, 40 margin, 20 gutter  -> cards span 4 (3 up)
- *   mobile    4 columns, 24 margin, 16 gutter  -> cards span 4 (1 up)
- * A 2-up band sits between them; a 3-up to 1-up jump at the phone
- * breakpoint would waste most of a tablet's width. See .dw-grid.
+ * What changed from the first grid, and why the shape of this file is
+ * what it is:
+ *
+ *   The caption moved ABOVE the frame and the separate title went away.
+ *   One line of plain language does the work the title + blurb pair was
+ *   doing, and reading it before the art rather than after is what the
+ *   new design asks for.
+ *
+ *   Every card used to be forced into one frame ratio (878x1444) with
+ *   its art absolutely positioned inside by hand-measured percentages.
+ *   Cards now carry their own `ratio` instead and the art is simply
+ *   contained in it, so the wall reads as masonry and a new piece needs
+ *   one number rather than four per graphic.
+ *
+ *   A set holds several graphics and shows one at a time. Only the
+ *   visible one is in the DOM, which matters more than it sounds: this
+ *   page now carries ~56MB of video across all its pieces, and the ones
+ *   behind a set's other slides never load at all.
  */
 
-type Item = {
-  /**
-   * Percentage box inside the frame, so art scales with the card. The
-   * desktop and mobile frames are different shapes (878x1444 vs 704x767)
-   * and the design file composes them differently -- on mobile the whole
-   * arrangement mirrors -- so each item carries both placements. They are
-   * handed to CSS as custom properties; see .dw-item.
-   */
-  left: string;
-  top: string;
-  width: string;
-  /** mobile placement; falls back to the desktop values */
-  mLeft?: string;
-  mTop?: string;
-  mWidth?: string;
-  src: string;
-  /**
-   * A separate file for mobile. Some projects are composed differently at
-   * each breakpoint rather than just repositioned, so this is a different
-   * image, not a different size -- it goes through <picture> so a phone
-   * never downloads the desktop one.
-   */
-  mSrc?: string;
-  alt: string;
-  z?: number;
-  video?: boolean;
-  /** corner radius, when the item's own design calls for one */
-  radius?: string;
-  mRadius?: string;
-  /**
-   * Zoom factor, for art exported with a lot of empty margin baked in.
-   * Applied as a transform so the layout box (and so the centring) stays
-   * put and the overspill is clipped by .dw-frame's overflow:hidden.
-   * Only emitted when set -- a blanket transform:scale(1) would give every
-   * item its own stacking context and reshuffle the z-ordered ones.
-   */
-  scale?: string;
-  mScale?: string;
-};
+/* ---------------------------------------------------------------- types */
 
-type Project = {
-  title: string;
-  blurb: string;
+/** The three filters, and the pixel mark each one is drawn with. */
+const CATS = {
+  brand: { label: "Brand/Graphic", px: "/assets/px-green.webp" },
+  motion: { label: "Motion", px: "/assets/px-orange.webp" },
+  ai: { label: "AI Experiments", px: "/assets/px-yellow.webp" },
+} as const;
+type Cat = keyof typeof CATS;
+
+type Slide = { src: string; alt: string; video?: boolean };
+
+type Card = {
+  id: string;
+  /** the line above the frame */
+  caption: string;
+  /** second, emphasised line -- only the two live prototypes have one */
   note?: string;
-  /** live prototype; gives the whole frame the hover-to-reveal CTA */
+  cats: Cat[];
+  /** live prototype: gives the whole frame the hover-to-reveal CTA */
   href?: string;
-  items: Item[];
+  /** a full-width row of its own, which also breaks the two columns */
+  wide?: boolean;
+  /** no frame, border or padding -- the art is the card */
+  bare?: boolean;
+  /** art fills the frame corner to corner instead of sitting inside it */
+  flush?: boolean;
+  /** width / height of the frame box; the art is contained within it */
+  ratio: number;
+  slides: Slide[];
 };
 
-/**
- * Doze is the worked example, measured off Project Frame (desktop/mobile).
- * The others are deliberately empty until their new art arrives -- an empty
- * frame reads as unfinished, which is honest; stand-in art would not.
- */
-const PROJECTS: Project[] = [
+/* ---------------------------------------------------------------- content */
+
+const W = "/assets/wall";
+
+const CARDS: Card[] = [
   {
-    title: "Doze",
-    blurb:
+    id: "doze",
+    caption:
       "Brand mockups for a fictional music festival project using Adobe Illustrator, Procreate, & Kittl",
-    items: [
-      {
-        left: "2.5%", top: "4.4%", width: "68.1%",
-        mLeft: "44%", mTop: "6.6%", mWidth: "50.7%",
-        src: "/assets/wall/doze-logo.webp",
-        alt: "The Doze logo: a welcome sign flanked by clouds",
-        z: 1,
-      },
-      {
-        left: "33.3%", top: "30.7%", width: "62.9%",
-        mLeft: "5.7%", mTop: "28.2%", mWidth: "51.6%",
-        src: "/assets/wall/doze-video.mp4",
-        alt: "Motion reel of the Doze cartons packed in ice",
-        z: 2,
-        video: true,
-        radius: "20px",
-        mRadius: "13px",
-      },
-      {
-        left: "3.1%", top: "71.3%", width: "80.2%",
-        mLeft: "35.8%", mTop: "69%", mWidth: "57.7%",
-        src: "/assets/wall/doze-rtd.webp",
-        alt: "Two Doze x Blue Bottle Coffee cartons, front and nutrition panel",
-        z: 3,
-      },
+    cats: ["brand"],
+    ratio: 1.1,
+    slides: [
+      { src: `${W}/doze-milk-carton-mockups.webp`, alt: "Four Doze x Blue Bottle Coffee cartons laid out on crushed ice" },
+      { src: `${W}/doze-video.mp4`, alt: "Motion reel of the Doze cartons packed in ice", video: true },
+      { src: `${W}/doze-rtd.webp`, alt: "Two Doze x Blue Bottle Coffee cartons, front and nutrition panel" },
     ],
   },
   {
-    title: "#Include",
-    blurb: "Sticker designs for one of my university's tech + design clubs: #Include",
-    items: [
-      {
-        left: "4.1%", top: "5.4%", width: "91.8%",
-        mLeft: "7%", mTop: "2.2%", mWidth: "86.1%",
-        src: "/assets/wall/include-desktop.webp",
-        mSrc: "/assets/wall/include-mobile.webp",
-        alt: "#Include sticker set: a folder, keycaps spelling INCLUDE, a phone, a monitor mascot, a speech bubble, VIP pass tickets and a lanyard badge",
-      },
+    id: "design-interactive",
+    caption: "Motion design practice for my human-centered design club (made with Figma motion!)",
+    cats: ["motion"],
+    ratio: 0.75,
+    flush: true,
+    slides: [{ src: `${W}/design-interactive.mp4`, alt: "Motion prototype of the Design Interactive mobile app", video: true }],
+  },
+  {
+    id: "cityscape",
+    caption: "I created a pixel cityscape for my footer (thanks Figma)!",
+    cats: ["brand"],
+    ratio: 0.89,
+    slides: [
+      { src: `${W}/cityscape-day.webp`, alt: "A pale blue pixel skyline under an orange sun, reflected in the water below" },
+      { src: `${W}/cityscape-night.webp`, alt: "The same pixel skyline at night under a crescent moon and stars" },
     ],
   },
   {
-    title: "Pixel Cityscape",
-    blurb: "I created a pixel cityscape for my footer (thanks Figma)!",
-    items: [
-      {
-        left: "2.5%", top: "6.3%", width: "95%",
-        mLeft: "0.4%", mTop: "4.7%", mWidth: "99.1%",
-        src: "/assets/wall/cityscape-desktop.webp",
-        mSrc: "/assets/wall/cityscape-mobile.webp",
-        alt: "Two pixel cityscapes: a pale blue daytime skyline and a dark night skyline under a crescent moon, each reflected in the water below",
-      },
+    id: "include",
+    caption: "Sticker designs for one of my university's tech x design clubs: #Include",
+    cats: ["brand"],
+    ratio: 1,
+    slides: [
+      { src: `${W}/include-computer-mascot.webp`, alt: "The #Include monitor mascot with a speech bubble reading #INCLUDE" },
+      { src: `${W}/include-sticker-sheet.webp`, alt: "The full #Include sticker sheet" },
+      { src: `${W}/include-lanyard-badge.webp`, alt: "An #Include lanyard badge" },
+      { src: `${W}/include-vip-pass-ticket.webp`, alt: "An #Include VIP pass ticket" },
     ],
   },
   {
-    title: "The Lavender Field",
-    blurb: "Brand identity for a fictional coffee brand",
-    items: [
-      {
-        left: "15.3%", top: "3.3%", width: "69.4%",
-        mLeft: "26.4%", mTop: "3.2%", mWidth: "47.3%",
-        src: "/assets/wall/lavender-desktop.webp",
-        mSrc: "/assets/wall/lavender-mobile.webp",
-        alt: "The Lavender Field brand board: logo variations, colour palette, Poppins and Pacifico type specimens, a lavender pattern and a coffee bag mockup",
-      },
+    id: "thousand-words",
+    caption: "Motion Design Experiment with Claude",
+    cats: ["motion", "ai"],
+    wide: true,
+    bare: true,
+    ratio: 1.8,
+    slides: [{ src: `${W}/picture-thousand-words.mp4`, alt: "Polaroid photos scattering across the words 'A picture is a thousand words'", video: true }],
+  },
+  {
+    id: "ascii",
+    caption: "Experiment with ASCII Art",
+    cats: ["motion", "ai"],
+    ratio: 0.65,
+    slides: [
+      { src: `${W}/ascii-sunrise-blue.mp4`, alt: "The word SUNRISE drawn in a blue and sand coloured dot grid, resolving over a rising sun", video: true },
+      { src: `${W}/ascii-sunrise-pink.mp4`, alt: "The same SUNRISE dot drawing in pink and green", video: true },
     ],
   },
   {
-    title: "Design Interactive",
-    blurb: "Mobile design practice for my human-centered design club project with Figma material",
-    items: [
-      {
-        left: "4.7%", top: "13.3%", width: "90.7%",
-        mLeft: "18.6%", mTop: "11.6%", mWidth: "62.8%",
-        src: "/assets/wall/design-interactive.mp4",
-        alt: "Motion prototype of the Design Interactive mobile app",
-        video: true,
-      },
-    ],
-  },
-  {
-    title: "Snapshoot",
-    blurb: "Photo booth inspired project designed on Figma & Claude",
+    id: "snapshoot",
+    caption: "Photo Booth inspired project designed on Figma & Claude.",
     note: "Click the image to play with the prototype!",
+    cats: ["ai"],
     href: "https://snapshoot-one.vercel.app/",
-    items: [
-      {
-        left: "13.2%", top: "2.9%", width: "73.6%",
-        mLeft: "25.9%", mTop: "3.5%", mWidth: "48.2%",
-        src: "/assets/wall/snapshoot-desktop.webp",
-        mSrc: "/assets/wall/snapshoot-mobile.webp",
-        alt: "The Snapshoot home screen: a photo strip of friends and food over a paper texture, with a Snapshoot a pic button",
-      },
+    ratio: 0.5,
+    slides: [{ src: `${W}/snapshoot-desktop.webp`, alt: "The Snapshoot home screen: a photo strip of friends and food over a paper texture, with a Snapshoot a pic button" }],
+  },
+  {
+    id: "pixel-loader",
+    caption: "Loading animation built from the pixel motifs used across this site",
+    cats: ["motion"],
+    ratio: 1.33,
+    slides: [{ src: `${W}/pixel-loader.mp4`, alt: "A loading animation: four pixel-cluster diamonds turning in sequence above a caption cycling from Thinking to Generating to Complete", video: true }],
+  },
+  {
+    id: "hackdavis",
+    caption: "Concept designs for one of my university's hackathon!",
+    cats: ["brand"],
+    ratio: 0.82,
+    slides: [
+      { src: `${W}/hackdavis-stairs.webp`, alt: "HackDavis poster: the mascots on a flight of stairs under the HackDavis wordmark" },
+      { src: `${W}/hackdavis-crosswalk.webp`, alt: "HackDavis poster: the mascots waiting at a seaside crosswalk beside a HackDavis signpost" },
     ],
   },
   {
-    title: "HackDavis Design",
-    blurb: "Concept designs for one of my university's hackathons",
-    items: [
-      {
-        left: "0.7%", top: "2.8%", width: "98.6%",
-        mLeft: "1.6%", mTop: "22%", mWidth: "96.9%",
-        src: "/assets/wall/hackdavis-desktop.webp",
-        mSrc: "/assets/wall/hackdavis-mobile.webp",
-        alt: "HackDavis concept designs",
-      },
-    ],
+    id: "lavender",
+    caption: "Brand identity for a fictional coffee brand",
+    cats: ["brand"],
+    ratio: 0.45,
+    slides: [{ src: `${W}/lavender-desktop.webp`, alt: "The Lavender Field brand board: logo variations, colour palette, Poppins and Pacifico type specimens, a lavender pattern and a coffee bag mockup" }],
   },
   {
-    title: "ASMR Keyboard",
-    blurb: "Keyboard with different themes using Figma & Claude",
+    id: "asmr-keyboard",
+    caption: "Keyboard with different themes (using Figma & Claude).",
     note: "Click to play with the prototype!",
+    cats: ["ai"],
     href: "https://asmr-keyboard.vercel.app",
-    items: [
-      {
-        // one file for both, sized to the same share of each frame's width
-        left: "5.6%", top: "41.4%", width: "88.8%",
-        mLeft: "5.6%", mTop: "37.1%", mWidth: "88.8%",
-        src: "/assets/wall/asmr-keyboard.webp",
-        alt: "A cream and sage green mechanical keyboard",
-      },
-    ],
+    ratio: 1.22,
+    slides: [{ src: `${W}/asmr-keyboard.webp`, alt: "A cream and sage green mechanical keyboard" }],
   },
   {
-    title: "Komorebi (木漏れ日)",
-    blurb: "Branding design project I'm working on",
-    items: [
-      {
-        left: "5%", top: "8.2%", width: "90.1%",
-        mLeft: "5.2%", mTop: "11%", mWidth: "89.6%",
-        src: "/assets/wall/komorebi-desktop.webp",
-        mSrc: "/assets/wall/komorebi-mobile.webp",
-        alt: "Komorebi cafe branding: a poster of hojicha being poured over ice, a menu cover with a maple leaf mark, and a drinks and desserts menu",
-      },
-    ],
+    id: "komorebi",
+    caption: "Branding design project I'm working on (Komorebi, 木漏れ日)",
+    cats: ["brand"],
+    ratio: 0.66,
+    slides: [{ src: `${W}/komorebi-desktop.webp`, alt: "Komorebi cafe branding: a poster of hojicha being poured over ice, a menu cover with a maple leaf mark, and a drinks and desserts menu" }],
   },
   {
-    title: "Pixel Loader",
-    blurb: "Loading animation built from the pixel motifs used across this site",
-    items: [
-      {
-        // 800x600 source, so 88.8% of each frame's width (matching the ASMR
-        // keyboard) gives a 40.5% / 61.1% tall box; the tops centre that box
-        // vertically in the two differently-shaped frames.
-        left: "5.6%", top: "29.7%", width: "88.8%",
-        mLeft: "5.6%", mTop: "19.4%", mWidth: "88.8%",
-        src: "/assets/wall/pixel-loader.mp4",
-        alt: "A loading animation: four pixel-cluster diamonds in blue, green, yellow and orange turning in sequence above a caption cycling from Thinking to Generating to Complete",
-        video: true,
-        // The artwork is only 39.9% of the 800x600 export's width, the rest
-        // baked-in white, so unscaled it filled ~35% of the frame against
-        // ~90% for every other project. 2x brings it to ~70%.
-        scale: "2",
-      },
-    ],
+    id: "font-finder",
+    caption: "Figma Font Finder Concept",
+    cats: ["ai"],
+    wide: true,
+    bare: true,
+    ratio: 1.82,
+    slides: [{ src: `${W}/font-finder.mp4`, alt: "A Figma file with a Find a Font assistant panel suggesting editorial sans serif typefaces", video: true }],
   },
 ];
 
-function Frame({ p }: { p: Project }) {
+/* ---------------------------------------------------------------- video */
+
+/**
+ * A video that does not exist until it is nearly on screen.
+ *
+ * Every piece on this wall used to mount its <video> at once with
+ * preload="metadata". That is seven requests before the reader has
+ * scrolled, against files that run to 17MB. The element here carries no
+ * src until an IntersectionObserver says it is within a viewport of
+ * being seen, and it is paused again when it leaves, so a wall of
+ * autoplaying loops is not all decoding at the same time.
+ */
+function LazyVideo({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          void el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: "100% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      className={className}
+      {...(near ? { src } : {})}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="none"
+      aria-label={alt}
+    />
+  );
+}
+
+/* ---------------------------------------------------------------- card */
+
+function Piece({ c }: { c: Card }) {
+  const [i, setI] = useState(0);
+  const set = c.slides.length > 1;
+  const slide = c.slides[Math.min(i, c.slides.length - 1)];
+  const next = () => setI((n) => (n + 1) % c.slides.length);
+
+  const art = slide.video ? (
+    <LazyVideo key={slide.src} className="dw-art" src={slide.src} alt={slide.alt} />
+  ) : (
+    <img key={slide.src} className="dw-art" src={slide.src} alt={slide.alt} draggable={false} />
+  );
+
+  const frameClass = ["dw-frame", c.bare ? "is-bare" : "", c.flush ? "is-flush" : ""]
+    .filter(Boolean)
+    .join(" ");
+  const frameStyle = { "--ratio": String(c.ratio) } as React.CSSProperties;
+
   return (
     <article className="dw-card">
-      <div className="dw-frame">
-        {p.items.map((it, i) => {
-          const style = {
-            "--l": it.left,
-            "--t": it.top,
-            "--w": it.width,
-            "--lm": it.mLeft ?? it.left,
-            "--tm": it.mTop ?? it.top,
-            "--wm": it.mWidth ?? it.width,
-            "--r": it.radius ?? "0",
-            "--rm": it.mRadius ?? it.radius ?? "0",
-            ...(it.scale ? { "--s": it.scale, "--sm": it.mScale ?? it.scale } : {}),
-            zIndex: it.z ?? 1,
-          } as React.CSSProperties;
-          const cls = [
-            "dw-item",
-            it.video ? "dw-item-video" : "",
-            it.scale ? "dw-item-zoom" : "",
-          ].filter(Boolean).join(" ");
-          return it.video ? (
-            <video
-              key={i}
-              className={cls}
-              src={it.src}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-label={it.alt}
-              style={style}
+      <p className="dw-cap">
+        <span className="dw-cap-marks" aria-hidden="true">
+          {c.cats.map((k) => (
+            <img key={k} src={CATS[k].px} alt="" />
+          ))}
+        </span>
+        <span>
+          {c.caption}
+          {c.note ? <strong className="dw-cap-note"> {c.note}</strong> : null}
+        </span>
+      </p>
+
+      {/* A set's frame is a real button: it is the control that advances
+          the slide, so it has to be reachable by keyboard and announce
+          itself. A single-graphic card stays a plain div -- nothing to
+          press -- and a prototype card is covered by its own link. */}
+      {set ? (
+        <button
+          type="button"
+          className={frameClass}
+          style={frameStyle}
+          onClick={next}
+          aria-label={`Showing graphic ${i + 1} of ${c.slides.length} — press for the next one`}
+        >
+          {art}
+        </button>
+      ) : (
+        <div className={frameClass} style={frameStyle}>
+          {art}
+          {c.href ? (
+            <a
+              className="dw-proto"
+              href={c.href}
+              target="_blank"
+              rel="noopener"
+              aria-label={`Try the ${c.caption} prototype`}
+            >
+              <span className="dw-dark" aria-hidden="true" />
+              <span className="dw-cta">
+                <img className="dw-cta-white" src={`${W}/snapshoot-cta-white.webp`} alt="" aria-hidden="true" draggable={false} />
+                <img className="dw-cta-blue" src={`${W}/snapshoot-cta-blue.webp`} alt="" aria-hidden="true" draggable={false} />
+              </span>
+            </a>
+          ) : null}
+        </div>
+      )}
+
+      {set ? (
+        <div className="dw-bar" role="tablist" aria-label="Graphics in this set">
+          {c.slides.map((s, n) => (
+            <button
+              key={s.src}
+              type="button"
+              role="tab"
+              aria-selected={n === i}
+              aria-label={`Graphic ${n + 1} of ${c.slides.length}`}
+              className={"dw-seg" + (n === i ? " is-on" : "")}
+              onClick={() => setI(n)}
             />
-          ) : it.mSrc ? (
-            <picture key={i}>
-              <source media="(max-width: 700px)" srcSet={it.mSrc} />
-              <img className={cls} src={it.src} alt={it.alt} style={style} />
-            </picture>
-          ) : (
-            <img key={i} className={cls} src={it.src} alt={it.alt} style={style} />
-          );
-        })}
-        {/* Whole-frame version of the Snapshoot receipt's overlay: the link
-            covers the frame so it is tappable without hover, and on a
-            pointer device hovering darkens the art and reveals the CTA. */}
-        {p.href ? (
-          <a
-            className="dw-proto"
-            href={p.href}
-            target="_blank"
-            rel="noopener"
-            aria-label={`Try the ${p.title} prototype`}
-          >
-            <span className="dw-dark" aria-hidden="true" />
-            <span className="dw-cta">
-              <img className="dw-cta-white" src="/assets/wall/snapshoot-cta-white.webp" alt="" aria-hidden="true" draggable={false} />
-              <img className="dw-cta-blue" src="/assets/wall/snapshoot-cta-blue.webp" alt="" aria-hidden="true" draggable={false} />
-            </span>
-          </a>
-        ) : null}
-      </div>
-      <h3 className="dw-title">{p.title}</h3>
-      <p className="dw-blurb">{p.blurb}</p>
-      {p.note ? <p className="dw-note">{p.note}</p> : null}
+          ))}
+        </div>
+      ) : null}
     </article>
   );
 }
 
+/* ---------------------------------------------------------------- layout */
+
+/** a card plus its position in the block, which is what `--i` restores */
+type Placed = { c: Card; i: number };
+type Block = { wide: Card } | { cols: [Placed[], Placed[]] };
+
+/**
+ * Lay the filtered cards out as the design does: a full-width piece
+ * interrupts the two columns and starts a fresh pair after it, and
+ * within a run the cards alternate left, right, left, right.
+ *
+ * Alternating rather than filling one column then the other is what
+ * keeps a card's neighbour the card that follows it. Below the phone
+ * breakpoint the two column wrappers go display:contents and the cards
+ * are re-ordered back into source order by `--i`; see .dw-cols.
+ */
+function layout(cards: Card[]): Block[] {
+  const out: Block[] = [];
+  let run: Card[] = [];
+  const flush = () => {
+    if (!run.length) return;
+    const cols: [Placed[], Placed[]] = [[], []];
+    run.forEach((c, n) => cols[n % 2].push({ c, i: n }));
+    out.push({ cols });
+    run = [];
+  };
+  for (const c of cards) {
+    if (c.wide) {
+      flush();
+      out.push({ wide: c });
+    } else run.push(c);
+  }
+  flush();
+  return out;
+}
+
+/* ---------------------------------------------------------------- page */
+
 export default function DesignWallGrid() {
+  const [filter, setFilter] = useState<Cat | "all">("all");
+  const blocks = useMemo(
+    () => layout(filter === "all" ? CARDS : CARDS.filter((c) => c.cats.includes(filter))),
+    [filter]
+  );
+
+  const pills: { key: Cat | "all"; label: string; px: string }[] = [
+    { key: "all", label: "All Works", px: "/assets/px-blue.webp" },
+    ...(Object.keys(CATS) as Cat[]).map((k) => ({ key: k, label: CATS[k].label, px: CATS[k].px })),
+  ];
+
   return (
     <div style={{ position: "relative", width: "100%", background: "#ffffff", overflowX: "clip" }}>
       <div className="dw-wrap">
-        {/* HERO */}
         <header className="dw-hero">
           <div className="dw-hero-art">
             <img
               className="dw-polaroid"
-              src="/assets/wall/welcome-polaroid-taped.webp"
+              src={`${W}/welcome-polaroid-taped.webp`}
               alt="An illustrated portrait of Nathan in a taped-up polaroid"
             />
-            {/* the two blue blocks used to be baked into the old polaroid;
-                the new one is the photo alone, so they come in separately */}
-            <img className="dw-accent dw-accent-1" src="/assets/wall/welcome-accent-2.webp" alt="" aria-hidden="true" />
-            <img className="dw-accent dw-accent-2" src="/assets/wall/welcome-accent-1.webp" alt="" aria-hidden="true" />
-            {/* real vector, so the drop shadow moved to CSS: baking it back
-                into the SVG would hit Safari's filter-rasterisation bug */}
-            <img className="dw-coffee" src="/assets/wall/coffee-cup.svg" alt="" aria-hidden="true" />
-            <img className="dw-croissant" src="/assets/wall/croissant.svg" alt="" aria-hidden="true" />
+            <img className="dw-accent dw-accent-1" src={`${W}/welcome-accent-2.webp`} alt="" aria-hidden="true" />
+            <img className="dw-accent dw-accent-2" src={`${W}/welcome-accent-1.webp`} alt="" aria-hidden="true" />
+            <img className="dw-coffee" src={`${W}/coffee-cup.svg`} alt="" aria-hidden="true" />
+            <img className="dw-croissant" src={`${W}/croissant.svg`} alt="" aria-hidden="true" />
           </div>
           <div className="dw-hero-copy">
             <h1>Welcome to my design wall!</h1>
-            <p>Even outside of design, I love designing. I love expressing my love for creativity in different ways!</p>
-            <p>Check out my other creative works on my free time!</p>
+            <p>I love expressing my love for creativity in different ways, check out my other creative works on my free time!</p>
           </div>
         </header>
 
-        {/* PROJECTS */}
-        <div className="dw-grid">
-          {PROJECTS.map((p) => (
-            <Frame key={p.title} p={p} />
+        <div className="dw-pills" role="group" aria-label="Filter by category">
+          {pills.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className={"dw-pill" + (filter === p.key ? " is-on" : "")}
+              aria-pressed={filter === p.key}
+              onClick={() => setFilter(p.key)}
+            >
+              <img src={p.px} alt="" aria-hidden="true" />
+              {p.label}
+            </button>
           ))}
+        </div>
+
+        <div className="dw-wall">
+          {blocks.map((b, n) =>
+            "wide" in b ? (
+              <div key={b.wide.id} className="dw-wide">
+                <Piece c={b.wide} />
+              </div>
+            ) : (
+              <div key={n} className="dw-cols">
+                {b.cols.map((col, ci) => (
+                  <div key={ci} className="dw-col">
+                    {col.map(({ c, i }) => (
+                      <div key={c.id} className="dw-slot" style={{ "--i": i } as React.CSSProperties}>
+                        <Piece c={c} />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )
+          )}
         </div>
       </div>
 

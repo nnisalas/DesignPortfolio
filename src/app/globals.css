@@ -858,14 +858,29 @@ section[id] { scroll-margin-top: 96px; }
   [data-lb] { cursor: zoom-in; }
 }
 
-/* ---- design wall: framed project grid ----
-   Column counts, margins and gutters come straight from the two layout
-   guides in the design file: 12/40/20 on desktop, 4/24/16 on mobile. Cards
-   span 4 columns in both, which is 3-up and 1-up respectively. */
+/* ---- design wall: a filterable masonry of framed pieces ----
+
+   Three things about this layout are deliberate.
+
+   THE CAPTION IS ABOVE THE FRAME and there is no separate title. One
+   line of plain language, marked with the pixel glyph(s) of whichever
+   filters the piece answers to, read before the art rather than after.
+
+   EVERY CARD SETS ITS OWN FRAME RATIO. The first version of this page
+   forced all of them into 878x1444 and positioned each graphic inside
+   by hand-measured percentages. Cards carry a --ratio now and the art
+   is simply contained in it, which is what makes the wall read as
+   masonry and what makes a new piece one number instead of four.
+
+   THE TWO COLUMNS ARE REAL ELEMENTS, not a CSS multi-column. A run of
+   cards alternates left, right, left, right so a card's neighbour is
+   the card that follows it, and a full-width piece interrupts the run.
+   Below the phone breakpoint those wrappers go display:contents and
+   --i puts the cards back in source order -- see .dw-cols. */
 .dw-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(96px,12vh,140px) 40px clamp(60px,9vh,110px); }
 
 /* HERO */
-.dw-hero { display: grid; grid-template-columns: minmax(0,380px) minmax(0,1fr); gap: clamp(24px,4vw,64px); align-items: center; margin-bottom: clamp(56px,8vh,96px); }
+.dw-hero { display: grid; grid-template-columns: minmax(0,236px) minmax(0,1fr); gap: clamp(22px,3vw,44px); align-items: center; margin-bottom: clamp(30px,4vh,46px); }
 .dw-hero-art { position: relative; }
 .dw-polaroid { display: block; width: 100%; height: auto; }
 /* The two garnishes are genuine vector; their Figma drop shadow is applied
@@ -889,59 +904,88 @@ section[id] { scroll-margin-top: 96px; }
   color: var(--color-headline);
 }
 .dw-hero-copy p {
-  margin: 0 0 var(--space-paragraph);
+  margin: 0;
   font-family: var(--font-family);
   font-size: var(--body-size); line-height: var(--body-line);
   font-weight: var(--weight-regular); letter-spacing: var(--body-tracking);
   color: var(--color-body);
   max-width: var(--measure);
 }
-.dw-hero-copy p:last-child { margin-bottom: 0; }
 
-/* GRID */
-.dw-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); column-gap: 20px; row-gap: 48px; }
-.dw-card { grid-column: span 4; min-width: 0; }
+/* FILTERS -- each pill wears the same pixel mark the cards in it wear,
+   so the glyph above a caption is the legend for these. */
+.dw-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(26px,4vh,42px); }
+.dw-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 0; padding: 7px 14px 7px 11px;
+  border: 1px solid #e3e5e8; border-radius: 999px; background: #ffffff;
+  font-family: var(--font-family);
+  font-size: var(--label-size); line-height: 1;
+  font-weight: var(--weight-regular); letter-spacing: var(--label-tracking);
+  color: var(--color-headline);
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.dw-pill img { display: block; width: 13px; height: 13px; }
+.dw-pill.is-on { background: #eaf4fd; border-color: #9fcdf0; font-weight: var(--weight-medium); }
+@media (hover: hover) { .dw-pill:hover { border-color: #c9ccd1; } .dw-pill.is-on:hover { border-color: #9fcdf0; } }
 
-/* FRAME -- fixed ratio so every card lines up, and clipped so no project's
-   art can spill past its own frame however it is composed. */
+/* WALL */
+.dw-wall { display: flex; flex-direction: column; gap: clamp(36px,5vh,56px); }
+.dw-cols { display: flex; align-items: flex-start; gap: 20px; }
+.dw-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(36px,5vh,56px); }
+.dw-wide { width: 100%; }
+
+/* CARD */
+.dw-card { display: flex; flex-direction: column; min-width: 0; }
+.dw-cap {
+  display: flex; gap: 9px; margin: 0 0 11px;
+  font-family: var(--font-family);
+  font-size: var(--body-size); line-height: var(--body-line);
+  font-weight: var(--weight-regular); letter-spacing: var(--body-tracking);
+  color: var(--color-headline);
+}
+/* The marks sit on the first line's optical centre rather than its top,
+   and never wrap with the words -- hence the fixed column. */
+.dw-cap-marks { flex: none; display: flex; gap: 3px; padding-top: .42em; }
+.dw-cap-marks img { display: block; width: 11px; height: 11px; }
+.dw-cap-note { font-weight: var(--weight-medium); color: var(--color-headline); }
+
+/* FRAME -- a card's own ratio, with the art contained inside it, so
+   clicking through a set never changes the card's height even when the
+   graphics in it are different shapes. */
 .dw-frame {
-  position: relative;
-  width: 100%;
-  /* the reference frames: 878x1444 desktop, 704x767 mobile */
-  aspect-ratio: 878 / 1444;
-  margin-bottom: 14px;
-  border: 1px solid #ececec;
-  border-radius: 12px;
-  background: #ffffff;
+  position: relative; display: block; width: 100%;
+  aspect-ratio: var(--ratio, 1);
+  margin: 0; padding: clamp(8px, 3.4%, 20px);
+  border: 1px solid #ececec; border-radius: 12px; background: #ffffff;
   box-shadow: 0 2px 10px rgba(44,48,54,.05);
   overflow: hidden;
 }
-/* Each item carries both placements as custom properties and the media
-   query swaps which set is read -- the desktop and mobile compositions are
-   mirrored, so this is a re-layout rather than a reflow. max-height is the
-   guard that keeps art inside its frame whatever numbers it is given. */
-.dw-item {
-  position: absolute;
-  left: var(--l);
-  top: var(--t);
-  width: var(--w);
-  height: auto;
-  max-width: calc(100% - var(--l));
-  max-height: calc(100% - var(--t));
-  object-fit: contain;
-  object-position: top left;
-}
-/* Opt-in per item: Doze's video is specced with a 20.13 radius, but a
-   video has no rounding unless its own design asks for one. */
-.dw-item-video { border-radius: var(--r, 0); }
-/* Opt-in zoom for art exported with wide empty margins (see Item.scale).
-   The layout box is untouched, so the item stays centred and .dw-frame's
-   overflow:hidden trims the overspill. */
-.dw-item-zoom { transform: scale(var(--s, 1)); }
+/* A set's frame is a <button>; strip the UA chrome but keep the focus ring. */
+button.dw-frame { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
+/* the art reaches the frame's edges (the motion reel is specced that way) */
+.dw-frame.is-flush { padding: 0; }
+/* no frame at all: the full-width pieces are art on white */
+.dw-frame.is-bare { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.dw-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (hover: hover) { button.dw-frame:hover { border-color: #d8dadd; } }
 
-/* Prototype overlay, the Snapshoot receipt's behaviour applied to the whole
-   frame. The link always covers the frame so a tap works without hover; the
-   dark wash and CTA are the pointer-device affordance. */
+/* SET INDICATOR -- the active graphic is a bar, the rest are stubs. */
+.dw-bar { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.dw-seg {
+  width: 13px; height: 4px; padding: 0; border: 0; border-radius: 2px;
+  background: #dcdfe3; cursor: pointer;
+  transition: width .25s ease, background-color .25s ease;
+}
+.dw-seg.is-on { width: 30px; background: #3F9FE5; }
+.dw-seg:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
+@media (hover: hover) { .dw-seg:hover { background: #c3c7cc; } .dw-seg.is-on:hover { background: #3F9FE5; } }
+
+/* Prototype overlay: the link always covers the frame so a tap works
+   without hover; the dark wash and CTA are the pointer-device
+   affordance. */
 .dw-proto { position: absolute; inset: 0; z-index: 20; display: block; border-radius: 12px; }
 .dw-dark {
   position: absolute; inset: 0; background: #000; opacity: 0;
@@ -958,28 +1002,6 @@ section[id] { scroll-margin-top: 96px; }
   .dw-proto:hover .dw-cta { opacity: 1; }
   .dw-proto:hover .dw-cta-blue { opacity: 1; }
   .dw-proto:hover .dw-cta-white { opacity: 0; }
-}
-
-.dw-title {
-  margin: 0 0 var(--space-label-to-headline);
-  font-family: var(--font-family);
-  font-size: var(--headline-size); line-height: var(--headline-line);
-  font-weight: var(--weight-medium); letter-spacing: var(--headline-tracking);
-  color: var(--color-headline);
-}
-.dw-blurb {
-  margin: 0;
-  font-family: var(--font-family);
-  font-size: var(--body-size); line-height: var(--body-line);
-  font-weight: var(--weight-regular); letter-spacing: var(--body-tracking);
-  color: var(--color-body);
-}
-.dw-note {
-  margin: var(--space-list-item) 0 0;
-  font-family: var(--font-family);
-  font-size: var(--label-size); line-height: var(--label-line);
-  font-weight: var(--weight-medium); letter-spacing: var(--label-tracking);
-  color: var(--color-label);
 }
 
 /* ================= STICKIES =================
@@ -1224,29 +1246,24 @@ section[id] { scroll-margin-top: 96px; }
   .sticky-add:active, .sc-btn:active, .sc-swatch:hover, .sc-stamp:hover { transform: none; }
 }
 
-/* 2-up between the two guides: jumping 3-up straight to 1-up at the phone
-   breakpoint would leave a tablet mostly empty. */
-@media (max-width: 1000px) {
-  .dw-card { grid-column: span 6; }
-}
 @media (max-width: 700px) {
   .dw-wrap { padding-left: 24px; padding-right: 24px; }
-  .dw-grid { grid-template-columns: repeat(4, minmax(0,1fr)); column-gap: 16px; row-gap: 80px; }
-  /* The type sizes are tokens now (mobile-first, desktop at 768px), so
-     only the rhythm is set here. */
-  .dw-card { grid-column: span 4; }
-  .dw-hero { grid-template-columns: minmax(0,1fr); gap: 28px; }
-  .dw-hero-art { max-width: 340px; }
-  .dw-frame { aspect-ratio: 704 / 767; }
-  .dw-item {
-    left: var(--lm);
-    top: var(--tm);
-    width: var(--wm);
-    max-width: calc(100% - var(--lm));
-    max-height: calc(100% - var(--tm));
-  }
-  .dw-item-video { border-radius: var(--rm, 0); }
-  .dw-item-zoom { transform: scale(var(--sm, var(--s, 1))); }
+  .dw-hero { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .dw-hero-art { max-width: 190px; }
+
+  /* ONE COLUMN, IN SOURCE ORDER. The two column wrappers stop
+     generating boxes, which promotes every card to a flex item of the
+     block itself, and --i (the card's position in the block before it
+     was dealt left/right) puts them back in the order they are written
+     in. Without the re-order a phone would read the whole left column
+     and then the whole right one. */
+  .dw-cols { flex-direction: column; gap: clamp(34px,5vh,46px); }
+  .dw-col { display: contents; }
+  .dw-slot { order: var(--i, 0); }
+
+  .dw-wall { gap: clamp(34px,5vh,46px); }
+  .dw-pills { gap: 7px; }
+  .dw-pill { padding: 6px 12px 6px 10px; }
 }
 
 /* =====================================================================
