@@ -115,8 +115,8 @@ const CARDS: Card[] = [
     cats: ["motion", "ai"],
     wide: true,
     bare: true,
-    ratio: 1.8,
-    slides: [{ src: `${W}/picture-thousand-words.mp4`, alt: "Polaroid photos scattering across the words 'A picture is a thousand words'", video: true }],
+    ratio: 1.78,
+    slides: [{ src: `${W}/picture-thousand-words.mp4`, alt: "Polaroids scattered around the words 'A picture is a thousand words' sweep into a ring, pair off, then stack into a book", video: true }],
   },
   {
     id: "ascii",
