@@ -12,7 +12,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import HopLink from "./HopLink";
-import { useFooterReveal } from "./useFooterReveal";
 
 const RESUME_URL = "/resume.pdf";
 
@@ -47,21 +46,19 @@ const CONTACTS = [
 
 export default function SideNav() {
   const pathname = usePathname() || "/";
-  // Slide the rail out while the footer is showing, the same way the top
-  // bar has always behaved over the night sky. The cityscape runs the full
-  // width of the footer, starting at x=0 -- under where the rail sits.
-  const onFooter = useFooterReveal();
 
+  /* The rail never leaves. It stayed put in the reference, and it is the
+     only navigation at this width -- sliding it away at the end of a
+     page would strand the reader exactly where they are most likely to
+     want to go somewhere else.
+
+     What makes that possible is that the footer starts at the rail's
+     right edge rather than at x=0 (see #skyline in globals.css), so
+     nothing of the cityscape is ever hidden behind it. The two top bars
+     still slide away over the footer, because on a phone there is no
+     rail and the footer does run the full width. */
   return (
-    <aside
-      id="side-nav"
-      className="rail"
-      aria-label="Main"
-      style={{
-        transform: onFooter ? "translateX(-100%)" : "translateX(0)",
-        pointerEvents: onFooter ? "none" : "auto",
-      }}
-    >
+    <aside id="side-nav" className="rail" aria-label="Main">
       <Link href="/" className="rail-id">
         <img src="/assets/about/me-headshot.webp" alt="" aria-hidden="true" />
         <span>Nathan Salas</span>
@@ -90,12 +87,12 @@ export default function SideNav() {
           the rail at any viewport height rather than at a guessed offset. */}
       <div className="rail-contacts">
         <p className="rail-heading">My Contacts</p>
-        {CONTACTS.map((c, i) => (
+        {CONTACTS.map((c) => (
           <a
             key={c.label}
-            /* LinkedIn carries the accent, as drawn: it is the contact
-               Nathan wants reached for first, not a current-page state. */
-            className={"rail-link hoplink" + (i === 0 ? " is-on" : "")}
+            /* No is-on here. The blue square means "this is the page you
+               are on", and a contact is never that. */
+            className="rail-link hoplink"
             href={c.href}
             {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
           >

@@ -239,9 +239,17 @@ export default function CityscapeFooter() {
           ))}
         </div>
 
-        {/* The toggle is a sibling of the sky, not a child of it: the sky
-            is aria-hidden, and a control inside it would be hidden from a
-            screen reader along with the scenery. */}
+        {/* City + water, pinned to the foot of the column. Not
+            aria-hidden as a whole, because the sun/moon toggle lives
+            inside it -- every image in here already carries alt="" and
+            is ignored on its own. */}
+        <div className="foot-stack">
+          {/* The toggle is positioned against the city stack rather than
+              against the column, so it cannot drift down into the
+              skyline: `bottom: 100%` puts it directly above whatever
+              height the city happens to be at this width. Before this it
+              sat at a fixed 34% of the column and the buildings grew up
+              through it on a narrow screen. */}
         <div
           role="button"
           tabIndex={0}
@@ -263,9 +271,7 @@ export default function CityscapeFooter() {
           <img src="/assets/moon.webp" alt="" style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%,-50%)", width: "auto", height: "134%", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
         </div>
 
-        {/* City + water, pinned to the foot of the column. */}
-        <div className="foot-stack" aria-hidden="true">
-          <div style={{ position: "relative", width: "100%", aspectRatio: "2880 / 1090" }}>
+          <div aria-hidden="true" style={{ position: "relative", width: "100%", aspectRatio: "2880 / 1090" }}>
             <img src="/assets/city-back.webp" alt="" style={{ position: "absolute", left: 0, bottom: "6%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
             <CarLayer src="/assets/car-day.webp" opacity={night ? 0 : 1} />
             <img src="/assets/city-l2.webp" alt="" style={{ position: "absolute", left: 0, bottom: "13%", width: "100%", height: "auto", display: "block", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
@@ -281,7 +287,7 @@ export default function CityscapeFooter() {
             <img src="/assets/night-city-front.webp" alt="" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block", opacity: night ? 1 : 0, transition: "opacity .6s ease" }} />
           </div>
 
-          <div style={{ position: "relative", width: "100%", marginTop: -1 }}>
+          <div aria-hidden="true" style={{ position: "relative", width: "100%", marginTop: -1 }}>
             {/* SVG, not WebP: the raster exports were lossy-compressed pixel
                 art, which smeared every hard edge into a 2-4px ramp. */}
             <img src="/assets/city-reflection.svg" alt="" style={{ display: "block", width: "100%", height: "auto", opacity: night ? 0 : 1, transition: "opacity .6s ease" }} />
