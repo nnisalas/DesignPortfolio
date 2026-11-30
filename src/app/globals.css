@@ -1455,6 +1455,49 @@ section[id] { scroll-margin-top: 96px; }
   }
 }
 
+/* =====================================================================
+   THE ESCAPE HATCH: a short screen gets the old footer back
+   =====================================================================
+
+   Everything above shares one budget -- the viewport -- because a fixed
+   footer can never be taller than the screen it is pinned to. Stacked,
+   the words take ~390px (450 at 320px wide, where more of it wraps) and
+   the scenery needs ~170 under them. Below roughly 620px of viewport
+   there is no split of that budget that works, and the city loses its
+   reflection off the bottom.
+
+   So below that, stop pinning it. The footer goes back into the flow at
+   the end of the document and takes whatever height it wants -- which
+   is exactly what it did before the wall existed, and why this never
+   came up then. The page loses the reveal on a phone that short; it
+   does not lose any of the footer. Nothing here changes the markup, so
+   the wall, the rail and the two top bars all behave the same.
+   ===================================================================== */
+@media (max-width: 900px) and (max-height: 620px),
+       (max-width: 340px) and (max-height: 700px) {
+  #skyline {
+    position: static;
+    height: auto;
+    right: auto;
+  }
+  /* The margin only existed to leave something to scroll once the wall
+     ended. In the flow the footer is that something. */
+  #page-wall { margin-bottom: 0; }
+  /* An explicit height, because both of the column's children are
+     absolutely positioned and it would otherwise measure zero. Width
+     times the artwork's 0.565 ratio, plus a fixed band of sky for the
+     sun -- so the cityscape runs the full width again, as it used to. */
+  .foot-city {
+    flex: none;
+    min-height: 0;
+    height: calc(56.5vw + 96px);
+  }
+  /* Full width, not the 68% the pinned layout shrinks it to. The 68%
+     exists to buy sky out of a height the footer does not have; here
+     the height is whatever the artwork asks for, so it gets it all. */
+  .foot-stack { width: min(100%, calc((100cqh - var(--sun-reserve)) * 1.76)); }
+}
+
 .rail {
   position: fixed;
   left: 0;
