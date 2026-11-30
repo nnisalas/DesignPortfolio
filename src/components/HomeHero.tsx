@@ -30,7 +30,7 @@ export default function HomeHero() {
           color: "var(--color-headline)",
         }}
       >
-        Product Designer crafting behavior-driven digital experiences through interaction design, visual design, and psychology
+        Product Designer crafting behavior-driven digital experiences through interaction design, systems thinking, and psychology
       </RevealText>
 
       {/* The two meta lines read as one block, so they sit a line apart
