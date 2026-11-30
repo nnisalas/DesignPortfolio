@@ -72,8 +72,10 @@ const CARDS: Card[] = [
     cats: ["brand"],
     ratio: 1.1,
     slides: [
-      { src: `${W}/doze-milk-carton-mockups.webp`, alt: "Four Doze x Blue Bottle Coffee cartons laid out on crushed ice" },
+      // The reel leads: it is the piece of this set that moves, so it is
+      // what the card should be showing before anyone clicks.
       { src: `${W}/doze-video.mp4`, alt: "Motion reel of the Doze cartons packed in ice", video: true },
+      { src: `${W}/doze-milk-carton-mockups.webp`, alt: "Four Doze x Blue Bottle Coffee cartons laid out on crushed ice" },
       { src: `${W}/doze-rtd.webp`, alt: "Two Doze x Blue Bottle Coffee cartons, front and nutrition panel" },
     ],
   },
@@ -168,13 +170,9 @@ const CARDS: Card[] = [
     ratio: 1.22,
     slides: [{ src: `${W}/asmr-keyboard.webp`, alt: "A cream and sage green mechanical keyboard" }],
   },
-  {
-    id: "komorebi",
-    caption: "Branding design project I'm working on (Komorebi, 木漏れ日)",
-    cats: ["brand"],
-    ratio: 0.66,
-    slides: [{ src: `${W}/komorebi-desktop.webp`, alt: "Komorebi cafe branding: a poster of hojicha being poured over ice, a menu cover with a maple leaf mark, and a drinks and desserts menu" }],
-  },
+  // Komorebi is off the wall for now, at your request. Its art is still
+  // in public/assets/wall (komorebi-desktop.webp, komorebi-mobile.webp);
+  // to bring it back, add a card here with ratio 0.66.
   {
     id: "font-finder",
     caption: "Figma Font Finder Concept",
