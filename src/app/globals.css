@@ -1496,13 +1496,24 @@ section[id] { scroll-margin-top: 96px; }
   font-weight: var(--weight-medium);
   letter-spacing: var(--headline-tracking);
 }
-/* The NS mark, not a portrait: square, not clipped to a circle, and
-   sized by height so the logo's own aspect ratio decides its width. */
-.rail-id img {
+/* The NS mark, not a portrait. Two stacked copies -- the plain one and
+   the hover one -- so .logo-link's crossfade (see the rule near
+   .pc-pop) works here exactly as it does in the top bar. The box is
+   explicitly sized rather than left to the SVG, because both copies are
+   absolutely positioned and would otherwise collapse it. */
+.rail-logo {
+  position: relative;
   flex: none;
-  width: auto;
-  height: 30px;
   display: block;
+  width: 42px;
+  height: 21px;
+}
+.rail-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity .3s ease-in-out;
 }
 
 .rail-nav { display: flex; flex-direction: column; gap: 6px; }
@@ -1991,4 +2002,39 @@ html.hb-open .hb-panel {
      caret ever blinking if one is briefly on screen. */
   .hb-caret { animation: none; opacity: 0; }
   .hb-tab::after { transition: none; }
+}
+
+/* =====================================================================
+   KEEPING HAKOBOT'S CORNER CLEAR
+   =====================================================================
+
+   Last in the file on purpose. Every one of these shells sets its own
+   `padding` shorthand somewhere above, and a shorthand beats an earlier
+   padding-left/right at the same specificity -- an earlier version of
+   this block was simply overridden and measured as having done nothing.
+
+   Beside the rail these pages run to the right edge of the wall, which
+   is exactly where the launcher floats: About Me's photo grids, the
+   design wall's cards, the stickies board and a case study's figures
+   were all passing underneath it. The reserve is symmetric so each page
+   stays centred; the .page-col pages get the same clearance from their
+   max-width instead.
+   ===================================================================== */
+@media (min-width: 1080px) {
+  .ab-wrap,
+  .dw-wrap,
+  .sticky-wrap {
+    padding-left: var(--fab-gutter);
+    padding-right: var(--fab-gutter);
+  }
+
+  /* A CASE STUDY IS DELIBERATELY NOT IN THIS LIST. Its row is laid out
+     with inline styles, so the clearance would have to go on the two
+     children, and because both apply the article absorbs all of it:
+     measured, it went from 798px to 624px -- under --measure, let alone
+     the 860 the case study column was widened to because figures at
+     640 "were reading as thumbnails of themselves". A figure sliding
+     under a floating button at the bottom-right corner is what a
+     floating button does; losing a quarter of the reading measure on
+     the pages people actually read is not worth trading for it. */
 }

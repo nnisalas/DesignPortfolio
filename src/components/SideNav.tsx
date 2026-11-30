@@ -115,8 +115,14 @@ export default function SideNav() {
 
   return (
     <aside id="side-nav" ref={ref} className="rail" aria-label="Main">
-      <Link href="/" className="rail-id">
-        <img src="/assets/logo.svg" alt="" aria-hidden="true" />
+      {/* logo-link on the anchor, not on the mark: the whole row is the
+          link, so the crossfade should run from anywhere in it. The two
+          images and the swap rule are the same ones SiteHeader uses. */}
+      <Link href="/" className="rail-id logo-link">
+        <span className="rail-logo">
+          <img src="/assets/logo.svg" alt="" aria-hidden="true" />
+          <img className="logo-hov" src="/assets/logo-hover.svg" alt="" aria-hidden="true" />
+        </span>
         <span>Nathan Salas</span>
       </Link>
 
