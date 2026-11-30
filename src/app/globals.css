@@ -1304,18 +1304,27 @@ section[id] { scroll-margin-top: 96px; }
   /* The footer is a fixed box: anything that spilled out of it would
      paint over the page above rather than extending the footer. */
   overflow: hidden;
+  /* So .foot-city below can derive its WIDTH from the footer's height.
+     Safe: the height is a clamp and the width comes from left/right, so
+     neither depends on the contents. */
+  container-type: size;
   transition: right var(--hb-speed) var(--hb-ease), background-color .6s ease, border-color .6s ease;
 }
 
-/* container-type: size so .foot-stack below can size itself from the
-   column's HEIGHT. Safe here because both children are absolutely
-   positioned, so the column's content height was already zero and its
-   real height has always come from the flex row. */
+/* The column is as wide as the artwork that fills it, NOT a fixed share
+   of the viewport. The artwork is a fixed 1.76:1 and must fit the
+   column's height, so pinning the column to 43% meant that on a wide or
+   short window the scenery shrank inside it and left bands of the
+   footer's own background down either side -- a visible left and right
+   edge to the cityscape, and in night mode stars sitting out past it.
+   Deriving the width from the height instead means the two always
+   agree: the city fills the column, and the column takes only the width
+   the city needs. 48% is the ceiling on a tall window. */
 .foot-city {
   position: relative;
-  flex: 0 0 43%;
+  flex: 0 0 auto;
+  width: min(48%, calc((100cqh - var(--sun-reserve)) * 1.76));
   overflow: hidden;
-  container-type: size;
   /* Headroom the scenery leaves itself for the sun: its own height, the
      gap below it, the hover scale, and real air above. 104 was exactly
      what the sun consumed, which on a wide screen -- where the band is
@@ -1324,21 +1333,13 @@ section[id] { scroll-margin-top: 96px; }
 }
 .foot-sky { position: absolute; inset: 0; }
 /* The city and the water sit at the foot of the column; the sky is
-   simply whatever space is left above them.
-
-   The width is capped by the column's height, not just by the column's
-   width, because the artwork is a fixed 1.76:1 and a percentage width
-   alone says nothing about how tall it comes out. At 880x720 the stack
-   measured 339px inside a 325px column: it overflowed the top, the
-   skyline was sliced and the sun vanished. The min() keeps the scenery
-   inside the sky it has, shrinking it rather than cropping it. */
+   simply whatever space is left above them. Full width, edge to edge --
+   .foot-city is sized so that this always fits. */
 .foot-stack {
   position: absolute;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 100%;
-  width: min(100%, calc((100cqh - var(--sun-reserve)) * 1.76));
 }
 /* Positioned against .foot-stack, so it always clears the skyline:
    bottom:100% is the top edge of the city, whatever height the city
@@ -1397,12 +1398,9 @@ section[id] { scroll-margin-top: 96px; }
      from the bottom, so anything that does not fit overflows UPWARD --
      and the first thing off the top was "Based in San Francisco!" and
      the email address. This way the words take the height they need and
-     any shortfall comes off the bottom of the scenery instead. */
-  /* Taller a share of the screen than the desktop footer takes, because
-     stacked the words and the city are competing for the same column.
-     It still stops short of the viewport, so the wall above it is
-     visible on arrival and the reveal still reads as a reveal. */
-  /* NO WALL REVEAL ON A PHONE.
+     any shortfall comes off the bottom of the scenery instead.
+
+     NO WALL REVEAL ON A PHONE.
      Pinned, the footer can never be taller than the screen, so stacked
      the words (~390px, 450 where they wrap at 320px) and the scenery
      (~170 under them) fight over one budget -- and on a real phone the
@@ -1418,6 +1416,11 @@ section[id] { scroll-margin-top: 96px; }
     position: static;
     height: auto;
     right: auto;
+    /* MUST go back to normal. Size containment means the element is
+       sized as if it had no contents, and with height:auto that is
+       zero -- the whole footer would collapse. The desktop footer can
+       carry it only because its height is a clamp. */
+    container-type: normal;
   }
   /* The margin only existed to leave something to scroll once the wall
      ended. In the flow the footer is that something. */
@@ -1427,45 +1430,30 @@ section[id] { scroll-margin-top: 96px; }
     flex: 0 0 auto;
     padding: clamp(22px,2.8vh,32px) clamp(20px,5vw,34px) clamp(12px,1.6vh,20px);
   }
-  /* The city takes the leftover height, but never less than the minimum.
-     With the old 132px floor the column came out shorter than the
-     skyline inside it, so the buildings were cut off at the bottom and
-     the sun -- which hangs above them -- was clipped away entirely. The
-     floor now covers the scenery plus a band of sky for the sun. */
-  /* An explicit height, because both of the column's children are
-     absolutely positioned and it would otherwise measure zero. Width
-     times the artwork's 0.565 ratio, plus a fixed band of sky for the
-     sun -- so the cityscape runs the full width, as it did before. */
+  /* Stacked, the column runs the full width and its height is set from
+     that width: the artwork's 0.565 ratio plus a band of sky for the
+     sun. An explicit height is required either way, because both of the
+     column's children are absolutely positioned and it would otherwise
+     measure zero. */
   .foot-city {
     order: 2;
     flex: none;
-    height: calc(56.5vw + 104px);
+    width: 100%;
     --sun-reserve: 104px;
+    height: calc(56.5vw + var(--sun-reserve));
   }
   /* The water stops just short of the frame rather than running into it,
      so the reflection reads as finishing rather than as being cut off. */
-  .foot-stack {
-    bottom: clamp(8px, 1.4vh, 16px);
-    width: min(100%, calc((100cqh - var(--sun-reserve)) * 1.76));
-  }
+  .foot-stack { bottom: clamp(8px, 1.4vh, 16px); }
   .foot-sun { width: 40px; height: 40px; bottom: calc(100% + 14px); }
 
   .foot-cols { margin-top: clamp(16px,2.2vh,26px); padding-top: 0; }
-  /* Page Links in two columns of three rather than one of six: those
-     three extra rows were 80px of the overflow on their own. */
-  .foot-col:first-child {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(16px,5vw,32px);
-    align-content: start;
-  }
-  .foot-col:first-child > span { grid-column: 1 / -1; }
   /* No launcher gutter here: stacked, the credit line is up in the words
      at the top of the footer and the launcher floats over the city at the
      bottom, so reserving the corner would only force a third line. */
   .foot-sign {
     justify-content: flex-start;
-    margin-top: clamp(12px,1.8vh,22px);
+    margin-top: clamp(22px,3vh,32px);
     padding-right: 0;
   }
   .foot-sign p { text-align: left !important; max-width: none; }
@@ -1508,13 +1496,13 @@ section[id] { scroll-margin-top: 96px; }
   font-weight: var(--weight-medium);
   letter-spacing: var(--headline-tracking);
 }
+/* The NS mark, not a portrait: square, not clipped to a circle, and
+   sized by height so the logo's own aspect ratio decides its width. */
 .rail-id img {
   flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #e3e3e3;
+  width: auto;
+  height: 30px;
+  display: block;
 }
 
 .rail-nav { display: flex; flex-direction: column; gap: 6px; }
@@ -1525,12 +1513,15 @@ section[id] { scroll-margin-top: 96px; }
   /* The left padding leaves room for the square, so an item does not
      shift sideways when it becomes the current one. */
   padding: 7px var(--rail-pad) 7px calc(var(--rail-pad) + 18px);
-  color: #b4b4b4;
+  /* Full-strength text, every item. The grey was carrying the "not the
+     current page" signal and it made the whole rail read as disabled;
+     the blue square carries that on its own now. */
+  color: var(--color-headline);
   text-decoration: none;
   font-size: var(--body-size);
   line-height: var(--body-line);
   font-weight: var(--weight-regular);
-  transition: color .22s ease;
+  transition: opacity .22s ease;
 }
 .rail-link::before {
   content: "";
@@ -1544,23 +1535,26 @@ section[id] { scroll-margin-top: 96px; }
   opacity: 0;
   transition: opacity .22s ease;
 }
-.rail-link.is-on { color: var(--color-headline); font-weight: var(--weight-medium); }
+.rail-link.is-on { font-weight: var(--weight-medium); }
 .rail-link.is-on::before { opacity: 1; }
 @media (hover: hover) {
-  .rail-link:hover { color: var(--color-headline); }
-  .rail-link:hover::before { opacity: .45; }
+  .rail-link:hover { opacity: .62; }
+  .rail-link.is-on:hover { opacity: 1; }
+  .rail-link:hover::before { opacity: .4; }
   .rail-link.is-on:hover::before { opacity: 1; }
 }
 
 .rail-contacts { margin-top: auto; padding-top: 30px; }
+/* A label over a short list, not a second page title -- at the headline
+   size it was competing with the name at the top of the rail. */
 .rail-heading {
   margin: 0 0 6px;
   padding: 0 var(--rail-pad);
   color: var(--color-headline);
-  font-size: var(--headline-size);
-  line-height: var(--headline-line);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
   font-weight: var(--weight-medium);
-  letter-spacing: var(--headline-tracking);
+  letter-spacing: var(--body-tracking);
 }
 
 /* =====================================================================
