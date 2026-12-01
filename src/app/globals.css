@@ -1328,6 +1328,55 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
   transition: right var(--hb-speed) var(--hb-ease), background-color .6s ease, border-color .6s ease;
 }
 
+/* ---- #skyline -- day/night ----
+
+   CityscapeFooter sets one attribute, [data-night], and every colour the
+   flip touches is answered here. It cannot be answered in the component:
+   the two layouts want different things and an inline style beats a
+   media query.
+
+   SIDE BY SIDE (desktop), only the city column flips. The dark sky is
+   scenery; running it behind the contact details made the page end read
+   as a whole second theme, so the words stay on white and stay dark.
+
+   STACKED (<=900px), the city is a full-width band beneath the words --
+   there is no column to contain the flip to, and a white slab above a
+   dark band reads as two footers. So the whole thing flips, with the
+   light type palette, exactly as it did before.
+
+   Day is the default and is stated once; each state overrides only what
+   it changes. */
+#skyline {
+  color: #2c3036;
+  font-family: var(--font-family);
+  background: #ffffff;
+  border-top: 1px solid #e6e3d9;
+  --footer-fg: #1c1f24;
+  --footer-mut: #b3afa3;
+  --footer-link: #3a3d42;
+  --footer-accent: #2f7ff0;
+}
+/* White rather than transparent, so the flip has two colours to cross-fade
+   between: a transition to `transparent` resolves to rgba(0,0,0,0) and the
+   column would fade out through black on its way back to day. */
+#skyline .foot-city { background: #ffffff; }
+#skyline[data-night="1"] .foot-city { background: #2A3B77; }
+@media (max-width: 900px) {
+  /* The band is part of the footer again, so it paints nothing of its own
+     and lets the footer's background through -- in both states, which is
+     why this matches [data-night] rather than a value. Same specificity as
+     the two rules above and later in the file, so it wins. */
+  #skyline[data-night] .foot-city { background: transparent; }
+  #skyline[data-night="1"] {
+    background: #2A3B77;
+    border-top-color: #1e2c5c;
+    --footer-fg: #eef2ff;
+    --footer-mut: #93a4dd;
+    --footer-link: #d7e0ff;
+    --footer-accent: #a9c8ff;
+  }
+}
+
 /* The column is as wide as the artwork that fills it, NOT a fixed share
    of the viewport. The artwork is a fixed 1.76:1 and must fit the
    column's height, so pinning the column to 43% meant that on a wide or
@@ -1347,6 +1396,10 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
      what the sun consumed, which on a wide screen -- where the band is
      at its thinnest -- left it grazing the footer's top border. */
   --sun-reserve: 150px;
+  /* The day/night flip is this column's alone (the background is set on
+     it inline, in CityscapeFooter). Matches the .6s the scenery's own
+     cross-fades use, so sky and city change together. */
+  transition: background-color .6s ease;
 }
 .foot-sky { position: absolute; inset: 0; }
 /* The city and the water sit at the foot of the column; the sky is

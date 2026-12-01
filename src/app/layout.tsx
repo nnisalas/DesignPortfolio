@@ -19,8 +19,8 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Nathan Salas — Visual Product Designer",
-  description: "Portfolio of Nathan Salas, Visual Product Designer.",
+  title: "Nathan Salas — Product Designer",
+  description: "Portfolio of Nathan Salas, Product Designer.",
 };
 
 export default function RootLayout({

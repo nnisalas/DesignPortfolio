@@ -10,8 +10,21 @@ const RESUME_URL = "/resume.pdf";
 // once a visitor loads the page after the actual deploy.
 const LAST_UPDATED = "November 29, 2026";
 
-const DAY = { fg: "#1c1f24", mut: "#b3afa3", link: "#3a3d42", accent: "#2f7ff0" };
-const NIGHT = { fg: "#eef2ff", mut: "#93a4dd", link: "#d7e0ff", accent: "#a9c8ff" };
+/* THE DAY/NIGHT COLOURS LIVE IN GLOBALS.CSS, not here, and they are keyed
+   off the [data-night] attribute this component sets. They used to be two
+   objects in this file spread onto the section as inline custom
+   properties -- which worked only while both layouts wanted the same
+   answer. They don't:
+
+     desktop  the city is a column beside the words, so only that column
+              flips. A dark sky behind the contact details turned the
+              page end into a second theme.
+     stacked  the city is a full-width band beneath the words and there
+              is no column to contain anything to, so the whole footer
+              flips, as it always did.
+
+   An inline style wins over a media query, so the choice cannot be made
+   in here at all. See "#skyline -- day/night" in globals.css. */
 
 /* Widths are a share of the SKY they sit in, not of the viewport. They
    used to be vw-based, from when the sky was a full-bleed band; in a
@@ -145,12 +158,9 @@ export default function CityscapeFooter() {
     };
   }, []);
 
-  const C = night ? NIGHT : DAY;
-
-  // Label style. The COLOUR is deliberately still --footer-link rather than
-  // a type token: this footer flips to a night sky and the spec's three text
-  // colours are all dark-on-white, which would make the night state
-  // unreadable. Size/line/weight/tracking/family all come from the tokens.
+  // Label style. The COLOUR is still routed through --footer-link rather
+  // than a type token so the footer keeps one place to change its type
+  // colours from. Size/line/weight/tracking/family come from the tokens.
   const linkStyle: React.CSSProperties = {
     fontFamily: "var(--font-family)",
     fontSize: "var(--label-size)",
@@ -185,22 +195,12 @@ export default function CityscapeFooter() {
     <section
       ref={sectionRef}
       id="skyline"
-      style={
-        {
-          /* position / inset / z-index deliberately live in globals.css
-             under THE RAIL + THE WALL, not here: an inline position would
-             win over the stylesheet and the footer would scroll with the
-             page instead of being revealed from behind it. */
-          background: night ? "#2A3B77" : "#ffffff",
-          borderTop: `1px solid ${night ? "#1e2c5c" : "#e6e3d9"}`,
-          color: "#2c3036",
-          fontFamily: "var(--font-family)",
-          ["--footer-fg" as string]: C.fg,
-          ["--footer-mut" as string]: C.mut,
-          ["--footer-link" as string]: C.link,
-          ["--footer-accent" as string]: C.accent,
-        } as React.CSSProperties
-      }
+      /* The ONLY thing this component says about colour. Everything the
+         flip paints -- the footer's own background and border, the city
+         column's sky, and the four --footer-* type colours -- hangs off
+         this attribute in globals.css, where a media query can answer it
+         differently for the two layouts. */
+      data-night={night ? "1" : "0"}
     >
       {/* ---- LEFT: the cityscape, scaled into its own column ----
           The same sky, clouds, sun/moon, cars, train and water as before.
