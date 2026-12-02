@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 type Media = { src: string; kind: "img" | "video"; label: string };
 
-export default function Lightbox() {
+function Overlay() {
   const [media, setMedia] = useState<Media | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -132,4 +133,28 @@ export default function Lightbox() {
       </button>
     </div>
   );
+}
+
+/* THE OVERLAY IS RENDERED INTO <body>, NOT WHERE IT IS MOUNTED.
+
+   It is position:fixed and already sized to the viewport, but every case
+   study wraps its content in a div with `overflow-x: clip` (to stop a
+   full-bleed figure widening the page). Unlike `hidden`, `clip` clips
+   out-of-flow descendants too -- a fixed child included -- so the
+   enlarged view was being cut down to the article column: the nav rail
+   stayed white, the backdrop stopped short of the bottom, and the Close
+   button sat half outside it.
+
+   Moving the node to <body> puts it outside every such wrapper, so no
+   ancestor can clip it and nothing has to be changed in the three case
+   studies or on the design wall. At z-index 90 it covers the rail (42)
+   and HakoBot (44/45).
+
+   Mounted on an effect because document does not exist during the server
+   render; until then this renders nothing, which is correct -- the
+   overlay is closed and listens for a click that cannot have happened. */
+export default function Lightbox() {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.body), []);
+  return host ? createPortal(<Overlay />, host) : null;
 }
