@@ -8,9 +8,10 @@ import AboutCarousel from "./AboutCarousel";
  * collapse (below 760px every page is simply stacked and the nav goes
  * away) stay in step across the two pages by construction.
  *
- * QUOTES IS THE WHOLE EDITABLE SURFACE. Add an entry and it lands on the
- * wall; every PER_PAGE entries become one more page for the arrows to
- * move through, and the dots follow. Nothing else needs touching.
+ * QUOTES IS THE WHOLE EDITABLE SURFACE. Add an entry and it becomes one
+ * more page for the arrows to move through, with a dot of its own.
+ * Nothing else needs touching. (PER_PAGE is still here because the first
+ * pass put two quotes on a page; set it back to 2 to get spreads.)
  */
 
 type Quote = {
@@ -22,8 +23,9 @@ type Quote = {
   role: string;
 };
 
-/* Two to a page, as in the mockup. */
-const PER_PAGE = 2;
+/* One quote per page: the arrows move between people, not between
+   spreads, so the section is the height of one card whatever is in it. */
+const PER_PAGE = 1;
 
 const QUOTES: Quote[] = [
   {
