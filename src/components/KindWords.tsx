@@ -40,6 +40,13 @@ const QUOTES: Quote[] = [
     name: "Rhea M.",
     role: "Product Designer @ Design Interactive",
   },
+  {
+    when: "Dec. 2026",
+    body:
+      "As Design Lead for our design sprint, Nathan led with encouragement and clarity. He gave us a solid foundation and guided me through components, design system rules, and turning research into purposeful decisions, helping me execute the product with care. He’s approachable, and asking questions always felt easy. His love for design is contagious, and it lifted the whole team all the way to Audience Choice. Nathan truly roots for his team, and I’m deeply grateful for his mentorship. I can’t wait to see where his passion takes him next!",
+    name: "Cheli Z.",
+    role: "Product Designer @ Design Interactive",
+  },
 ];
 
 function Card({ q }: { q: Quote }) {
