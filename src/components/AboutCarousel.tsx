@@ -16,11 +16,16 @@ import { Children, useEffect, useRef, useState } from "react";
 export default function AboutCarousel({
   heading,
   labels,
+  className,
   children,
 }: {
   heading: string;
   /** One per slide, for the screen-reader announcement. */
   labels: string[];
+  /** Extra class on the section, for a page that lays the head out its
+   *  own way -- the home page's testimonials stack the indicator under
+   *  the heading rather than beside it. */
+  className?: string;
   children: React.ReactNode;
 }) {
   const slides = Children.toArray(children);
@@ -56,7 +61,7 @@ export default function AboutCarousel({
 
   return (
     <section
-      className="ab-section"
+      className={className ? `ab-section ${className}` : "ab-section"}
       aria-roledescription="carousel"
       aria-label={heading}
     >
@@ -65,7 +70,10 @@ export default function AboutCarousel({
           {heading}
         </h2>
 
-        {/* Indicator + arrows. Hidden below 760px, where all the sets show. */}
+        {/* Indicator + arrows. Hidden below 760px, where all the sets show
+            -- and not rendered at all for a single set, which has nothing
+            to page through and no second dot to indicate. */}
+        {n > 1 && (
         <div className="ab-nav">
           <span className="ab-dots" aria-hidden="true">
             {slides.map((_, i) => (
@@ -91,6 +99,7 @@ export default function AboutCarousel({
             </button>
           </span>
         </div>
+        )}
       </div>
 
       <p className="sr-only" aria-live="polite">

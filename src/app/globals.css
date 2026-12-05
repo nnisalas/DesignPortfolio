@@ -629,6 +629,92 @@ nav a:hover { color: #2f7ff0 !important; }
 
 .ab-blurb { margin: 0 0 clamp(20px,2.8vw,32px); max-width: var(--measure-display); }
 
+/* ---- "Kind words": the testimonials at the foot of the home page ----
+
+   The carousel itself is AboutCarousel; everything here is the look of
+   one quote card plus the two ways this instance differs from the About
+   page's: the indicator sits UNDER the heading rather than beside it,
+   and the section supplies the page's bottom padding, because it is the
+   last thing before the footer. */
+.kw-wrap {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  /* No top padding: the work cards' own bottom padding is the gap, and
+     a second one on top of it put the heading adrift. Overriding
+     .ab-section's margin-top for the same reason. */
+  padding: 0 0 clamp(60px,9vh,110px);
+}
+.kw-wrap .ab-section { margin-top: 0; }
+.kw-carousel .ab-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px,1.6vw,18px);
+}
+
+.kw-page { display: flex; flex-direction: column; gap: clamp(18px,2.2vw,28px); }
+
+/* Padding, gap and radius are the mockup's: 20/24, 24, 12. */
+.kw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(44,48,54,.05);
+}
+
+/* The date pill. The pixel glyph is the same mark the footer signs off
+   with, so it is decoration and carries an empty alt. */
+.kw-when {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 7px 14px 7px 11px;
+  border: 1px solid #e3e5e8;
+  border-radius: 999px;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: 1;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--label-tracking);
+  color: var(--color-headline);
+}
+.kw-when img { display: block; width: 13px; height: 13px; }
+
+.kw-quote {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--body-tracking);
+  color: var(--color-body);
+  /* Wider than --measure: these run long, and at 640px the second quote
+     took nine lines and the card turned into a wall. */
+  max-width: var(--measure-display);
+}
+
+/* Name and role are one block, so they sit a line apart rather than a
+   paragraph apart -- the same step the footer's two meta lines use. */
+.kw-by { display: flex; flex-direction: column; gap: var(--space-headline-to-body); }
+.kw-name, .kw-role {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  letter-spacing: var(--body-tracking);
+}
+.kw-name { font-weight: var(--weight-regular); color: var(--color-headline); }
+.kw-role { font-weight: var(--weight-regular); color: var(--color-label-muted); }
+
+@media (max-width: 760px) {
+  .kw-card { padding: 18px 20px; gap: 20px; }
+}
+
 /* ---- community identity row ---- */
 .ab-ident {
   display: grid;

@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import HomeHero from "@/components/HomeHero";
 import WorkCards from "@/components/WorkCards";
+import KindWords from "@/components/KindWords";
 import SparkleClicks from "@/components/SparkleClicks";
 import HeroPixelField from "@/components/HeroPixelField";
 // import ScrollHighlightIntro from "@/components/ScrollHighlightIntro"; // unmounted -- see below
@@ -37,6 +38,7 @@ export default function Home() {
       <HomeHero />
       {/* <Marquee /> */}
       <WorkCards />
+      <KindWords />
       {/* <ScrollHighlightIntro /> */}
 
       {/* The train hero's 3D pixel field, now behind the whole page --
