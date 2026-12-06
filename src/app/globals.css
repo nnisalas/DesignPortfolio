@@ -474,6 +474,27 @@ button { font: inherit; }
   box-shadow: 0 3.06px 17.46px rgba(0, 0, 0, 0.17);
 }
 
+/* ---- a case study's ✕/✓ comparison ----
+
+   TWO COLUMNS, STATED, NOT AUTO-FIT. The points are written neg, pos,
+   neg, pos precisely so that a two-track grid deals the rejected
+   pattern down the left and the chosen one down the right. An
+   auto-fit track of minmax(240px,1fr) does not guarantee two: the
+   case-study column is 798px wide, which fits THREE 240px tracks, so
+   the fourth point wrapped back under the first and a ✓ ended up
+   sitting in the ✕ column -- the two lists read as interleaved.
+
+   Below the breakpoint it is one column, where the alternating source
+   order reads as a back-and-forth rather than as two separate lists. */
+.cs-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-paragraph) clamp(20px,4vw,36px);
+}
+@media (max-width: 640px) {
+  .cs-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---- work card tags ----
    The exported tag artwork, shown at its own 1x size (the files are 2x, so
    they render pin-sharp on retina). Only the offset from the subtitle is

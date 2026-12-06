@@ -308,8 +308,12 @@ export default function ThreadItCaseStudy() {
             {/* Source order is neg, pos, neg, pos so the two-column grid
                 stacks the rejected pattern down the left and the chosen one
                 down the right, and a one-column phone still alternates
-                sensibly rather than reading as two separate lists. */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "var(--space-paragraph) clamp(20px,4vw,36px)", marginBottom: FIG }}>
+                sensibly rather than reading as two separate lists.
+
+                The two columns have to be STATED -- see .cs-compare. This
+                was an auto-fit track, which fitted three columns at this
+                measure and dealt the fourth point back under the first. */}
+            <div className="cs-compare" style={{ marginBottom: FIG }}>
               {[
                 { ok: false, text: <>Emphasizes amount of <strong style={{ color: NEG }}>effort needed</strong> rather than <strong style={{ color: NEG }}>progress made</strong>.</> },
                 { ok: true, text: <>Communicates <strong style={{ color: POS }}>progress</strong> without prompting users to count remaining steps</> },
