@@ -45,6 +45,30 @@ const isMock = (s: SolutionStep): s is Extract<SolutionStep, { src: string }> =>
 const IN = 0.25;
 const OUT = 0.75;
 
+/**
+ * STEPS DO NOT GET EQUAL TRACK. A mockup step has to land, be read and
+ * leave; a one-line interstitial only has to land. Splitting the track
+ * evenly spent the same scroll on both, which made the mockups feel
+ * rushed and the headings feel padded.
+ */
+const W_MOCK = 1.35;
+const W_TITLE = 0.8;
+
+/** 0 before `a`, 1 after `b`, linear between. */
+const ramp = (x: number, a: number, b: number) =>
+  Math.min(1, Math.max(0, (x - a) / (b - a)));
+
+/**
+ * THE STAGGER INSIDE A MOCKUP STEP, in step-local progress. The mockup
+ * arrives first and is alone on screen for a beat, then the heading,
+ * then the body -- so the eye lands on the screen being described
+ * before the description of it exists. They overlap rather than queue:
+ * fully sequential reads as three separate events, not one entrance.
+ */
+const MEDIA_IN: [number, number] = [0, 0.18];
+const TITLE_IN: [number, number] = [0.16, 0.34];
+const COPY_IN: [number, number] = [0.3, 0.5];
+
 export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -67,6 +91,17 @@ export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
 
     let raf = 0;
     const n = steps.length;
+
+    // Where each step starts and ends along the track, as fractions of
+    // it. Computed once per mount rather than per frame.
+    const weights = steps.map((s) => (isMock(s) ? W_MOCK : W_TITLE));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const bounds: { start: number; span: number }[] = [];
+    let acc = 0;
+    for (const w of weights) {
+      bounds.push({ start: acc / total, span: w / total });
+      acc += w;
+    }
 
     const paint = () => {
       raf = 0;
@@ -91,14 +126,22 @@ export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
       for (let i = 0; i < n; i++) {
         const el = stepRefs.current[i];
         if (!el) continue;
-        const local = p * n - i;
+        const { start, span } = bounds[i];
+        const local = (p - start) / span;
         const last = i === n - 1;
+        const mock = isMock(steps[i]);
+        const inside = local >= 0 && local <= 1;
 
+        // The step's own envelope. For a mockup step this is only the
+        // exit: its entrance is staggered across the children below, so
+        // the wrapper has to be fully opaque while they arrive or every
+        // child's fade would be multiplied by the wrapper's.
         let o = 0;
-        if (local >= 0 && local <= 1) {
+        if (inside) {
+          if (mock) o = local > OUT && !last ? (1 - local) / (1 - OUT) : 1;
           // Only the first step, and only while it is still entering:
           // after that it holds and fades out on the normal schedule.
-          if (local < IN) o = i === 0 ? Math.max(local / IN, approach) : local / IN;
+          else if (local < IN) o = i === 0 ? Math.max(local / IN, approach) : local / IN;
           // The last step holds instead of fading: it has to still be
           // there when the pin releases, or the heading blinks out a
           // moment before Research scrolls up to replace it.
@@ -108,18 +151,30 @@ export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
           o = 1;
         }
 
-        // Parallax: the media travels further than the words beside it,
-        // so the two separate as they move instead of sliding as one
-        // flat card.
-        const shift = (1 - o) * (local < IN ? 1 : -1);
         el.style.opacity = String(o);
         el.style.visibility = o < 0.01 ? "hidden" : "visible";
-        el.style.setProperty("--sol-media-y", `${shift * 72}px`);
-        el.style.setProperty("--sol-copy-y", `${shift * 30}px`);
-        el.style.setProperty("--sol-scale", String(0.94 + 0.06 * Math.min(1, o)));
+
+        if (mock) {
+          // Each child rides its own ramp in, and the step's envelope
+          // out, so they enter one after another and leave together.
+          const mediaO = inside || local > 1 ? ramp(local, ...MEDIA_IN) : 0;
+          const titleO = inside || local > 1 ? ramp(local, ...TITLE_IN) : 0;
+          const copyO = inside || local > 1 ? ramp(local, ...COPY_IN) : 0;
+          // Entering, each child rises by (1 - its own progress);
+          // leaving, all three rise together by (1 - the envelope).
+          // The media travels furthest, so it separates from the words
+          // beside it instead of sliding as one flat card.
+          el.style.setProperty("--sol-media-o", String(mediaO));
+          el.style.setProperty("--sol-h-o", String(titleO));
+          el.style.setProperty("--sol-p-o", String(copyO));
+          el.style.setProperty("--sol-media-y", `${(1 - mediaO) * 64 - (1 - o) * 64}px`);
+          el.style.setProperty("--sol-h-y", `${(1 - titleO) * 24 - (1 - o) * 24}px`);
+          el.style.setProperty("--sol-p-y", `${(1 - copyO) * 24 - (1 - o) * 24}px`);
+          el.style.setProperty("--sol-scale", String(0.94 + 0.06 * Math.min(mediaO, o)));
+        }
 
         const d = Math.abs(local - 0.5);
-        if (local >= 0 && local <= 1 && d < nearestDist) { nearestDist = d; nearest = i; }
+        if (inside && d < nearestDist) { nearestDist = d; nearest = i; }
       }
       setActive((cur) => (cur === nearest ? cur : nearest));
     };

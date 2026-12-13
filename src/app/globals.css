@@ -657,7 +657,10 @@ button { font: inherit; }
 /* 300vh, not 420: four steps over 200vh of pinned travel is 50vh of
    scroll each, which is brisk without the hold feeling like it has
    stalled. */
-.sol[data-mode="pinned"] { height: 300vh; }
+/* Longer than the 300vh it was: the extra travel goes to the two
+   mockup steps, which now carry a staggered entrance to get through.
+   See W_MOCK / W_TITLE for how the track is divided. */
+.sol[data-mode="pinned"] { height: 360vh; }
 .sol[data-mode="pinned"] .sol-stage {
   position: sticky;
   top: 0;
@@ -681,20 +684,31 @@ button { font: inherit; }
   align-items: center;
   gap: clamp(24px, 4vw, 48px);
 }
+/* The mockup and the two lines of copy are driven separately so they
+   can enter one after another (see the stagger in SolutionReveal).
+   .sol-copy itself is no longer transformed: moving the block would
+   carry both lines at once, which is the thing being undone here. */
 .sol[data-mode="pinned"] .sol-media {
+  opacity: var(--sol-media-o, 1);
   transform: translate3d(0, var(--sol-media-y, 0), 0) scale(var(--sol-scale, 1));
-  will-change: transform;
+  will-change: transform, opacity;
 }
-.sol[data-mode="pinned"] .sol-copy {
-  transform: translate3d(0, var(--sol-copy-y, 0), 0);
-  will-change: transform;
+.sol[data-mode="pinned"] .sol-h {
+  opacity: var(--sol-h-o, 1);
+  transform: translate3d(0, var(--sol-h-y, 0), 0);
+  will-change: transform, opacity;
+}
+.sol[data-mode="pinned"] .sol-p {
+  opacity: var(--sol-p-o, 1);
+  transform: translate3d(0, var(--sol-p-y, 0), 0);
+  will-change: transform, opacity;
 }
 /* Bigger than anywhere else on the page -- this is the one place the
    product is the whole screen rather than a figure inside a column. */
 .sol[data-mode="pinned"] .sol-media video { height: 62svh; }
 
 @media (max-width: 680px) {
-  .sol[data-mode="pinned"] { height: 260vh; }
+  .sol[data-mode="pinned"] { height: 310vh; }
   .sol[data-mode="pinned"] .sol-step--mock {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(16px, 4vw, 24px);
