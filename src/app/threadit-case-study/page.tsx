@@ -339,25 +339,22 @@ export default function ThreadItCaseStudy() {
                 aria-label verbatim, which is what a screen reader and a
                 search engine get.
 
-                IN A PANEL, not bare. The clip is white to its edges but
-                was rendered with a ~19px corner radius over black, so
-                its four corners carry black. Clipping them to exactly
-                that radius left the frame looking nicked rather than
-                rounded. The panel gives it the border, radius and drop
-                shadow the board's own frame had -- the shadow was baked
-                into the still this replaces -- and padding insets the
-                clip so its corners land on white rather than on the
-                panel's edge. The radius below is then comfortably wider
-                than the 19px it has to cover, so what shows is a
-                rounded corner and not a clipped one. */}
-            <div data-lb="1" className="cs-panel cs-panel--pad">
+                NO CSS PANEL AROUND IT, and no radius. This export
+                carries its own framed card and drop shadow and is pure
+                white out to all four edges, so the panel it briefly sat
+                in would draw a second border and shadow around the
+                baked-in one, and a corner radius would only clip white
+                off white. The earlier export had neither: it ended at
+                the card, over black, which is what the panel and the
+                radius were compensating for. */}
+            <div data-lb="1">
               <CaseStudyVideo
                 src="/assets/threadit/challenge-hmw.mp4"
                 label="How might we deliver immediate, personalized styling value before users finish onboarding? — the question writing on between two cut-out figures in black and white, one pointing across at it"
                 /* A statement, not a loop: it makes its point once,
                    when the whole frame is on screen. */
                 playOnce
-                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1918/888", borderRadius: "1.56% / 3.38%" }}
+                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "2078/1048" }}
               />
             </div>
           </section>
