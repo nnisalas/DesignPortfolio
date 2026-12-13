@@ -114,13 +114,25 @@
   /* ---- CASE STUDY COLUMN ----
      A case study is mostly annotated figures, and at 640px they were
      reading as thumbnails of themselves while 540px of a 1440px screen
-     sat empty. The whole article is 860px: text and figures share one
-     edge, because a narrower reading column inside a wider figure
-     column left every paragraph stopping 200px short of the image above
-     it, and the mismatch was more distracting than the long line it was
-     avoiding. Lines do run to roughly 105 characters here, so the page
-     leans on its generous 26px leading to keep them trackable. */
+     sat empty. The whole article is 860px, which is the FIGURE column:
+     mockups, video frames and comparison grids all run to this width. */
   --measure-case: 53.75rem;    /* 860px */
+
+  /* The READING column inside it. Text used to share the figure edge at
+     860px, on the argument that a narrower paragraph under a wider
+     image was a more distracting mismatch than the long line it avoided.
+     That traded legibility for alignment, and at 84ch it was the wrong
+     trade: 66ch is where running text stays trackable without the eye
+     losing its place on the return sweep. Figures keep the full 860.
+
+     Stated in rem, not ch, on purpose. `ch` resolves against each
+     element's OWN font size, so `max-width: 66ch` on a 22px headline
+     would cap it at ~930px -- wider than the article -- and the
+     headlines would hang past the paragraphs beneath them instead of
+     sharing their left-to-right edge. One length keeps the column
+     straight. 676px is 66ch at the 16px body size, where Figtree's "0"
+     advances 10.25px; it rounds DOWN so the measure is never over. */
+  --measure-case-text: 42.25rem;  /* 676px = 66ch at 16px Figtree */
 
   /* ---- THE RAIL ----
      The sticky left navigation. --rail-w is 0 by default and only takes a
@@ -2015,6 +2027,19 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
    shifts the page left into the space the rail leaves. */
 html:has(.cs-no-rail) { --rail-w: 0px; }
 html:has(.cs-no-rail) #side-nav { display: none; }
+
+/* Running text in a case study is held to the reading measure while the
+   figures around it keep the full article width. Scoped to .cs-prose so
+   it is opt-in per case study rather than imposed on all three.
+
+   Only text that is a direct part of the article flow is affected in
+   practice: every paragraph nested in a card, caption, quote or panel
+   already sits in a container narrower than 676px, so the cap is inert
+   there and no tuned layout shifts. Headings are included deliberately
+   -- they share the paragraphs' right edge rather than overhanging it. */
+.cs-prose :is(p, h2, h3, h4, ul, ol, blockquote) {
+  max-width: var(--measure-case-text);
+}
 
 /* ---- the case study section nav ----
    A thin line with a square at each eyebrow heading, filling blue from

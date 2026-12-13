@@ -185,7 +185,10 @@ export default function ThreadItCaseStudy() {
       <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: "clamp(36px,5vw,80px)", padding: "clamp(28px,5vw,52px) clamp(22px,6vw,40px) clamp(48px,8vh,72px)" }}>
         <CaseStudySidebar sections={SECTIONS} />
 
-        <article id="ts-article" style={{ minWidth: 0, maxWidth: "var(--measure-case)", flex: "0 1 var(--measure-case)" }}>
+        {/* cs-prose holds running text to the 66ch reading measure while
+            the article itself stays 860px for the figures -- see
+            --measure-case-text. */}
+        <article id="ts-article" className="cs-prose" style={{ minWidth: 0, maxWidth: "var(--measure-case)", flex: "0 1 var(--measure-case)" }}>
           {/* The board opens on the title. The award pill that used to
               sit above it was not on it -- and the win is already
               stated, in full, as The Outcome's heading. */}
