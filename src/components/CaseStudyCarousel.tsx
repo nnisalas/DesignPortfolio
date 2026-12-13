@@ -39,6 +39,14 @@ export default function CaseStudyCarousel({
   const trackRef = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [count, setCount] = useState(0);
+  /**
+   * Which sides still have slides on them, and whether a slide is
+   * actually cut by the track edge. `peek` gates the fades: when the
+   * slides fill the column the next one is fully offstage, and fading
+   * the edge would dim a visible image to hint at something you cannot
+   * see anyway.
+   */
+  const [edges, setEdges] = useState({ prev: false, more: false, peek: false });
 
   // The slide count comes from the DOM rather than Children.count, so a
   // caller can pass a fragment or a mapped array without the dots
@@ -58,6 +66,7 @@ export default function CaseStudyCarousel({
     let frame = 0;
     const read = () => {
       frame = 0;
+      const max = el.scrollWidth - el.clientWidth;
       let best = 0;
       let bestD = Infinity;
       for (let i = 0; i < el.children.length; i++) {
@@ -67,7 +76,18 @@ export default function CaseStudyCarousel({
           best = i;
         }
       }
+      // At the far end the last slide is showing whatever the offsets
+      // say. When slides are narrower than the track its left edge
+      // never reaches the track's, so measuring that distance alone
+      // could hand the dot to the slide before it.
+      if (max > 0 && el.scrollLeft >= max - 1) best = el.children.length - 1;
       setAt(best);
+      const first = el.children[0] as HTMLElement | undefined;
+      setEdges({
+        prev: el.scrollLeft > 1,
+        more: max > 0 && el.scrollLeft < max - 1,
+        peek: !!first && first.getBoundingClientRect().width < el.clientWidth - 2,
+      });
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -86,7 +106,10 @@ export default function CaseStudyCarousel({
     const el = trackRef.current;
     const slide = el?.children[i] as HTMLElement | undefined;
     if (!el || !slide) return;
-    el.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    // Clamped, because the last slide's start can sit past the end of
+    // the scroll range -- see the :last-child snap rule in globals.css.
+    const max = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: Math.min(slide.offsetLeft, max), behavior: "smooth" });
   };
 
   return (
@@ -114,6 +137,8 @@ export default function CaseStudyCarousel({
       <div
         ref={trackRef}
         className="csc-track"
+        data-prev={edges.peek && edges.prev ? "true" : undefined}
+        data-more={edges.peek && edges.more ? "true" : undefined}
         style={slide ? ({ "--csc-slide": slide } as React.CSSProperties) : undefined}
         /* Focusable so the arrow keys work: a scroll container is only
            keyboard-scrollable once it can hold focus. */

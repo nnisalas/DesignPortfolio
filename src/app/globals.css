@@ -522,12 +522,42 @@ button { font: inherit; }
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
+  /* ROOM FOR THE SHADOWS. Setting overflow on one axis forces the other
+     to compute to `auto` -- there is no overflow-x: auto with
+     overflow-y: visible -- so the track was clipping the slides' drop
+     shadows flush at top and bottom. The padding gives the shadow
+     somewhere to land and the equal negative margin takes the space
+     back, so nothing on the page moves. */
+  padding-block: 16px;
+  margin-block: -16px;
+  /* SOFT EDGES. A slide narrower than the track lets the next one reach
+     the edge and be cut -- deliberate, the board's way of saying there
+     is more to swipe. What was NOT deliberate is where the cut landed:
+     straight through the middle of a word, which reads as a broken
+     render rather than as an invitation. These fade it instead, and
+     only on the side that actually has more: both are 0 at rest, which
+     makes the gradient fully opaque and the mask a no-op. */
+  --csc-fade-l: 0px;
+  --csc-fade-r: 0px;
+  mask-image: linear-gradient(to right,
+    transparent 0, #000 var(--csc-fade-l),
+    #000 calc(100% - var(--csc-fade-r)), transparent 100%);
   /* The browser's own scrollbar would sit under the artwork and fight
      with the dots, which are the affordance here. */
   scrollbar-width: none;
 }
+.csc-track[data-prev="true"] { --csc-fade-l: 64px; }
+.csc-track[data-more="true"] { --csc-fade-r: 64px; }
 .csc-track::-webkit-scrollbar { display: none; }
 .csc-track > * { scroll-snap-align: start; min-width: 0; }
+/* The last slide snaps on its RIGHT edge. Aligning it to start asks for
+   a scroll offset the track cannot reach: with 617px slides in an 860px
+   column the final slide's start is at 1280 while the track only
+   scrolls to 1037, so the snap point was 243px past the end. Mandatory
+   snapping with an unreachable target is what made the carousel feel
+   loose -- it could be dragged to any offset down there and had nowhere
+   to settle. On its end edge the last slide has a reachable target. */
+.csc-track > *:last-child { scroll-snap-align: end; }
 .csc-track:focus-visible { outline: 2px solid var(--color-label); outline-offset: 6px; border-radius: 4px; }
 
 /* A board frame exported whole. These carry their own title, their own
@@ -2040,6 +2070,11 @@ html:has(.cs-no-rail) #side-nav { display: none; }
 .cs-prose :is(p, h2, h3, h4, ul, ol, blockquote) {
   max-width: var(--measure-case-text);
 }
+/* The solution stage is a display composition, not running text: its
+   headline is centred across the full stage, and the cue beneath it is
+   a <span>. Capping only the headline -- which happens to be a <p> --
+   centred the two on different boxes and threw them 92px apart. */
+.cs-prose .sol :is(p, h2, h3) { max-width: none; }
 
 /* ---- the case study section nav ----
    A thin line with a square at each eyebrow heading, filling blue from
