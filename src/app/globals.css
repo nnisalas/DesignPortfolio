@@ -2017,22 +2017,28 @@ html:has(.cs-no-rail) { --rail-w: 0px; }
 html:has(.cs-no-rail) #side-nav { display: none; }
 
 /* ---- the case study section nav ----
-   A thin line with a square at each eyebrow heading, per the spec:
-   line and square share a colour, grey until reached and blue once
-   active. The reference draws them 5px and 30px, a 6:1 ratio, which
-   at this rail's 2px line puts the square at 12px -- also about a
-   third of the 34px item pitch, so the squares read as stations on
-   the line rather than beads filling it. */
-.csn { position: relative; padding-left: 22px; }
-.csn-line {
+   A thin line with a square at each eyebrow heading, filling blue from
+   the top as the reader moves down the page.
+
+   --csn-sq is 10px against a 2px line. The reference draws 30px on 5px,
+   a 6:1 ratio that would put this at 12px, but at this rail's 34px item
+   pitch 12px read as beads filling the line rather than stations on it.
+   Both line and fill are given their top and height in JS (see
+   CaseStudySidebar) so they span centre-of-first-square to
+   centre-of-last and overhang neither end. */
+.csn { position: relative; padding-left: 22px; --csn-sq: 10px; }
+.csn-line,
+.csn-fill {
   position: absolute;
-  /* Centre of the 2px line sits at x=6, so a 12px square centred on
-     it starts at x=0 -- the square's own left edge is the rail's. */
-  left: 5px;
-  top: 0;
-  bottom: 0;
+  left: 5px;              /* 2px wide, so its centre sits at x=6 */
   width: 2px;
-  background: #d9d9d9;
+}
+.csn-line { background: #d9d9d9; }
+.csn-fill {
+  height: 0;
+  background: #2f9fe0;
+  /* No transition on height: it is written every scroll frame and is
+     already continuous, so easing it only adds lag behind the scroll. */
 }
 .csn-nav { display: flex; flex-direction: column; gap: 16px; }
 .csn-link {
@@ -2046,18 +2052,22 @@ html:has(.cs-no-rail) #side-nav { display: none; }
 .csn-link[data-on="true"] { color: var(--color-headline); }
 .csn-sq {
   position: absolute;
-  left: -22px;            /* back out the list's padding: x=0 in .csn */
+  /* Centred on the line: the link's content box starts at x=22, the
+     line's centre is x=6, so the square's left edge is -16 - half its
+     own width. Sits above the fill, which is why it reads as a station
+     the fill passes rather than a gap in it. */
+  left: calc(-16px - var(--csn-sq) / 2);
+  z-index: 1;
   /* Anchored to the middle of the FIRST line, not the whole link, so a
      label that wraps to two lines keeps its square beside line one
      instead of drifting into the gap below it. */
   top: calc(var(--label-line) / 2);
   transform: translateY(-50%);
-  width: 12px;
-  height: 12px;
-  background: #d9d9d9;
+  width: var(--csn-sq);
+  height: var(--csn-sq);
+  background: #d9d9d9;    /* JS repaints this as the fill passes */
   transition: background-color .2s ease;
 }
-.csn-link[data-on="true"] .csn-sq { background: #2f9fe0; }
 
 /* "Back to home", above the section list. */
 .cs-back {
