@@ -260,7 +260,7 @@ export default function ThreadItCaseStudy() {
             {/* The two numbers are set beside the flow IN the board
                 frame, so they are part of the artwork rather than a
                 pair of paragraphs under it. */}
-            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1913/1103", marginBottom: CAPTION }} src="/assets/threadit/problem-14-steps.png" alt="All 14 original onboarding screens laid out in two rows — sign-in, Select Your Gender, three style questions, wardrobe upload, the camera permission and capture screens, feed curation, sizing and a summary — beside two figures: the original onboarding was over 14 steps, and completing a session took over 10 minutes" />
+            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1913/1103", marginBottom: CAPTION }} src="/assets/threadit/problem-14-steps.webp" alt="All 14 original onboarding screens laid out in two rows — sign-in, Select Your Gender, three style questions, wardrobe upload, the camera permission and capture screens, feed curation, sizing and a summary — beside two figures: the original onboarding was over 14 steps, and completing a session took over 10 minutes" />
             <p style={{ ...body, marginBottom: 0 }}>This created a high-friction bottleneck: requiring users to invest significant time upfront before experiencing core product value. The product needed rich user data, but asking for it first made onboarding feel tedious and slow.</p>
           </section>
 
@@ -317,10 +317,10 @@ export default function ThreadItCaseStudy() {
                 bullet around them here -- the page would be repeating
                 the picture. The words are in each alt instead. */}
             <CaseStudyCarousel label="Testing insights">
-              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-1.png" alt="Insight #1 — the whole 14-screen original onboarding laid out in two rows, under the tester’s words: “Onboarding feels like a lot, what value do I get from completing everything?”" />
-              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-2.png" alt="Insight #2 — the Fashion goals screen with its nine-segment step bar ringed in red, under the tester’s words: “I noticed there’s a lot of steps in the progress bar”" />
-              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-3.png" alt="Insight #3 — the Select Your Gender screen with its Mens and Womens buttons ringed in red, under the tester’s words: “What if there are users that don’t identify as male or female? Have you considered their gender identity?”" />
-              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-4.png" alt="Insight #4 — the camera permission, capture and confirm screens of the simulated closet upload, under the tester’s words: “The camera simulation felt long. Do I have to open my camera and upload every single piece in my closet?”" />
+              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-1.webp" alt="Insight #1 — the whole 14-screen original onboarding laid out in two rows, under the tester’s words: “Onboarding feels like a lot, what value do I get from completing everything?”" />
+              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-2.webp" alt="Insight #2 — the Fashion goals screen with its nine-segment step bar ringed in red, under the tester’s words: “I noticed there’s a lot of steps in the progress bar”" />
+              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-3.webp" alt="Insight #3 — the Select Your Gender screen with its Mens and Womens buttons ringed in red, under the tester’s words: “What if there are users that don’t identify as male or female? Have you considered their gender identity?”" />
+              <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1918/1388" }} src="/assets/threadit/insight-4.webp" alt="Insight #4 — the camera permission, capture and confirm screens of the simulated closet upload, under the tester’s words: “The camera simulation felt long. Do I have to open my camera and upload every single piece in my closet?”" />
             </CaseStudyCarousel>
 
             {/* The annotated 14-vs-8 flow diagrams that used to close
@@ -339,18 +339,25 @@ export default function ThreadItCaseStudy() {
                 aria-label verbatim, which is what a screen reader and a
                 search engine get.
 
-                The source is white to its edges but carries a ~19px
-                corner radius, so the four corners are black; the radius
-                below is that same 19px expressed against the clip's own
-                1918x888, which keeps it exact at any rendered width. */}
-            <div data-lb="1">
+                IN A PANEL, not bare. The clip is white to its edges but
+                was rendered with a ~19px corner radius over black, so
+                its four corners carry black. Clipping them to exactly
+                that radius left the frame looking nicked rather than
+                rounded. The panel gives it the border, radius and drop
+                shadow the board's own frame had -- the shadow was baked
+                into the still this replaces -- and padding insets the
+                clip so its corners land on white rather than on the
+                panel's edge. The radius below is then comfortably wider
+                than the 19px it has to cover, so what shows is a
+                rounded corner and not a clipped one. */}
+            <div data-lb="1" className="cs-panel cs-panel--pad">
               <CaseStudyVideo
                 src="/assets/threadit/challenge-hmw.mp4"
                 label="How might we deliver immediate, personalized styling value before users finish onboarding? — the question writing on between two cut-out figures in black and white, one pointing across at it"
                 /* A statement, not a loop: it makes its point once,
                    when the whole frame is on screen. */
                 playOnce
-                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1918/888", borderRadius: "1% / 2.14%" }}
+                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1918/888", borderRadius: "1.56% / 3.38%" }}
               />
             </div>
           </section>
@@ -409,7 +416,7 @@ export default function ThreadItCaseStudy() {
               </p>
             </div>
 
-            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1959/799" }} src="/assets/threadit/ex01-microcopy.png" alt="The “Your sizing (optional)” step with a Skip link and the note: to offset that, I paired the bar with motivational microcopy and skip options so users can choose to progress onboarding quicker" />
+            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1959/799" }} src="/assets/threadit/ex01-microcopy.webp" alt="The “Your sizing (optional)” step with a Skip link and the note: to offset that, I paired the bar with motivational microcopy and skip options so users can choose to progress onboarding quicker" />
           </section>
 
           <section id="exploration-02" style={section}>
@@ -443,7 +450,7 @@ export default function ThreadItCaseStudy() {
             <p style={eyebrow}>Exploration 03</p>
             <h2 style={h2}>I refined the camera simulation and introduced proactive error-prevention guardrails</h2>
             <p style={{ ...body, marginBottom: FIG }}>Uploading every piece of clothing one photo at a time was the slowest part of onboarding. I added lighting tips to show what a good photo looks like up front, cutting frustrating retakes.</p>
-            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1987/1207" }} src="/assets/threadit/ex03.png" alt="Before and after: the Upload Photo and Looks Good? camera screens on the left, an arrow, and on the right the Build your closet screen carrying a Lighting Tips card that marks a Clear Light example with a green tick and Dark/Dim and Glare examples with red crosses, plus a Skip for now link" />
+            <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1987/1207" }} src="/assets/threadit/ex03.webp" alt="Before and after: the Upload Photo and Looks Good? camera screens on the left, an arrow, and on the right the Build your closet screen carrying a Lighting Tips card that marks a Clear Light example with a green tick and Dark/Dim and Glare examples with red crosses, plus a Skip for now link" />
           </section>
 
           <section id="exploration-04" style={section}>
@@ -460,7 +467,7 @@ export default function ThreadItCaseStudy() {
             <CaseStudyCarousel label="Pay-off screens explored" slide="min(100%, 617px)">
               <Payoff
                 title="Original completed screen"
-                src="/assets/threadit/ex04-card-original.png"
+                src="/assets/threadit/ex04-card-original.webp"
                 ratio="1348/1228"
                 alt="The “You’re Set!” summary screen, listing the user’s current style, direction, fashion goals, app curation and sizing preferences back to them above a Start Your Discovery button"
                 points={[
@@ -470,7 +477,7 @@ export default function ThreadItCaseStudy() {
               />
               <Payoff
                 title="Explored: Augmented Reality (AR) try-on"
-                src="/assets/threadit/ex04-card-ar.png"
+                src="/assets/threadit/ex04-card-ar.webp"
                 ratio="1348/1228"
                 alt="A Preview an Outfit camera screen with a body silhouette centred in the frame and a row of garment swatches above the shutter"
                 points={[
@@ -480,7 +487,7 @@ export default function ThreadItCaseStudy() {
               />
               <Payoff
                 title="Explored: style archetype moodboard"
-                src="/assets/threadit/ex04-card-moodboard.png"
+                src="/assets/threadit/ex04-card-moodboard.webp"
                 ratio="1348/1228"
                 alt="“Your style reads as… Quiet Confidence”, with a saved moodboard of pieces, a four-swatch colour palette and an Outfit Insights note suggesting a warm-tone accent"
                 points={[
