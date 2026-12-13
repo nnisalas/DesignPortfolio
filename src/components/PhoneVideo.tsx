@@ -2,21 +2,23 @@
 
 import CaseStudyVideo from "./CaseStudyVideo";
 
+/**
+ * A BARE screen capture, given an iPhone bezel, on the blue card.
+ *
+ * Only the original onboarding flow still comes in this way. Every
+ * newer Threadit recording has a phone of its own baked in and goes
+ * through MockupVideo instead -- running one through here draws a
+ * second phone around the first.
+ *
+ * The card is the shared .cs-mockup so that the Final Solution's
+ * before/after toggle, which has a PhoneVideo on one side and a
+ * MockupVideo on the other, does not change size or colour as it
+ * flips. At 94% height the bezel lands at the same width as the
+ * phones baked into the other clips, ~30% of the card.
+ */
 export default function PhoneVideo({ src, label, dataLb }: { src: string; label: string; dataLb?: boolean }) {
   return (
-    <div
-      data-lb={dataLb ? "1" : undefined}
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "#ddeefb",
-        borderRadius: 18,
-        boxShadow: "0 2px 10px rgba(44,48,54,.06)",
-        width: "100%",
-        aspectRatio: "4/3",
-      }}
-    >
+    <div data-lb={dataLb ? "1" : undefined} className="cs-mockup">
       <div style={{ position: "relative", height: "94%", aspectRatio: "600/1206" }}>
         <CaseStudyVideo
           src={src}

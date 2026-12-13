@@ -20,38 +20,174 @@ import { useEffect, useRef, useState } from "react";
  *    there dead. So we attempt play() ourselves and, if the promise rejects,
  *    reveal native controls so it is always playable.
  */
+/**
+ * 3. (added with the Threadit rebuild) THE FILE IS NOT FETCHED UNTIL THE
+ *    VIDEO IS NEARLY ON SCREEN. `src` is held off the element and only
+ *    attached once an IntersectionObserver says we are close. Before
+ *    this, every recording on a page began downloading at mount: the
+ *    Threadit case study carries eight, about 50MB, and all of them
+ *    started at once on a page where you can see at most one. 600px of
+ *    rootMargin is roughly two-thirds of a laptop viewport, enough for
+ *    the first frame to be up by the time it is scrolled to.
+ */
+/**
+ * Does this browser decode WebM's alpha channel?
+ *
+ * Safari plays VP9 WebM but throws the alpha away, so a transparent
+ * clip arrives with a hard black background -- and `canPlayType` says
+ * "maybe" either way, so the container and codec tell us nothing. The
+ * only honest test is to decode a frame and look at it. Run once per
+ * page, shared by every caller through this promise.
+ */
+let alphaProbe: Promise<boolean> | null = null;
+function supportsWebmAlpha(src: string): Promise<boolean> {
+  if (alphaProbe) return alphaProbe;
+  alphaProbe = new Promise<boolean>((resolve) => {
+    if (typeof document === "undefined") return resolve(false);
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    // Give up rather than hang: a wrong "no" costs a black-free
+    // fallback, a hang costs the video entirely.
+    const bail = setTimeout(() => resolve(false), 4000);
+    const done = (answer: boolean) => { clearTimeout(bail); v.removeAttribute("src"); resolve(answer); };
+    v.onerror = () => done(false);
+    v.onloadeddata = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 8; c.height = 8;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return done(false);
+        // A corner of these clips is empty by construction. If alpha
+        // survived the decode it reads transparent; if Safari dropped
+        // it, it reads opaque black.
+        ctx.clearRect(0, 0, 8, 8);
+        ctx.drawImage(v, 0, 0, 8, 8);
+        done(ctx.getImageData(0, 0, 1, 1).data[3] < 128);
+      } catch {
+        done(false); // tainted canvas, no readback -- assume no alpha
+      }
+    };
+    v.src = src;
+  });
+  return alphaProbe;
+}
+
 export default function CaseStudyVideo({
   src,
   label,
   className,
   style,
+  altSrc,
+  playOnce,
+  paused,
 }: {
   src: string;
   label: string;
   className?: string;
   style?: React.CSSProperties;
+  /** Shown instead of `src` where WebM alpha is not decoded (Safari). */
+  altSrc?: string;
+  /**
+   * Run through once, and not until the whole clip is on screen.
+   *
+   * For a one-shot animation that plays its point and stops -- the
+   * Overview card writes its headline in beside the pile of clothes.
+   * Looping it turns a statement into a twitch in the corner of the
+   * eye, and starting it 600px early means it has finished before
+   * anyone has scrolled far enough to see it.
+   */
+  playOnce?: boolean;
+  /**
+   * Hold it still from outside. The solution reveal keeps both of its
+   * clips mounted and pauses whichever step is not on screen, so two
+   * recordings are never running at once behind a cross-fade.
+   */
+  paused?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [needsControls, setNeedsControls] = useState(false);
+  const [near, setNear] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [resolved, setResolved] = useState(altSrc ? "" : src);
+
+  useEffect(() => {
+    if (!altSrc) { setResolved(src); return; }
+    let live = true;
+    supportsWebmAlpha(src).then((ok) => { if (live) setResolved(ok ? src : altSrc); });
+    return () => { live = false; };
+  }, [src, altSrc]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // No observer (old browser, jsdom): load it rather than never show it.
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        // Latch on. Un-setting `src` when it scrolls away would throw
+        // away a file already paid for and restart it from frame one on
+        // the way back.
+        if (e.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // A SECOND, STRICTER GATE, only for playOnce. The loading gate above
+  // deliberately fires early so the file is ready; this one waits until
+  // the clip is wholly on screen, so the one run anybody gets is one
+  // they are actually looking at. Separate observers because the two
+  // want opposite things: load early, play late.
+  useEffect(() => {
+    if (!playOnce) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setShown(true); return; }
+    const io = new IntersectionObserver(
+      ([e]) => { if (e.intersectionRatio >= 0.98) { setShown(true); io.disconnect(); } },
+      // 0.98, not 1: a fractional layout height can leave a sub-pixel
+      // sliver outside the viewport forever, and a clip that never
+      // plays is a worse failure than one that starts a pixel early.
+      { threshold: [0.98, 1] }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [playOnce]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !near || !resolved) return;
+    if (playOnce && !shown) return;
+    if (paused) { el.pause(); return; }
     // autoPlay may already have started it; play() on a playing element
     // resolves harmlessly, so this only ever *adds* a rejection path.
     const p = el.play();
     if (p && typeof p.catch === "function") p.catch(() => setNeedsControls(true));
-  }, []);
+  }, [near, resolved, playOnce, shown, paused]);
+
+  const live = near && resolved ? resolved : undefined;
 
   return (
     <video
       ref={ref}
-      src={src}
-      autoPlay
-      loop
+      src={live}
+      /* autoPlay has to come OFF for playOnce: it fires the moment the
+         src is attached, which would spend the single run before the
+         visibility gate above ever got a say. */
+      autoPlay={!playOnce}
+      loop={!playOnce}
       muted
       playsInline
-      preload="metadata"
+      preload={live ? "metadata" : "none"}
       controls={needsControls}
       aria-label={label}
       className={className}

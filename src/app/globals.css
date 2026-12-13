@@ -474,6 +474,236 @@ button { font: inherit; }
   box-shadow: 0 3.06px 17.46px rgba(0, 0, 0, 0.17);
 }
 
+/* ---- a case study's swipeable asset set ----
+
+   One clipped track, one slide per view, scroll-snapped. The slides
+   that are not showing are genuinely off to the right and clipped by
+   `overflow-x: auto` -- which is also what makes the swipe real rather
+   than simulated. See CaseStudyCarousel.tsx.
+
+   Indicator values are the board's: 53x10 active in #3F9FE5, 20x10
+   inactive in #D9D9D9, 10px apart. */
+.csc { display: block; }
+.csc-track {
+  /* The component reads each slide's offsetLeft against the track's
+     scrollLeft. offsetLeft is measured from the nearest POSITIONED
+     ancestor, so without this the offsets came back relative to the
+     <article> -- every one of them 300px too large, which put
+     scrollTo() off by 300 and left the right answer to scroll-snap. */
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  /* Slides take their OWN width, not the column's, so the next one
+     shows at the right edge and is cut off by the track -- the board's
+     way of saying "there is more here, swipe for it". --csc-slide sets
+     it per carousel; full width stays the default. */
+  grid-auto-columns: var(--csc-slide, 100%);
+  gap: var(--csc-gap, 23px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  /* The browser's own scrollbar would sit under the artwork and fight
+     with the dots, which are the affordance here. */
+  scrollbar-width: none;
+}
+.csc-track::-webkit-scrollbar { display: none; }
+.csc-track > * { scroll-snap-align: start; min-width: 0; }
+.csc-track:focus-visible { outline: 2px solid var(--color-label); outline-offset: 6px; border-radius: 4px; }
+
+/* A board frame exported whole. These carry their own title, their own
+   ✕/✓ marks and their own tester quote -- so the page must NOT repeat
+   any of that around them, or every slide says itself twice. */
+.csc-shot { display: block; width: 100%; height: auto; border-radius: 18px; }
+/* The pay-off slides are portrait frames drawn at ~617px on the board.
+   Run full-bleed in the 798px column they come out bigger than drawn
+   and nearly a screen tall. They are no longer centred: the carousel
+   sizes its slides to them and packs them from the left, so the next
+   card reaches the edge of the column and is clipped there. */
+.csc-shot--narrow { max-width: 638px; }
+
+/* The blue card the new Threadit animations sit on, traced from the
+   frame in the board: 1844x1174 of #c8e4ff, ~22px corner (~12px at the
+   width this renders at). No bezel is drawn over it -- those clips
+   bring their own phone. */
+.cs-mockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c8e4ff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(44, 48, 54, .06);
+  width: 100%;
+  aspect-ratio: 1844 / 1174;
+  overflow: hidden;
+}
+
+/* The board frame is a DESKTOP frame, and a landscape card holding a
+   portrait phone scales badly: at 330px wide it left the phone 104px
+   across, too small to read a single label on. On a phone the card
+   turns portrait so the mockup inside it is legible. */
+@media (max-width: 680px) {
+  .cs-mockup { aspect-ratio: 3 / 4; }
+}
+
+.csc-dots { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; }
+/* Scaled down from the board's 53x10 / 20x10 / 10 gap. Drawn at the
+   size the board draws them they sat heavier than the artwork they
+   index: an indicator should be findable, not a component in its own
+   right. The tap target is restored by the ::before below, so the
+   smaller bar costs nothing on a phone. */
+.csc-dot {
+  position: relative;
+  width: 14px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d9d9d9;
+  cursor: pointer;
+  transition: width .3s var(--ease-enter), background-color .3s ease;
+}
+.csc-dot[data-on="true"] { width: 37px; background: #3f9fe5; }
+/* A 7px-tall bar is far under the 24px minimum for a touch target, so
+   each dot carries an invisible one that meets it. */
+.csc-dot::before { content: ""; position: absolute; inset: -9px -4px; }
+.csc-dot:focus-visible { outline: 2px solid var(--color-label); outline-offset: 3px; }
+@media (hover: hover) {
+  .csc-dot:hover { background: #c3c7cc; }
+  .csc-dot[data-on="true"]:hover { background: #3f9fe5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csc-track { scroll-behavior: auto; }
+  .csc-dot { transition: none; }
+}
+
+/* ---- the solution reveal: a scroll-pinned sequence ----
+   See SolutionReveal.tsx. Two modes: "flow" stacks the steps as plain
+   readable blocks (server render, no JS, reduced motion), "pinned"
+   holds one screen while the track scrolls past it. */
+
+/* No blue card anywhere in here: the mockups stand on white, as asked.
+   The corner radius is the one measured off the recordings -- those
+   clips are letterboxed in black, and rounding the video to the phone's
+   own corner is what cuts the four black triangles away. */
+.sol-media video {
+  display: block;
+  width: auto;
+  height: auto;
+  aspect-ratio: 476 / 960;
+  border-radius: 14.3% / 7.1%;
+}
+
+.sol-headline {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--headline-tracking);
+  color: var(--color-headline);
+}
+/* "(Scroll to view)", under the first headline. On the body ramp, not
+   the Label one: Label's 0.04em tracking made the same Figtree medium
+   read as a different face sitting directly under the headline. */
+.sol-cue {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--body-tracking);
+  color: var(--color-label-muted);
+}
+/* The flow fallback has no pin to scroll through, so the prompt would
+   be telling the reader to do something that does nothing. */
+.sol[data-mode="flow"] .sol-cue { display: none; }
+
+.sol-h {
+  margin: 0 0 var(--space-headline-to-body);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--body-tracking);
+  color: var(--color-headline);
+}
+.sol-p {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--body-tracking);
+  color: var(--color-body);
+}
+
+/* -- flow: the fallback, and what the server sends -- */
+.sol[data-mode="flow"] .sol-step { margin-bottom: var(--space-section); }
+.sol[data-mode="flow"] .sol-step--mock {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 40px);
+}
+.sol[data-mode="flow"] .sol-media video { max-width: 100%; max-height: 70vh; margin-inline: auto; }
+@media (max-width: 680px) {
+  .sol[data-mode="flow"] .sol-step--mock { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* -- pinned: one screen held while the track scrolls past -- */
+/* 300vh, not 420: four steps over 200vh of pinned travel is 50vh of
+   scroll each, which is brisk without the hold feeling like it has
+   stalled. */
+.sol[data-mode="pinned"] { height: 300vh; }
+.sol[data-mode="pinned"] .sol-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  /* Every step occupies the SAME grid cell, which is what lets them
+     cross-fade in place instead of pushing one another down. */
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+.sol[data-mode="pinned"] .sol-step {
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: 0;
+  will-change: opacity;
+}
+.sol[data-mode="pinned"] .sol-step--mock {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+}
+.sol[data-mode="pinned"] .sol-media {
+  transform: translate3d(0, var(--sol-media-y, 0), 0) scale(var(--sol-scale, 1));
+  will-change: transform;
+}
+.sol[data-mode="pinned"] .sol-copy {
+  transform: translate3d(0, var(--sol-copy-y, 0), 0);
+  will-change: transform;
+}
+/* Bigger than anywhere else on the page -- this is the one place the
+   product is the whole screen rather than a figure inside a column. */
+.sol[data-mode="pinned"] .sol-media video { height: 62svh; }
+
+@media (max-width: 680px) {
+  .sol[data-mode="pinned"] { height: 260vh; }
+  .sol[data-mode="pinned"] .sol-step--mock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 4vw, 24px);
+  }
+  .sol[data-mode="pinned"] .sol-media { justify-self: center; }
+  .sol[data-mode="pinned"] .sol-media video { height: 46svh; }
+  .sol[data-mode="pinned"] .sol-copy { text-align: center; }
+}
+
 /* ---- a case study's ✕/✓ comparison ----
 
    TWO COLUMNS, STATED, NOT AUTO-FIT. The points are written neg, pos,
@@ -493,6 +723,67 @@ button { font: inherit; }
 }
 @media (max-width: 640px) {
   .cs-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- a case study's media-beside-text block ----
+   The board sets Overview and the two "Solution?" claims as a phone or
+   a photo on one side and the words on the other. One column on a
+   phone, where a 2-up would give the text a 150px measure. */
+.cs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 40px);
+}
+.cs-split--media-right { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+@media (max-width: 680px) {
+  .cs-split, .cs-split--media-right { grid-template-columns: minmax(0, 1fr); }
+  /* Media first on a phone: the picture is what the eye lands on, and
+     reading the claim before seeing it reads as a caption for the
+     block above. */
+  .cs-split--text-first > :first-child { order: 2; }
+}
+
+/* A bordered white panel the board mounts artwork on. */
+.cs-panel {
+  border: 1px solid #ececec;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(44,48,54,.05);
+  overflow: hidden;
+}
+.cs-panel--pad { padding: clamp(20px, 3.4vw, 32px); }
+
+/* The two options weighed in Exploration 01, each with its verdict mark
+   in the corner of its own card. */
+.cs-option {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(18px, 2.6vw, 24px);
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(44,48,54,.05);
+}
+.cs-option video { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+/* ---- a case study's tester quotes ----
+   Three to a row on the board. They are short enough that a narrower
+   track still reads, so this one CAN be auto-fit: there is no pairing
+   to protect, unlike .cs-compare above. */
+.cs-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: clamp(14px, 2.4vw, 20px);
+}
+.cs-quote {
+  margin: 0;
+  padding: clamp(18px, 3vw, 22px);
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(44,48,54,.05);
 }
 
 /* ---- work card tags ----
@@ -1691,6 +1982,36 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
   width: 100%;
   height: 100%;
   transition: opacity .3s ease-in-out;
+}
+
+/* A PAGE THAT DROPS THE RAIL. The case study carries its own section
+   nav plus a single "Back to home", so the site rail would be a second
+   navigation beside it. :has() lets the page opt out without a flash:
+   the server-rendered markup already carries .cs-no-rail, where a class
+   toggled from an effect would show the rail for a frame first.
+   --rail-w is what the content is offset by, so zeroing it is also what
+   shifts the page left into the space the rail leaves. */
+html:has(.cs-no-rail) { --rail-w: 0px; }
+html:has(.cs-no-rail) #side-nav { display: none; }
+
+/* "Back to home", above the section list. */
+.cs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  color: var(--color-label-muted);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.cs-back svg { transition: transform .2s var(--ease-enter); }
+@media (hover: hover) {
+  .cs-back:hover { color: var(--color-headline); }
+  .cs-back:hover svg { transform: translateX(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-back svg { transition: none; }
+  .cs-back:hover svg { transform: none; }
 }
 
 .rail-nav { display: flex; flex-direction: column; gap: 6px; }

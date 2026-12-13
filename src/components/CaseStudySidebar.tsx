@@ -1,8 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export type SidebarSection = { id: string; label: string };
+/** `sub` indents the item under the one above it. Threadit's four
+ *  numbered explorations are one stage of the story told in four
+ *  sections, and a flat list of twelve made them read as twelve
+ *  unrelated stops. */
+export type SidebarSection = { id: string; label: string; sub?: boolean };
 
 // ThreadIt's list, kept as the default so that page's <CaseStudySidebar />
 // keeps working untouched. A second case study passes its own sections,
@@ -55,22 +60,37 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
   }, [SECTIONS]);
 
   return (
-    <aside id="ts-side" style={{ position: "sticky", top: 96, flex: "0 0 188px", paddingLeft: 16 }}>
-      <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 2, borderRadius: 2, background: "#eceef1" }}>
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: fillStyle.top,
-            width: "100%",
-            height: fillStyle.height,
-            borderRadius: 2,
-            background: "#2f9fe0",
-            transition: "top .25s ease, height .25s ease",
-          }}
-        />
-      </div>
-      <nav ref={navRef} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <aside id="ts-side" style={{ position: "sticky", top: 96, flex: "0 0 188px" }}>
+      {/* The only way out of the case study. The site rail is hidden on
+          this page -- see .cs-no-rail -- so this carries what it used
+          to, and sits above the section list rather than inside it: it
+          leaves the page, the links below move within it. */}
+      <Link href="/" className="t-label cs-back">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12.5 8h-9m0 0 3.75-3.75M3.5 8l3.75 3.75" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Back to home
+      </Link>
+
+      {/* The progress rail is scoped to the section list. On the <aside>
+          it also ran the height of the Back to home link above, which
+          made that link look like an unvisitable thirteenth section. */}
+      <div style={{ position: "relative", paddingLeft: 16 }}>
+        <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 2, borderRadius: 2, background: "#eceef1" }}>
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: fillStyle.top,
+              width: "100%",
+              height: fillStyle.height,
+              borderRadius: 2,
+              background: "#2f9fe0",
+              transition: "top .25s ease, height .25s ease",
+            }}
+          />
+        </div>
+        <nav ref={navRef} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {SECTIONS.map((s) => (
           <a
             key={s.id}
@@ -80,6 +100,7 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
             href={`#${s.id}`}
             className="t-label"
             style={{
+              paddingLeft: s.sub ? 14 : 0,
               // Section jump navigation is Label, which is already the medium
               // weight, so the active item is carried entirely by colour and
               // the blue rail beside it.
@@ -89,8 +110,9 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
           >
             {s.label}
           </a>
-        ))}
-      </nav>
+          ))}
+        </nav>
+      </div>
       <a
         href="#"
         onClick={(e) => {
