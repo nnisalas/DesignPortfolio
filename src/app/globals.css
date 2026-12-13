@@ -2016,6 +2016,49 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
 html:has(.cs-no-rail) { --rail-w: 0px; }
 html:has(.cs-no-rail) #side-nav { display: none; }
 
+/* ---- the case study section nav ----
+   A thin line with a square at each eyebrow heading, per the spec:
+   line and square share a colour, grey until reached and blue once
+   active. The reference draws them 5px and 30px, a 6:1 ratio, which
+   at this rail's 2px line puts the square at 12px -- also about a
+   third of the 34px item pitch, so the squares read as stations on
+   the line rather than beads filling it. */
+.csn { position: relative; padding-left: 22px; }
+.csn-line {
+  position: absolute;
+  /* Centre of the 2px line sits at x=6, so a 12px square centred on
+     it starts at x=0 -- the square's own left edge is the rail's. */
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #d9d9d9;
+}
+.csn-nav { display: flex; flex-direction: column; gap: 16px; }
+.csn-link {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  color: var(--color-label-muted);
+  transition: color .2s ease;
+}
+.csn-link[data-sub="true"] { padding-left: 14px; }
+.csn-link[data-on="true"] { color: var(--color-headline); }
+.csn-sq {
+  position: absolute;
+  left: -22px;            /* back out the list's padding: x=0 in .csn */
+  /* Anchored to the middle of the FIRST line, not the whole link, so a
+     label that wraps to two lines keeps its square beside line one
+     instead of drifting into the gap below it. */
+  top: calc(var(--label-line) / 2);
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background: #d9d9d9;
+  transition: background-color .2s ease;
+}
+.csn-link[data-on="true"] .csn-sq { background: #2f9fe0; }
+
 /* "Back to home", above the section list. */
 .cs-back {
   display: inline-flex;

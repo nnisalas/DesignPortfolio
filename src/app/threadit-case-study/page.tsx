@@ -26,16 +26,23 @@ import SolutionReveal from "@/components/SolutionReveal";
    2. ONE "Design Exploration" BECAME FOUR NUMBERED ONES. The old page
       had Design Exploration, The Pivot and Before Finalizing, which
       were three names for the same activity at three points in the
-      page. The board numbers them 01-04 and the nav mirrors that. */
+      page. The board numbers them 01-04.
+   3. THE NAV SAYS "Exploration" ONCE. Those four are one stage of the
+      story told in four parts, and listing them separately made the
+      nav read as twelve stops rather than nine. The entry links to
+      01, where the stage starts, and `covers` keeps it lit through
+      all four -- see SidebarSection. The page keeps its four headings
+      and its four anchors; only the nav collapses. */
 const SECTIONS: SidebarSection[] = [
   { id: "overview", label: "Overview" },
   { id: "problem", label: "The Problem" },
   { id: "research", label: "Research" },
   { id: "challenge", label: "Challenge" },
-  { id: "exploration-01", label: "01 · Progress bar" },
-  { id: "exploration-02", label: "02 · Sizing & fit", sub: true },
-  { id: "exploration-03", label: "03 · Camera", sub: true },
-  { id: "exploration-04", label: "04 · Style payoff", sub: true },
+  {
+    id: "exploration-01",
+    label: "Exploration",
+    covers: ["exploration-01", "exploration-02", "exploration-03", "exploration-04"],
+  },
   { id: "solution", label: "Final Solution" },
   { id: "impact", label: "Impact" },
   { id: "outcome", label: "The Outcome" },

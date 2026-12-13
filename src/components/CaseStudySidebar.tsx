@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-/** `sub` indents the item under the one above it. Threadit's four
- *  numbered explorations are one stage of the story told in four
- *  sections, and a flat list of twelve made them read as twelve
- *  unrelated stops. */
-export type SidebarSection = { id: string; label: string; sub?: boolean };
+/**
+ * `sub` indents the item under the one above it and withholds its
+ * square -- the squares mark eyebrow headings, so a sub-item is a stop
+ * on the line rather than a station.
+ *
+ * `covers` lets one entry stand for several sections of the page.
+ * Threadit's four explorations are one stage of the story told in four
+ * parts: the nav says "Exploration" once, links to the first, and
+ * stays lit through all four.
+ */
+export type SidebarSection = { id: string; label: string; sub?: boolean; covers?: string[] };
 
 // ThreadIt's list, kept as the default so that page's <CaseStudySidebar />
 // keeps working untouched. A second case study passes its own sections,
@@ -28,26 +34,24 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
   const SECTIONS = sections;
   const navRef = useRef<HTMLElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [fillStyle, setFillStyle] = useState<{ top: number; height: number }>({ top: 0, height: 0 });
   const [showBackTop, setShowBackTop] = useState(false);
-  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
     const spy = () => {
       let nextActive: string | null = null;
       for (const s of SECTIONS) {
-        const sec = document.getElementById(s.id);
-        if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.4) {
-          nextActive = s.id;
+        // An entry may stand for several sections -- see `covers`. It
+        // counts as reached once ANY of them has been, so the label
+        // stays lit across the whole run rather than going dark between
+        // the parts it represents.
+        for (const id of s.covers ?? [s.id]) {
+          const sec = document.getElementById(id);
+          if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.4) {
+            nextActive = s.id;
+          }
         }
       }
       setActiveId(nextActive);
-      if (nextActive && linkRefs.current[nextActive]) {
-        const a = linkRefs.current[nextActive]!;
-        setFillStyle({ top: a.offsetTop, height: a.offsetHeight });
-      } else {
-        setFillStyle((f) => ({ ...f, height: 0 }));
-      }
       const art = document.getElementById("ts-article");
       setShowBackTop(art ? art.getBoundingClientRect().bottom <= window.innerHeight : false);
     };
@@ -72,44 +76,30 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
         Back to home
       </Link>
 
-      {/* The progress rail is scoped to the section list. On the <aside>
-          it also ran the height of the Back to home link above, which
-          made that link look like an unvisitable thirteenth section. */}
-      <div style={{ position: "relative", paddingLeft: 16 }}>
-        <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 2, borderRadius: 2, background: "#eceef1" }}>
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              top: fillStyle.top,
-              width: "100%",
-              height: fillStyle.height,
-              borderRadius: 2,
-              background: "#2f9fe0",
-              transition: "top .25s ease, height .25s ease",
-            }}
-          />
-        </div>
-        <nav ref={navRef} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {SECTIONS.map((s) => (
-          <a
-            key={s.id}
-            ref={(el) => {
-              linkRefs.current[s.id] = el;
-            }}
-            href={`#${s.id}`}
-            className="t-label"
-            style={{
-              paddingLeft: s.sub ? 14 : 0,
-              // Section jump navigation is Label, which is already the medium
-              // weight, so the active item is carried entirely by colour and
-              // the blue rail beside it.
-              color: activeId === s.id ? "var(--color-headline)" : "var(--color-label-muted)",
-              textDecoration: "none",
-            }}
-          >
-            {s.label}
-          </a>
+      {/* A thin line with a square at each eyebrow heading. The line is
+          scoped to the section list: on the <aside> it also ran the
+          height of the Back to home link above, which made that link
+          look like an unvisitable extra section.
+
+          The old sliding blue block is gone. The squares mark where the
+          headings are whether or not you have reached them, so the
+          active one only has to change colour -- there is nothing left
+          for a moving indicator to tell you. */}
+      <div className="csn">
+        <span className="csn-line" aria-hidden="true" />
+        <nav ref={navRef} className="csn-nav">
+          {SECTIONS.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="t-label csn-link"
+              data-on={activeId === s.id ? "true" : undefined}
+              data-sub={s.sub ? "true" : undefined}
+            >
+              {/* Withheld from sub-items: the squares are the headings. */}
+              {s.sub ? null : <span className="csn-sq" aria-hidden="true" />}
+              {s.label}
+            </a>
           ))}
         </nav>
       </div>
