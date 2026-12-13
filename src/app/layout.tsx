@@ -8,14 +8,19 @@ import HakoBot from "@/components/HakoBot";
 import SideNav from "@/components/SideNav";
 import CityscapeFooter from "@/components/CityscapeFooter";
 
-// Two weights only, per the type system in globals.css. Kept on
-// next/font rather than the spec's <link> to fonts.googleapis.com:
-// next/font self-hosts the files from our own origin, so there is no
-// third-party request and no flash of unstyled text.
+// The type system in globals.css runs on 400 and 500. 600 is a third,
+// added for the one place that needs to read as bold *against* 500 --
+// the "Chosen:" label on the pay-off the design went with. Without it
+// the browser synthesises the weight by smearing the 500, which on
+// Figtree's open counters looks like a rendering fault rather than
+// emphasis. Kept on next/font rather than the spec's <link> to
+// fonts.googleapis.com: next/font self-hosts the files from our own
+// origin, so there is no third-party request and no flash of unstyled
+// text.
 const figtree = Figtree({
   variable: "--font-figtree",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {

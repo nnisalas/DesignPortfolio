@@ -110,13 +110,25 @@ const CAPTION = "var(--space-headline-to-body)";
 /* The verdict mark. aria-hidden because the ✓/✕ is never the whole
    message -- the sentence beside it always says which way it went, so
    announcing "tick" first only doubles it. */
-function Mark({ ok }: { ok: boolean }) {
+function Mark({ ok, size }: { ok: boolean; size?: string }) {
   return (
     <span
       aria-hidden="true"
-      style={{ flex: "none", display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, marginTop: 3, borderRadius: "50%", background: ok ? POS : NEG, color: "#fff", fontSize: 11, fontWeight: "var(--weight-medium)" }}
+      style={{ flex: "none", display: "block", width: size ?? "var(--mark-size)", height: size ?? "var(--mark-size)", color: ok ? POS : NEG }}
     >
-      {ok ? "✓" : "✕"}
+      {/* Drawn, not typed. These were a filled disc with a white ✓/✕
+          character in it; inverted, the mark IS the colour and nothing
+          is filled, so the glyph carries the whole shape and a text
+          character's own padding and baseline start to show. An SVG
+          puts the stroke exactly where the box is. */}
+      <svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" focusable="false">
+        <circle cx="16" cy="16" r="14.6" stroke="currentColor" strokeWidth="1.8" />
+        {ok ? (
+          <path d="M10 16.4 14.1 20.4 22 12.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d="M11.9 11.9 20.1 20.1M20.1 11.9 11.9 20.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        )}
+      </svg>
     </span>
   );
 }
@@ -126,7 +138,7 @@ function Mark({ ok }: { ok: boolean }) {
    screens with no text baked in, so unlike the Research slides the
    caption and the verdicts are real text here -- selectable,
    searchable, and readable by a screen reader. */
-function Payoff({ title, src, alt, ratio, points }: { title: string; src: string; alt: string; ratio: string; points: { ok: boolean; text: React.ReactNode }[] }) {
+function Payoff({ title, src, alt, ratio, points }: { title: React.ReactNode; src: string; alt: string; ratio: string; points: { ok: boolean; text: React.ReactNode }[] }) {
   return (
     <div>
       <p style={{ ...eyebrow, color: "var(--color-headline)", textTransform: "none", letterSpacing: 0 }}>{title}</p>
@@ -483,7 +495,12 @@ export default function ThreadItCaseStudy() {
                 ]}
               />
               <Payoff
-                title="Explored: style archetype moodboard"
+                /* The one that won, so it is labelled "Chosen:" rather
+                   than "Explored:" like the two beside it, and that
+                   label is the page's only use of --weight-bold: it has
+                   to read as heavier than the 500 the other two titles
+                   already sit at. */
+                title={<><strong style={{ fontWeight: "var(--weight-bold)" }}>Chosen:</strong> Style archetype moodboard</>}
                 src="/assets/threadit/ex04-card-moodboard.webp"
                 ratio="1348/1228"
                 alt="“Your style reads as… Quiet Confidence”, with a saved moodboard of pieces, a four-swatch colour palette and an Outfit Insights note suggesting a warm-tone accent"

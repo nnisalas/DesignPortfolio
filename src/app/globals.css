@@ -37,6 +37,14 @@
   --font-family: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
   --weight-regular: 400;
   --weight-medium: 500;
+  /* Only for emphasis that has to beat --weight-medium, which is
+     already the heading weight. One user: the "Chosen:" pay-off label.
+     Reach for --weight-medium first; this is not the default bold. */
+  --weight-bold: 600;
+
+  /* The ✓/✕ verdict marks. ~32px on desktop, stepped down on narrow
+     screens where 32px beside 16px text swamps the line it marks. */
+  --mark-size: clamp(22px, 2.3vw, 32px);
 
   --color-headline: #1a1a1a;
   --color-body: #4a4a4a;
