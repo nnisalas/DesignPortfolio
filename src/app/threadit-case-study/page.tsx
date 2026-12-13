@@ -336,9 +336,23 @@ export default function ThreadItCaseStudy() {
             <h2 style={h2}>From testing insights, I defined my challenge</h2>
             {/* The question is set between the two models on the board,
                 so it is artwork here rather than a <p>. It is in the
-                alt verbatim, which is what a screen reader and a search
-                engine get. */}
-            <img data-lb="1" className="csc-shot" src="/assets/threadit/challenge-hmw.png" style={{ aspectRatio: "1990/960" }} alt="How might we deliver immediate, personalized styling value before users finish onboarding? — set between two cut-out figures in black and white, one pointing across at the question" />
+                aria-label verbatim, which is what a screen reader and a
+                search engine get.
+
+                The source is white to its edges but carries a ~19px
+                corner radius, so the four corners are black; the radius
+                below is that same 19px expressed against the clip's own
+                1918x888, which keeps it exact at any rendered width. */}
+            <div data-lb="1">
+              <CaseStudyVideo
+                src="/assets/threadit/challenge-hmw.mp4"
+                label="How might we deliver immediate, personalized styling value before users finish onboarding? — the question writing on between two cut-out figures in black and white, one pointing across at it"
+                /* A statement, not a loop: it makes its point once,
+                   when the whole frame is on screen. */
+                playOnce
+                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1918/888", borderRadius: "1% / 2.14%" }}
+              />
+            </div>
           </section>
 
           <section id="exploration-01" style={section}>
@@ -410,11 +424,17 @@ export default function ThreadItCaseStudy() {
             <div className="cs-panel cs-panel--pad">
               <CaseStudyVideo
                 src="/assets/threadit/ex02-quiz-screens.mp4"
-                label="The three screens that replaced the gender question, playing in sequence: “Which sections do you shop?” offering Women’s, Men’s and Unisex/Gender-Neutral clothing, then “How do you describe your fashion style?” with Streetwear, Y2K, Gothic and Preppy tiles, then “What are your fashion goals?”"
+                label="The three screens that replaced the gender question, arriving one after another and ending side by side: “Which sections do you shop?” offering Women’s, Men’s and Unisex/Gender-Neutral clothing, then “How do you describe your fashion style?” with Streetwear, Y2K, Gothic and Preppy tiles, then “What are your fashion goals?”"
                 /* Runs the three screens through once, when the whole
                    panel is on screen, same as the Overview card. */
                 playOnce
-                style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }}
+                /* The ratio has to be stated: an unloaded <video> has no
+                   intrinsic size and falls back to the 300x150 default
+                   for replaced elements, which opens the panel as a
+                   sliver that jumps once the metadata lands. The radius
+                   is the clip's own ~15px corner, against its 1910x1124,
+                   so the black corners stay clipped at any width. */
+                style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1910/1124", borderRadius: "0.79% / 1.33%" }}
               />
             </div>
           </section>
