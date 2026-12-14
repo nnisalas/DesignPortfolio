@@ -224,18 +224,16 @@ export default function ThreadItCaseStudy() {
               to read -- and this is the one frame that has to sell the
               result on its own. */}
           <div style={{ marginBottom: FIG }}>
-            {/* The only clip that ships as a WebM. Its phone zooms in
-                and back out, so there is no fixed crop or corner that
-                could hide the black it was rendered against -- it
-                needs a real alpha channel. The mp4 is the fallback
-                where that alpha is not decoded. `fill={100}` keeps the
-                whole frame visible so the zoom is never clipped. */}
+            {/* Its phone zooms in and back out, so no fixed crop or
+                corner could hide a black letterbox. Rather than ship it
+                transparent (a WebM whose alpha Safari drops, plus an mp4
+                fallback), it is rendered on the card itself: the card's
+                #c8e4ff at the card's proportions, filling it edge to
+                edge. One opaque mp4, the same in every browser. */}
             <MockupVideo
-              src="/assets/threadit/hero-full-flow-zoom.webm"
-              altSrc="/assets/threadit/hero-full-flow-zoom.mp4"
+              src="/assets/threadit/hero-card.mp4"
               label="Screen recording of the finished 8-step onboarding, zooming in as it runs, ending on the Quiet Confidence style archetype and its moodboard"
-              radius={0}
-              fill={100}
+              cover
               dataLb
             />
           </div>

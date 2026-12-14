@@ -30,6 +30,7 @@ export default function MockupVideo({
   dataLb,
   radius = "14.3% / 7.1%",
   fill = 94,
+  cover = false,
 }: {
   src: string;
   altSrc?: string;
@@ -39,6 +40,14 @@ export default function MockupVideo({
   radius?: string | number;
   /** Video height as a percentage of the card's. */
   fill?: number;
+  /**
+   * The clip IS the card: it was rendered on the card's own blue at the
+   * card's 1844:1174 proportions, so it fills the card edge to edge and
+   * crops its sides when the card turns 3:4 on a phone. No CSS blue sits
+   * beside the video's blue, so no browser's colour handling can draw a
+   * seam -- and no alpha channel is needed, so it plays the same in Safari.
+   */
+  cover?: boolean;
 }) {
   return (
     <div data-lb={dataLb ? "1" : undefined} className="cs-mockup">
@@ -46,7 +55,12 @@ export default function MockupVideo({
         src={src}
         altSrc={altSrc}
         label={label}
-        style={{
+        style={cover ? {
+          display: "block",
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+        } : {
           display: "block",
           height: `${fill}%`,
           width: "auto",
