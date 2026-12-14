@@ -336,7 +336,7 @@ export default function CityscapeFooter() {
             </a>
           </p>
           <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0" }}>
-            Open to 2027 Early Career &amp; Internship roles in consumer and creator tech
+            Open to 2027 internships and early-career roles in consumer, social, and creative tools
           </p>
           <p style={{ ...footerBody, margin: "var(--space-paragraph) 0 0", fontSize: "var(--label-size)", lineHeight: "var(--label-line)", fontWeight: "var(--weight-medium)", letterSpacing: "var(--label-tracking)", color: "var(--footer-mut)" }}>
             Last Updated: {LAST_UPDATED}
