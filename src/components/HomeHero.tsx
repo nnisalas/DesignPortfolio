@@ -30,7 +30,7 @@ export default function HomeHero() {
           color: "var(--color-headline)",
         }}
       >
-        Product Designer crafting behavior-driven digital experiences through interaction design, systems thinking, and psychology
+        Product Designer for consumer and social products. I use psychology and user research to find where people hesitate, then design flows that get them to value faster.
       </RevealText>
 
       {/* The two meta lines read as one block, so they sit a line apart
@@ -54,7 +54,7 @@ export default function HomeHero() {
         stagger={0.03}
         style={{ margin: "2px 0 0" }}
       >
-        Seeking 2027 Early Career &amp; Internship roles in consumer and creator tech
+        Seeking 2027 internships and early-career roles in consumer, social, and creative tools
       </RevealText>
     </section>
   );
