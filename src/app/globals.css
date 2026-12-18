@@ -768,6 +768,36 @@ button { font: inherit; }
   .sol[data-mode="pinned"] .sol-copy { text-align: center; }
 }
 
+/* -- the desktop variant: di.circle's landscape recordings --
+   Each step is a white card holding the screen and its copy, as on the
+   board (958x506, 12px corner, the same soft shadow as .dc-frame's
+   video). The phone rules above force a 476:960 box and a phone-shaped
+   corner, so every one of them is overridden here. */
+.sol.sol--desktop .sol-step--mock {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3.12px 17.79px rgba(0, 0, 0, 0.12);
+  padding: clamp(20px, 3.3vw, 48px);
+}
+.sol.sol--desktop .sol-media video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1252 / 814;
+  border-radius: 8px;
+  box-shadow: 0 3.06px 17.46px rgba(0, 0, 0, 0.17);
+}
+.sol.sol--desktop[data-mode="flow"] .sol-media video { max-height: none; }
+.sol.sol--desktop[data-mode="pinned"] .sol-step--mock {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  width: min(100%, 958px);
+}
+.sol.sol--desktop[data-mode="pinned"] .sol-media { width: 100%; }
+.sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: 56svh; }
+@media (max-width: 680px) {
+  .sol.sol--desktop[data-mode="pinned"] .sol-step--mock { grid-template-columns: minmax(0, 1fr); }
+  .sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: 40svh; }
+}
+
 /* ---- a case study's ✕/✓ comparison ----
 
    TWO COLUMNS, STATED, NOT AUTO-FIT. The points are written neg, pos,
@@ -817,6 +847,119 @@ button { font: inherit; }
   overflow: hidden;
 }
 .cs-panel--pad { padding: clamp(20px, 3.4vw, 32px); }
+
+/* ---- DI.CIRCLE ----
+
+   The aside that qualifies a decision: "Trade-off", "Consideration".
+   Grey and unshadowed on purpose -- a .cs-panel holds a figure and sits
+   in the figure column, and these are prose ABOUT the figure above
+   them. Given a card's shadow they read as one more exhibit rather
+   than as a remark on one. Held to the reading measure, not the figure
+   column, because that is what they are. */
+.cs-note {
+  max-width: var(--measure-case-text);
+  padding: clamp(16px, 2.4vw, 22px) clamp(18px, 2.6vw, 24px);
+  border-radius: 10px;
+  background: #f4f5f7;
+}
+
+/* The four research themes. auto-fit rather than a fixed 2x2: at the
+   phone measure two 300px columns do not fit, and the cards are short
+   enough that one column reads fine. */
+.dc-quotes {
+  display: grid;
+  /* 300px, not 236: at the 860px figure column 236 fits three tracks
+     and the board's 2x2 came out as a row of three with one orphan
+     underneath. 300 fits exactly two, and still drops to one column at
+     the phone measure. */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: clamp(14px, 2vw, 20px);
+}
+.dc-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 150px;
+  margin: 0;
+  padding: clamp(18px, 2.6vw, 26px);
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(44, 48, 54, .05);
+}
+/* The quote's own text is centred in the card, as on the board, but the
+   mark is not: it anchors the top-left corner.
+   `margin-block: auto` and NOT `display: flex; align-items: center` --
+   a flex (or grid) container blockifies its children, so the <strong>
+   around the emphasised phrase became its own flex item and the
+   sentence came apart into columns mid-clause. The margin centres the
+   paragraph in the free space while leaving it an ordinary block, so
+   the text inside it stays one run. */
+.dc-quote > p { margin-block: auto; }
+.dc-quote-mark { display: block; color: var(--color-headline); }
+
+/* A gap in the material, not a designed element -- see ITERATIONS in
+   the page. Dashed and grey so it cannot be mistaken for finished art
+   in a screenshot or a review. */
+.dc-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px;
+  border: 1px dashed #c9ced6;
+  border-radius: 12px;
+  background: #fafbfc;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
+  color: var(--color-label-muted);
+}
+
+/* The measurement plan. `fixed` so the three columns do not resize row
+   by row as the signal text wraps. */
+.dc-metrics {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  letter-spacing: var(--body-tracking);
+}
+.dc-metrics th,
+.dc-metrics td {
+  padding: 14px 10px;
+  text-align: left;
+  vertical-align: top;
+  font-weight: var(--weight-regular);
+  color: var(--color-body);
+}
+.dc-metrics thead th {
+  padding-bottom: 10px;
+  font-weight: var(--weight-medium);
+  color: var(--color-headline);
+}
+.dc-metrics tbody tr { border-top: 1px solid #e7eaee; }
+.dc-metrics tbody th { font-weight: var(--weight-regular); color: var(--color-body); }
+/* The signal is the point of the row, so it carries the page's
+   positive green -- the same #1f7a46 the verdict marks use. */
+.dc-metrics-signal { color: #1f7a46; }
+.dc-metrics-num { width: 44px; color: var(--color-label-muted); }
+@media (max-width: 560px) {
+  /* Three columns inside a phone-width card leave the signal four
+     characters wide. The number goes, and the stage sits above its
+     signal rather than beside it. */
+  .dc-metrics, .dc-metrics tbody, .dc-metrics tr { display: block; }
+  .dc-metrics thead { display: none; }
+  .dc-metrics tbody tr { padding: 12px 0; }
+  .dc-metrics th, .dc-metrics td { display: block; padding: 0; }
+  .dc-metrics tbody th { font-weight: var(--weight-medium); color: var(--color-headline); }
+  .dc-metrics-num { display: none !important; }
+  .dc-metrics-signal { margin-top: 4px; }
+}
 
 /* The two options weighed in Exploration 01, each with its verdict mark
    in the corner of its own card. */

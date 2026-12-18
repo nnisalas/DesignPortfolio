@@ -1,11 +1,57 @@
 "use client";
 
-import { useState } from "react";
 import SubpageHeader from "@/components/SubpageHeader";
 import CaseStudySidebar, { type SidebarSection } from "@/components/CaseStudySidebar";
+import CaseStudyCarousel from "@/components/CaseStudyCarousel";
 import Lightbox from "@/components/Lightbox";
-import BeforeAfterToggle from "@/components/BeforeAfterToggle";
 import CaseStudyVideo from "@/components/CaseStudyVideo";
+import SolutionReveal from "@/components/SolutionReveal";
+
+/* SECTION ORDER FOLLOWS THE "Desktop - 5" BOARD, not the page this
+   replaced. As with ThreadIt, the board tells one argument in one
+   direction:
+
+     problem -> "The Solution?" -> research -> insights -> challenge
+     -> four explorations -> impact -> outcome -> thanks -> reflection
+
+   Three consequences worth knowing before editing:
+
+   1. OVERVIEW, MY CONTRIBUTIONS AND KEY ARTIFACTS ARE GONE. All three
+      sat above The Problem and spent the top of the page summarising
+      work the reader had not met yet -- Key Artifacts in particular
+      showed all three finished flows before the problem was stated,
+      which is the ending told first. The board opens on the title and
+      goes straight to the problem. What those sections said that is
+      still load-bearing (the role, the team, the brief) is in the
+      metadata row and the standfirst.
+   2. THE SOLUTION PREVIEW IS NOW TWO STEPS, NOT FOUR. The board shows
+      two pay-offs here -- approachability signals, and managing the
+      connections that follow. The request sheet and the guided prompts
+      moved down into Exploration 02 and 04, where the reasoning for
+      them lives, rather than being spent twice.
+   3. REFLECTION ENDS THE PAGE. It used to sit before The Outcome, so
+      the case study closed on an award rather than on what was learned.
+
+   STILL NEEDED FROM FIGMA: the three Exploration 01 iteration cards.
+   The board draws them as three separate profile-card mockups; the
+   only exports on disk (dc-profile-before/after) are the old wide
+   two-up comparison, which is a different figure. The three slides
+   below carry their real text and a marked empty slot for the art --
+   see ITERATIONS. */
+const SECTIONS: SidebarSection[] = [
+  { id: "problem", label: "The Problem" },
+  { id: "research", label: "Research" },
+  { id: "insights", label: "Insights" },
+  { id: "challenge", label: "The Challenge" },
+  {
+    id: "design-decisions",
+    label: "Explorations",
+    covers: ["design-decisions", "exploration-01", "exploration-02", "exploration-03", "exploration-04"],
+  },
+  { id: "impact", label: "Impact" },
+  { id: "outcome", label: "The Outcome" },
+  { id: "reflection", label: "Reflection" },
+];
 
 // Shares ThreadIt's type scale and section rhythm so the two case studies
 // read as one system.
@@ -55,9 +101,7 @@ const NEG = "#b4342a";
 
 // The same three steps the ThreadIt page runs on, so the two case studies
 // group identically. The scale in globals.css goes 8 / 12 / 16 and then
-// jumps to 56-88px for a section, with nothing in between -- which is why
-// a sub-moment inside Key Design Moments was getting 88px, the very same
-// gap as a whole section break, and the page read as one flat list.
+// jumps to 56-88px for a section, with nothing in between.
 //   FIG     air around a figure, equal above and below
 //   GROUP   one numbered moment to the next: wider than FIG, short of a section
 //   CAPTION a figure to the line that reads it -- the tightest gap on the
@@ -66,366 +110,498 @@ const FIG = "clamp(24px,3.4vw,32px)";
 const GROUP = "clamp(34px,4.6vw,44px)";
 const CAPTION = "var(--space-headline-to-body)";
 
-// Mirrors the page's blue eyebrow headings, in document order, rather than
-// the grouping used in the design file. Module-level so the sidebar's scroll
-// listener subscribes once (see CaseStudySidebar).
-const SECTIONS: SidebarSection[] = [
-  { id: "overview", label: "Overview" },
-  { id: "impact", label: "My Contributions" },
-  { id: "artifacts", label: "Key Artifacts" },
-  { id: "problem", label: "The Problem" },
-  { id: "research", label: "Research Insights" },
-  { id: "challenge", label: "Design Challenge" },
-  { id: "moments", label: "Key Design Moments" },
-  { id: "results", label: "Impact" },
-  { id: "reflection", label: "Reflections" },
-  { id: "outcome", label: "The Outcome" },
-];
-
-function Bullet({ children }: { children: React.ReactNode }) {
+/* The verdict mark, drawn rather than typed -- see the identical
+   component on the ThreadIt page for why. aria-hidden because the
+   sentence beside it always says which way it went. */
+function Mark({ ok, size }: { ok: boolean; size?: string }) {
   return (
-    // No bottom margin: every caller either ends its block or sits in a
-    // flex column that owns the gap, so a margin here would add to the
-    // container's and quietly desync the two.
-    <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-      <svg viewBox="0 0 12 14" width="11" height="13" style={{ flex: "none", marginTop: 6 }}>
-        <path d="M1 0 L11 7 L1 14 Z" fill="var(--color-headline)" />
+    <span
+      aria-hidden="true"
+      style={{ flex: "none", display: "block", width: size ?? "var(--mark-size)", height: size ?? "var(--mark-size)", color: ok ? POS : NEG }}
+    >
+      <svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" focusable="false">
+        <circle cx="16" cy="16" r="14.6" stroke="currentColor" strokeWidth="1.8" />
+        {ok ? (
+          <path d="M10 16.4 14.1 20.4 22 12.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d="M11.9 11.9 20.1 20.1M20.1 11.9 11.9 20.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        )}
       </svg>
-      <p style={{ ...body, margin: 0 }}>{children}</p>
-    </div>
+    </span>
   );
 }
 
-/** A screen recording centred in the bordered frame (see .dc-frame). */
-function VideoFrame({ src, label }: { src: string; label: string }) {
-  return (
-    <div className="dc-frame" data-lb="1">
-      <CaseStudyVideo src={src} label={label} />
-    </div>
-  );
-}
-
-/** A caption point below a comparison figure. Matches the ThreadIt page's
- *  pro/con list exactly (20px circle, POS/NEG, white glyph) so the two case
- *  studies render identically. */
+/** A verdict line: the mark, then the sentence that carries it. */
 function Point({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-      <span
-        aria-hidden="true"
-        style={{
-          flex: "none",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 20,
-          height: 20,
-          marginTop: 3,
-          borderRadius: "50%",
-          background: ok ? POS : NEG,
-          color: "#fff",
-          fontSize: 11,
-          fontWeight: "var(--weight-medium)",
-        }}
-      >
-        {ok ? "✓" : "✕"}
-      </span>
+      <Mark ok={ok} />
       <p style={{ ...body, margin: 0 }}>{children}</p>
+    </div>
+  );
+}
+
+/**
+ * A desktop screen recording in its own card.
+ *
+ * di.circle is a desktop product, so there is no phone bezel to put
+ * these in -- the card IS the frame. `ratio` is stated at every call
+ * site so the card reserves its height before a byte of the file has
+ * arrived; without it the element has no intrinsic size until metadata
+ * lands and everything below it jumps when it does.
+ */
+function DeskVideo({ src, label, ratio, playOnce }: { src: string; label: string; ratio: string; playOnce?: boolean }) {
+  return (
+    <div className="cs-panel" data-lb="1">
+      <CaseStudyVideo
+        src={src}
+        label={label}
+        playOnce={playOnce}
+        style={{ display: "block", width: "100%", height: "auto", aspectRatio: ratio }}
+      />
     </div>
   );
 }
 
 /** A full-width case-study image. data-lb opens it in the Lightbox, which is
- *  how these wide annotated diagrams stay readable in a phone-width column.
- *
- *  No border radius by default. Every export already carries its own
- *  corners with transparency outside them, so a CSS radius can only cut
- *  INTO what the file draws: the quotes card bakes a 25px arc at 2000px
- *  wide, which lands at 8px once the image is scaled into the column,
- *  and the old 18px rule sliced straight through the card's own stroke
- *  and left the corners open. `radius` is for the one figure that is a
- *  bare photograph and has no frame of its own to damage. */
+ *  how these wide annotated diagrams stay readable in a phone-width column. */
 function Figure({ src, alt, mb = FIG, radius = 0 }: { src: string; alt: string; mb?: number | string; radius?: number }) {
-  // FIG above as well as below, so a figure carries equal air on both
-  // sides. It collapses with the preceding paragraph's or toggle's own
-  // 16px rather than stacking on it.
   return <img data-lb="1" src={src} alt={alt} style={{ display: "block", width: "100%", height: "auto", marginTop: FIG, marginBottom: mb, borderRadius: radius }} />;
 }
 
-export default function DiCircleCaseStudy() {
-  const [profileAfter, setProfileAfter] = useState(false);
-  const [messagingAfter, setMessagingAfter] = useState(false);
-
+/**
+ * The aside that qualifies a decision -- "Trade-off", "Consideration".
+ *
+ * Grey and unshadowed, unlike .cs-panel: a panel on this page holds a
+ * figure and sits in the figure column, and these are prose about the
+ * figure above them. Making them look like one more card would put
+ * them on the same footing as the work they comment on.
+ */
+function Note({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ position: "relative", width: "100%", background: "#ffffff", overflowX: "clip" }}>
+    <div className="cs-note">
+      <p style={{ ...body, margin: 0 }}>
+        <strong style={strong}>{label}:</strong> {children}
+      </p>
+    </div>
+  );
+}
+
+/** One of the four research themes, as real text rather than baked pixels. */
+function Quote({ children }: { children: React.ReactNode }) {
+  return (
+    <blockquote className="dc-quote">
+      <span className="dc-quote-mark" aria-hidden="true">
+        <svg viewBox="0 0 30 22" width="30" height="22" focusable="false">
+          <path d="M0 22V11.6C0 5.2 3.8.9 10.3 0l1 2.9C7.6 4.1 5.6 6.4 5.6 9.3H10V22H0Zm17 0V11.6C17 5.2 20.8.9 27.3 0l1 2.9c-3.7 1.2-5.7 3.5-5.7 6.4H27V22H17Z" fill="currentColor" />
+        </svg>
+      </span>
+      <p style={{ ...body, margin: 0 }}>{children}</p>
+    </blockquote>
+  );
+}
+
+/**
+ * EXPLORATION 01's three iterations.
+ *
+ * `src: null` marks art that has not been exported yet: the board draws
+ * three separate profile-card mockups and the only files on disk are
+ * the old wide two-up comparison. The slide renders its real text and
+ * a marked empty slot, so the structure is reviewable now and dropping
+ * the export in later is a one-line change.
+ */
+const ITERATIONS: { title: string; chosen?: boolean; src: string | null; alt: string; points: { ok: boolean; text: string }[] }[] = [
+  {
+    title: "Iteration 01",
+    src: null,
+    alt: "The first profile card: a photograph, name, role and expertise chips, with a Connect button",
+    points: [
+      { ok: true, text: "Chips with relevant area of expertise" },
+      { ok: false, text: "No sign this person wants to be contacted" },
+      { ok: false, text: "No clear signal when the professional was last active" },
+    ],
+  },
+  {
+    title: "Iteration 02",
+    src: null,
+    alt: "The second profile card, adding an Open to Chat chip, a shared-interests count and a last-active line",
+    points: [
+      { ok: true, text: "Clear recent activity signal" },
+      { ok: true, text: "Added an “Open to Chat” chip to show clear contact signal" },
+      { ok: true, text: "Shared interests give an easy reason to connect" },
+      { ok: false, text: "Testers felt connecting right away added pressure" },
+    ],
+  },
+  {
+    title: "Iteration 03",
+    chosen: true,
+    src: null,
+    alt: "The chosen profile card, splitting the action into Send Request and View Profile",
+    points: [
+      { ok: true, text: "Added “View Profile” so students can learn more before deciding to connect" },
+      { ok: true, text: "Changed “Connect” to “Send Request,” which feels like asking, not committing" },
+    ],
+  },
+];
+
+/** The measurement plan, as a real table rather than a flat export. */
+const METRICS: { stage: string; signal: string }[] = [
+  { stage: "Evaluating a profile", signal: "Profile views that become requests (%)" },
+  { stage: "Connecting with a professional", signal: "Request acceptance rate" },
+  { stage: "Starting a conversation", signal: "First message within 7 days (%)" },
+  { stage: "Maintaining the relationship", signal: "Conversations with a reply and follow-up (%)" },
+  { stage: "Overall", signal: "Self-reported confidence after reaching out (1–5)" },
+];
+
+export default function DiCircleCaseStudy() {
+  return (
+    /* cs-no-rail hides the site rail for this page and zeroes the offset
+       it reserves, as on ThreadIt. The way back out is the "Back to home"
+       link above the section nav. */
+    <div className="cs-no-rail" style={{ position: "relative", width: "100%", background: "#ffffff", overflowX: "clip" }}>
       <SubpageHeader />
 
-      {/* HERO COVER */}
-      <div style={{ overflow: "hidden", background: "#eef4fc" }}>
-        <img data-lb="1" src="/assets/dicircle-hero.webp" alt="The di.circle My Connections and Messages screens shown side by side" style={{ display: "block", width: "100%", height: "auto" }} />
-      </div>
-
+      {/* No cover banner. The board opens on the title, and the recording
+          below the metadata row carries the product. */}
       <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: "clamp(36px,5vw,80px)", padding: "clamp(28px,5vw,52px) clamp(22px,6vw,40px) clamp(48px,8vh,72px)" }}>
         <CaseStudySidebar sections={SECTIONS} />
 
-        <article id="ts-article" style={{ minWidth: 0, maxWidth: "var(--measure-case)", flex: "0 1 var(--measure-case)" }}>
+        {/* cs-prose holds running text to the 66ch reading measure while
+            the article itself stays 860px for the figures. */}
+        <article id="ts-article" className="cs-prose" style={{ minWidth: 0, maxWidth: "var(--measure-case)", flex: "0 1 var(--measure-case)" }}>
           <h1 className="t-headline" style={{ margin: "0 0 var(--space-headline-to-body)" }}>
-            Lowering the psychological barrier to starting and maintaining professional relationships
+            DI.Circle: Lowering the psychological barrier to starting and maintaining professional relationships
           </h1>
           <p style={{ ...body, marginBottom: GROUP }}>
-            Redesigning student-to-professional outreach, shaped by 11 interviews and 8 usability tests
+            Redesigning student-to-professional outreach through insights from 8 usability tests
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: "clamp(22px,5vw,30px) clamp(16px,4vw,28px)", marginBottom: "var(--space-section)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(132px,1fr))", gap: "clamp(22px,5vw,30px) clamp(16px,4vw,28px)", marginBottom: FIG }}>
             {[
+              { label: "My Role", value: <>Designer<br />(Connections Flow)</> },
               { label: "Timeline", value: <>Oct – Dec 2025<br />(8 Weeks)</> },
-              { label: "My Role", value: "Connection Experience Designer" },
               { label: "Team", value: "3 Designers + 1 Design Lead" },
-              { label: "Skills", value: "Figma, FigJam, Prototyping, User Interviews" },
+              { label: "Skills", value: "Figma, Figjam, Prototyping, User Interviews" },
             ].map((m) => (
               <div key={m.label}>
-                {/* Metadata keys are not headings -- these were <h2>s. */}
+                {/* A metadata key is not a heading -- these were <h2>s. */}
                 <p style={{ ...eyebrow, margin: "0 0 var(--space-label-to-headline)" }}>{m.label}</p>
                 <p style={{ ...body, margin: 0 }}>{m.value}</p>
               </div>
             ))}
           </div>
 
-          <section id="overview" style={section}>
-            <p style={eyebrow}>Overview</p>
-            {/* The headline used to be the first sentence of the paragraph
-                under it, word for word. It now states the finding and lets
-                the paragraph carry the detail. */}
-            <h2 style={h2}>Students could find professionals, but felt unsure about reaching out</h2>
-            <p style={body}>When students try to start a conversation and keep a relationship going with a professional, they meet intimidation and uncertainty. Reaching out to someone more senior carries social risk, so potential connections often become unopened profiles and unsent messages.</p>
-            <p style={{ ...body, marginBottom: 0 }}>Design Interactive challenged our team of 4 to design an easy-to-use outreach experience for students connecting with a professional network.</p>
-          </section>
+          {/* The finished flow, up top, before a word of process -- the
+              same move ThreadIt makes. */}
+          <div style={{ marginBottom: FIG }}>
+            <DeskVideo
+              src="/assets/dicircle/hero-connect-flow.mp4"
+              label="Screen recording of the di.circle Community Hub: browsing professional profiles, reading their approachability signals and sending a connect request"
+              ratio="1512 / 982"
+            />
+          </div>
 
-          <section id="impact" style={section}>
-            {/* "My Contributions" rather than "My Impact": the side rail
-                listed "My Impact" here and "Impact" eight entries later,
-                two labels for different things. */}
-            <p style={eyebrow}>My Contributions</p>
-            <h2 style={h2}>I designed the connection experience, from the first request to the ongoing conversation</h2>
-            <p style={body}>My contributions included:</p>
-            {/* The section ends on the list now -- the old summary paragraph
-                repeated the 8-rounds figure that the Key Design Moments
-                heading already carries. */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <Bullet>Designed and owned connect requests, relationship management, and the messaging experience</Bullet>
-              <Bullet>Applied similarity-attraction, social-risk reduction, autonomy, and scaffolding to make outreach feel lower-pressure</Bullet>
-              <Bullet>Refined community profiles to support the move from evaluating a connection to reaching out</Bullet>
-            </div>
-          </section>
-
-          <section id="artifacts" style={section}>
-            <p style={eyebrow}>Key Artifacts</p>
-            <h2 style={h2}>An end-to-end experience that helps students move from discovering a professional to building an ongoing relationship</h2>
-
-            {/* GROUP, not the 12px a headline gives its body copy: this is
-                the first of three artifact blocks, and the two below it are
-                GROUP apart. At 12px the first one read as part of the
-                section heading while the others read as separate. */}
-            <h3 style={{ ...h3, marginTop: GROUP }}>Connecting with a professional</h3>
-            <p style={body}>A connection flow that gives students enough context and confidence before reaching out.</p>
-            <VideoFrame src="/assets/dc-connecting.mp4" label="Screen recording of the di.circle Community Hub: browsing professional profiles and sending a connect request" />
-
-            <h3 style={{ ...h3, marginTop: GROUP }}>Relationship management</h3>
-            <p style={body}>A management flow for filtering and maintaining professional relationships.</p>
-            <VideoFrame src="/assets/dc-connections.mp4" label="Screen recording of the di.circle My Connections screen: filtering connections and reading their relationship states" />
-
-            <h3 style={{ ...h3, marginTop: GROUP }}>Messaging Experience</h3>
-            <p style={body}>A conversation flow that gives students a lower-pressure starting point after connecting.</p>
-            <VideoFrame src="/assets/dc-messaging.mp4" label="Screen recording of the di.circle messaging experience: guided prompts for opening a first conversation" />
-          </section>
+          <p style={{ ...body, marginBottom: "var(--space-section)" }}>
+            DI.Circle helps bridge the intimidation gap between students connecting with their professional network. I owned the{" "}
+            <strong style={strong}>connection requests, connection management, and messaging flows</strong>.
+          </p>
 
           <section id="problem" style={section}>
             <p style={eyebrow}>The Problem</p>
-            <h2 style={h2}>Students lacked the confidence, context, and low-pressure opportunities to start the first conversation</h2>
-            <p style={{ ...body, marginBottom: 0 }}>They faced intimidation around reaching out, uncertainty about how to start a conversation, and difficulty maintaining relationships. That created friction between finding the right person and building a genuine connection.</p>
+            {/* THE HEADLINE IS INSIDE THE RECORDING, which sets the line
+                beside the pile of unsent drafts. A real <h2> next to it
+                showed the sentence twice, once in each typeface -- the
+                same thing ThreadIt's Overview card does. The heading is
+                kept for the document outline and for search, and
+                hidden; the recording is the headline. */}
+            <h2 className="sr-only">Students have a wide access of professional networks, but often feel intimidated to reach out to them</h2>
+            <div style={{ marginBottom: FIG }}>
+              <DeskVideo
+                src="/assets/dicircle/problem.mp4"
+                label="Unsent drafts and unopened profiles piling up: Pending Requests (12), Last Active (5 months ago), Messages Sent (30), and half-written openers such as “Hey my name is… should I say that?” and “I hope they respond to me…”"
+                ratio="1916 / 854"
+              />
+            </div>
+            <p style={{ ...body, marginBottom: 0 }}>
+              When trying to start a conversation, students are met with intimidation and uncertainty. Profiles often lack signals of approachability, or students are unsure of the first step to reach out. This leads to potential connections becoming a pile of unopened profiles and unsent messages.
+            </p>
           </section>
 
+          {/* THE SOLUTION PREVIEW, scroll-pinned, as on ThreadIt: the two
+              pay-offs the board shows here, between the problem and the
+              research that shaped them. */}
+          <div style={{ marginBottom: "var(--space-section)" }}>
+            <SolutionReveal
+              variant="desktop"
+              steps={[
+                { id: "sol-title", headline: "The Solution?", cue: true },
+                {
+                  id: "sol-signals",
+                  src: "/assets/dicircle/solution-signals.mp4",
+                  label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
+                  title: "Profiles with approachability signals",
+                  copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines).",
+                },
+                {
+                  id: "sol-manage",
+                  src: "/assets/dicircle/solution-manage.mp4",
+                  label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
+                  title: "Students can manage their connections",
+                  copy: "Once a connection has been made, students can manage and filter their connections with ease.",
+                },
+              ]}
+            />
+          </div>
+
           <section id="research" style={section}>
-            <p style={eyebrow}>Research Insights</p>
-            <h2 style={h2}>I discovered the biggest friction sat between finding someone and feeling ready to reach out</h2>
-            <p style={body}>
-              Firstly, I wanted to understand what exactly made professional outreach feel difficult and where students hesitated most throughout the connection process. We interviewed{" "}
-              <strong style={strong}>11 college students</strong> to learn where outreach felt hardest. The key themes were:
+            <p style={eyebrow}>Research</p>
+            <h2 style={h2}>I interviewed 11 college students to find where they hesitated most in reaching out</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              Most students faced intimidation around reaching out, uncertainty about how to start a conversation, and difficulty maintaining relationships. That created friction between finding the right person and building a genuine connection.
             </p>
 
-            {/* The four quotes are spelled out in the alt text so they're still
-                available to screen readers and search, since the image itself
-                carries them as pixels. */}
-            <Figure src="/assets/dc-research-quotes.webp" alt="Four interview quotes: “I don’t know if they’re willing to talk to me.” · “I want to know more about them.” · “I’m not sure how to start a conversation.” · “Conversations should feel less shallow.”" />
+            {/* Real text, not the baked export: these are the four
+                sentences the whole case study turns on, and as pixels
+                they were unsearchable and unreadable to a screen reader. */}
+            <div className="dc-quotes">
+              <Quote>I don&apos;t know if they&apos;re <strong style={strong}>willing</strong> to talk to me</Quote>
+              <Quote>I want to <strong style={strong}>know more</strong> about them</Quote>
+              <Quote>I&apos;m not sure <strong style={strong}>how to start</strong> a conversation</Quote>
+              <Quote>Conversations should feel <strong style={strong}>less shallow</strong></Quote>
+            </div>
+            <p className="t-label" style={{ textAlign: "center", color: "var(--color-label-muted)", margin: `${CAPTION} 0 0` }}>
+              4 Key themes gathered
+            </p>
+          </section>
 
-            <p style={body}>Students could find professionals, but often lacked the confidence and context to decide whether and how to reach out.</p>
-
-            <Figure src="/assets/dc-journey-before.webp" alt="User Connection Journey: 01 Finding a professional, 02 Evaluating a profile, 03 Starting a conversation, 04 Maintaining the relationship — with drop-offs marked between stages 01 and 02" />
-
-            <p style={body}>The highest-friction moments were evaluating whether to reach out, initiating the connection, and knowing what to do afterward.</p>
-            <p style={{ ...body, marginBottom: 0 }}>That reframed the problem from helping students find professionals to helping them feel confident enough to build a relationship.</p>
+          <section id="insights" style={section}>
+            <p style={eyebrow}>Insights</p>
+            <h2 style={h2}>I mapped out where most drop-offs occurred in a student&apos;s connection journey</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              The highest-friction moments occurred around evaluating whether to reach out, initiating the connection, and knowing what to do afterward.
+            </p>
+            <DeskVideo
+              src="/assets/dicircle/insights-journey.mp4"
+              label="The Student Connection Journey: 01 Finding a professional, 02 Evaluating a profile, 03 Starting a conversation, 04 Maintaining the relationship — with drop-offs marked between evaluating a profile and starting a conversation"
+              ratio="1918 / 1084"
+              playOnce
+            />
           </section>
 
           <section id="challenge" style={section}>
-            <p style={eyebrow}>Design Challenge</p>
-            <h2 style={{ ...h2, marginBottom: 0 }}>How might we make professional relationships easier to start and maintain?</h2>
+            <p style={eyebrow}>The Challenge</p>
+            <h2 style={h2}>Through research insights and mapping the student journey, I defined the challenge</h2>
+            {/* The How Might We is inside the recording, which writes it
+                in. A real <h3> beside it showed the line twice, once in
+                each typeface -- so the heading is kept for the document
+                outline and for search, and hidden. */}
+            <h3 className="sr-only">How might we make professional relationships easier to start and maintain?</h3>
+            <DeskVideo
+              src="/assets/dicircle/challenge-hmw.mp4"
+              label="“How might we make professional relationships easier to start and maintain?”"
+              ratio="1918 / 888"
+              playOnce
+            />
           </section>
 
-          <section id="moments" style={section}>
-            <p style={eyebrow}>Key Design Moments</p>
-            {/* Testing was shared across the team, so the heading reports
-                what the tests surfaced rather than who ran them; the
-                redesigns below are first person, because those were mine. */}
-            <h2 style={h2}>Across 8 usability tests, four moments stood out where students needed more confidence, context, or support</h2>
-            <p style={{ ...body, marginBottom: GROUP }}>I redesigned each one rather than redesigning every screen.</p>
+          <section id="design-decisions" style={{ marginBottom: GROUP }}>
+            <p style={eyebrow}>Design Decisions</p>
+            <h2 style={h2}>8 usability tests showed where students hesitated before reaching out</h2>
+            <p style={{ ...body, marginBottom: 0 }}>
+              Each exploration shows my first design iterations, what testers did or said, and what I refined afterwards.
+            </p>
+          </section>
 
-            {/* One flex column, one child per moment, so the gap between
-                moments is set in exactly one place and cannot drift from
-                the gaps inside them. */}
-            <div style={{ display: "flex", flexDirection: "column", gap: GROUP }}>
-              <div>
-                <h3 style={h3}>Understanding a professional before deciding to reach out</h3>
-                <p style={body}>I explored how much information was enough to decide without overwhelming people.</p>
-                <BeforeAfterToggle beforeLabel="Before" afterLabel="After" after={profileAfter} onChange={setProfileAfter} />
-                {/* Same shape as ThreadIt's toggle: two sibling visuals swapped
-                    by state, so each slot is a 1:1 swap for the real export. */}
-                {profileAfter ? (
-                  <Figure mb={CAPTION} src="/assets/dc-profile-after.webp" alt="The redesigned profile card, annotated: 1. Signal approachability — Open to Chat and Last Active indicators, 2. Introduce an evaluation step — a View Profile button, 3. Surface common ground — shared interests shown on the profile" />
-                ) : (
-                  <Figure mb={CAPTION} src="/assets/dc-profile-before.webp" alt="The original profile card, annotated: 1. No signal of approachability — users couldn’t tell whether a professional was open to being contacted, 2. Connect came too early — the primary CTA asked users to commit before they had enough context" />
-                )}
-                {/* Named principles rather than "behavioral psychology": the
-                    bold lead-in matches the trade-off line on the ThreadIt
-                    page, so the two case studies caption a figure the same way. */}
-                <p style={body}>
-                  <strong style={strong}>Why it works:</strong>{" "}
-                  the signals reduce the social risk of reaching out to someone who might not respond, and common interests draw on similarity-attraction, the tendency to feel drawn to people who share our interests.
-                </p>
-                <p style={{ ...body, margin: 0 }}>
-                  <strong style={strong}>Trade-off:</strong>{" "}
-                  the evaluation step adds a step before connecting. I accepted that because testers wanted context before committing, and I&apos;d watch acceptance rate to confirm it&apos;s worth it.
-                </p>
-              </div>
+          <section id="exploration-01" style={{ marginBottom: GROUP }}>
+            <p style={eyebrow}>Exploration 01</p>
+            <h2 style={h2}>I added clear contact and active signals to profile cards</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              Students said profiles showed no sign the person was active or wanted to be contacted. Over three iterations, I added availability and activity signals, then gave students a way to learn more before deciding to connect.
+            </p>
 
-              <div>
-                <h3 style={h3}>Making the first connection feel intentional, clear, and low-pressure</h3>
-                <p style={body}>Even after learning about the person, testers hesitated to initiate. I turned &ldquo;Connect&rdquo; into a more intentional interaction.</p>
-                <Figure
-                  mb={CAPTION}
-                  src="/assets/dc-connect-request.webp"
-                  alt="The connect request flow: a connected profile, a profile with a Send Connect Request button, and the request sheet asking why you'd like to connect with an optional note"
-                />
-                {/* One drawback against three gains, so the columns are explicit
-                    rather than an auto-flow grid -- auto-flow would interleave
-                    them down the two tracks instead of keeping them apart.
-                    These read the figure above, so they sit at CAPTION under
-                    it and keep the takeaway line a paragraph step away. */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "20px clamp(20px,4vw,36px)", marginBottom: "var(--space-paragraph)" }}>
-                  <Point ok={false}>Users hesitated when asked to commit before they had enough context.</Point>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                    <Point ok>Users can communicate why they&apos;re reaching out with clear intent</Point>
-                    <Point ok>Keeps personalization low-pressure with an optional note to add context</Point>
-                    <Point ok>Users can decide how they want to connect before sending the request</Point>
+            {/* The three iterations are one swipeable set, as on the
+                board, where the third sits outside the page frame beside
+                the two that are shown. */}
+            <CaseStudyCarousel label="Profile card iterations" slide="min(100%, 384px)">
+              {ITERATIONS.map((it) => (
+                <div key={it.title}>
+                  <p style={{ ...eyebrow, color: "var(--color-headline)", textTransform: "none", letterSpacing: 0 }}>
+                    {it.chosen ? <><strong style={strong}>(Chosen)</strong> {it.title}</> : it.title}
+                  </p>
+                  {it.src ? (
+                    <img data-lb="1" className="csc-shot" style={{ aspectRatio: "384 / 300", marginBottom: CAPTION }} src={it.src} alt={it.alt} />
+                  ) : (
+                    /* Marked empty slot -- see ITERATIONS. Deliberately
+                       plain: it should read as a gap in the material, not
+                       as a designed element. */
+                    <div className="dc-slot" style={{ aspectRatio: "384 / 300", marginBottom: CAPTION }} role="img" aria-label={it.alt}>
+                      <span>{it.title} card<br />awaiting export</span>
+                    </div>
+                  )}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {it.points.map((p, i) => (
+                      <Point key={i} ok={p.ok}>{p.text}</Point>
+                    ))}
                   </div>
                 </div>
-                <p style={{ ...body, margin: 0 }}>
-                  <strong style={strong}>Why it works:</strong>{" "}
-                  choosing why you&apos;re reaching out, and whether to add a note, gives users autonomy over how they present themselves, so committing feels less risky.
-                </p>
-              </div>
-
-              <div>
-                <h3 style={h3}>Making relationship states visible after connecting</h3>
-                <p style={body}>After a request is sent, users needed to understand where the relationship stood and what to do next.</p>
-                <Figure mb={CAPTION} src="/assets/dc-connections-managing.webp" alt="The My Connections screen annotated with three callouts: 1. Relationship states give clarity on the current state, 2. Card filters help users find the relevant profile without endless scrolling, 3. Messaging serves as the next action to continue the relationship" />
-                <p style={{ ...body, margin: 0 }}>I added relationship states, card filters to find the right profile without endless scrolling, and messaging as the clear next action. This shifted the experience from storing connections to acting on them.</p>
-              </div>
-
-              <div>
-                <h3 style={h3}>Starting the conversation</h3>
-                <p style={body}>A blank message field raised another psychological barrier: &ldquo;What do I say?&rdquo; I added optional guiding questions as conversation starters.</p>
-                <BeforeAfterToggle beforeLabel="Before" afterLabel="After" after={messagingAfter} onChange={setMessagingAfter} />
-                {messagingAfter ? (
-                  <Figure mb={CAPTION} src="/assets/dc-messaging-after.webp" alt="The redesigned messaging screen, annotated: Guiding Questions — optional conversation starters that give users a low-pressure starting point without forcing a scripted interaction" />
-                ) : (
-                  <Figure mb={CAPTION} src="/assets/dc-messaging-before.webp" alt="The original messaging screen, annotated: Blank-Screen State — a blank message field requiring users to start a conversation from scratch" />
-                )}
-                {/* The reviewer's optional line -- "the prompts draw on the
-                    common interests surfaced on the profile" -- is left out:
-                    the three starters in the prototype are fixed templates,
-                    not generated from profile data, so it would not be true. */}
-                <p style={{ ...body, margin: 0 }}>
-                  <strong style={strong}>Why it works:</strong>{" "}
-                  the prompts act as scaffolding, temporary support that makes a hard first step manageable without dictating what to say.
-                </p>
-              </div>
-            </div>
+              ))}
+            </CaseStudyCarousel>
           </section>
 
-          <section id="results" style={section}>
-            <p style={eyebrow}>Impact</p>
-            {/* The old heading -- "I turned a high-friction flow into a
-                clearer path" -- asserted an outcome this section never
-                evidences. It now says what the section can actually show. */}
-            <h2 style={h2}>What the redesign changed, and how I&apos;d measure it next</h2>
-            {/* The four hesitation points were one long run-on sentence.
-                They are the spine of the whole case study -- one per
-                design moment above -- so they are broken out as a list
-                you can count, and the heading names them. */}
-            <h3 style={{ ...h3, marginTop: GROUP }}>What testing showed</h3>
-            <p style={body}>I didn&apos;t track per-tester counts, so these are patterns, not percentages. In the original flow, testers hesitated at four moments:</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 16, margin: "0 0 var(--space-paragraph)" }}>
-              <Bullet>They couldn&apos;t tell whether a professional was open to being contacted.</Bullet>
-              <Bullet>They were asked to commit before they had enough context.</Bullet>
-              <Bullet>They couldn&apos;t see where a relationship stood after connecting.</Bullet>
-              <Bullet>They stalled at a blank message field.</Bullet>
-            </div>
-            <p style={body}>Each change in this case study targets one of those moments.</p>
-            <p style={body}>Since this was a cohort prototype with no live usage data, here&apos;s how I&apos;d measure success next:</p>
-            {/* The table's rows are spelled out in the alt text, since the
-                image itself carries them as pixels. */}
-            <Figure
-              src="/assets/dc-metrics.webp"
-              alt="How I would measure success metrics. 01 Evaluating a profile — profile views that become requests (%). 02 Connecting with a professional — request acceptance rate. 03 Starting a conversation — first message within 7 days (%). 04 Maintaining the relationship — conversations with a reply and follow-up (%). 05 Goal — self-reported confidence after reaching out (1–5)."
-            />
-            <p style={{ ...body, marginBottom: 0 }}>Success means a conversation that gets a reply. I&apos;d watch acceptance rate as a guardrail, so a drop in raw requests from the new evaluation step isn&apos;t mistaken for a failure.</p>
-          </section>
-
-          <section id="reflection" style={section}>
-            <p style={eyebrow}>Reflections</p>
-            <h2 style={h2}>I learned that psychological friction can be just as important as interaction friction</h2>
-            <p style={body}>Through repeated usability testing, I saw that users didn&apos;t necessarily need fewer actions, but rather needed more confidence and context before taking them.</p>
-            <p style={body}>
-              This changed how I approach interaction design. Rather than asking only{" "}
-              <strong style={strong}>&ldquo;What should the user do?&rdquo;</strong>, I now ask,{" "}
-              <strong style={strong}>&ldquo;What does the user need to understand or feel confident about before they&apos;re ready to complete an action?&rdquo;</strong>
+          <section id="exploration-02" style={{ marginBottom: GROUP }}>
+            <p style={eyebrow}>Exploration 02</p>
+            <h2 style={h2}>I replaced instant connecting with a request that explains why</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              The full profile helped students get to know someone first, but they still wanted more control over how they reached out. I added a request step where they can explain why they&apos;d like to connect.
             </p>
+            <DeskVideo
+              src="/assets/dicircle/ex02-send-request.mp4"
+              label="Screen recording of sending a connect request: opening Miley Woods' full profile, choosing a reason to connect, adding an optional note and sending"
+              ratio="1890 / 1108"
+            />
+            <p className="t-label" style={{ textAlign: "center", color: "var(--color-label-muted)", margin: `${CAPTION} 0 ${FIG}` }}>
+              Once the full profile is evaluated, students can send a request
+            </p>
+            <Note label="Trade-off">
+              While sending a request added an extra step, it made reaching out feel safer by easing the pressure of connecting right away.
+            </Note>
+          </section>
+
+          <section id="exploration-03" style={{ marginBottom: GROUP }}>
+            <p style={eyebrow}>Exploration 03</p>
+            <h2 style={h2}>I made relationship states visible after connecting through connection management</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              After connecting, students couldn&apos;t tell where things stood, so I added relationship states. I designed a management flow where users can view current connections and filters to find the right profile.
+            </p>
+            <DeskVideo
+              src="/assets/dicircle/ex03-connection-management.mp4"
+              label="Screen recording of My Connections: filtering by All Connections, Students, Alumni and Professionals, with each card showing its relationship state"
+              ratio="1890 / 1108"
+            />
+          </section>
+
+          <section id="exploration-04" style={section}>
+            <p style={eyebrow}>Exploration 04</p>
+            <h2 style={h2}>To start and maintain conversations, I introduced guided prompts</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              The original messaging experience left a blank message field, yet students didn&apos;t know how to start a conversation. I introduced guided conversation prompts to give an actionable starting point.
+            </p>
+
+            <CaseStudyCarousel label="Messaging before and after guided prompts">
+              <div>
+                <img data-lb="1" className="csc-shot" style={{ aspectRatio: "2000 / 1231", marginBottom: CAPTION }} src="/assets/dc-messaging-before.webp" alt="The original messaging screen: a conversation list beside an empty thread with a blank message field" />
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <Point ok>A centralized flow where students can message other professionals</Point>
+                  <Point ok={false}>The screen left users with a blank message field</Point>
+                </div>
+              </div>
+              <div>
+                <div style={{ marginBottom: CAPTION }}>
+                  <DeskVideo
+                    src="/assets/dicircle/ex04-guided-prompts.mp4"
+                    label="Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends"
+                    ratio="1512 / 1016"
+                  />
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <Point ok>Optional prompts give users a starting point to help start their first conversation</Point>
+                </div>
+              </div>
+            </CaseStudyCarousel>
+
+            <div style={{ marginTop: FIG }}>
+              <Note label="Consideration">
+                The same guided prompts can lead to professionals getting the same opener constantly. Prompts are optional, editable, and based on shared interests, so messages still feel personal.
+              </Note>
+            </div>
+          </section>
+
+          <section id="impact" style={section}>
+            <p style={eyebrow}>Impact</p>
+            <h2 style={h2}>I made reaching out feel less intimidating at every step of the connection journey</h2>
+            <p style={{ ...body, marginBottom: FIG }}>
+              In testing, students moved through the new flow with less hesitation at the four points where they&apos;d stalled before. As a prototype, there was no live usage data, so here&apos;s how I&apos;d measure success next:
+            </p>
+
+            {/* A real table, not the baked export: the rows are the
+                argument, and as pixels they were unsearchable, unreadable
+                to a screen reader and illegible on a phone. */}
+            <div className="cs-panel cs-panel--pad" style={{ marginBottom: FIG }}>
+              <table className="dc-metrics">
+                <caption style={{ ...h3, textAlign: "left", marginBottom: FIG }}>How I would measure success metrics:</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="dc-metrics-num"><span className="sr-only">Number</span></th>
+                    <th scope="col">Stage</th>
+                    <th scope="col">Signals I&apos;d track</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {METRICS.map((m, i) => (
+                    <tr key={m.stage}>
+                      <td className="dc-metrics-num">{String(i + 1).padStart(2, "0")}.</td>
+                      <th scope="row">{m.stage}</th>
+                      <td className="dc-metrics-signal">{m.signal}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             <p style={{ ...body, marginBottom: 0 }}>
-              {/* The explicit space matters: a JSX text chunk that holds an
-                  entity AND ends at a newline drops its leading space. */}
-              <strong style={strong}>If I had more time:</strong>{" "}
-              I&apos;d run the measurement plan above with a live cohort.
+              Success means a conversation that gets a reply. I&apos;d watch acceptance rate as a guardrail, so a drop in raw requests from the new evaluation step isn&apos;t mistaken for a failure.
             </p>
           </section>
 
           <section id="outcome" style={section}>
-            <p style={eyebrow}>The Outcome!</p>
-            <h2 style={h2}>Our team won Audience Choice in Design Interactive&apos;s cohort!</h2>
-            <p style={body}>During Design Interactive&apos;s cohort presentation night, we presented our solution and prototype to our audience and won Audience Choice!</p>
-            {/* The one unframed figure: a photograph, whose export bakes only
-                a 12px corner (4px once scaled). It takes the page's radius. */}
+            <p style={eyebrow}>The Outcome</p>
+            <h2 style={h2}>Our team won Audience Choice in Design Interactive cohort</h2>
+            <p style={body}>
+              During Design Interactive&apos;s cohort presentation night, we presented our solution and prototype to our audience and won Audience Choice!
+            </p>
+            {/* The one unframed figure: a photograph, whose export bakes
+                only a 12px corner (4px once scaled). It takes the page's
+                radius. */}
             <Figure src="/assets/dc-outcome-team.webp" alt="The four-person di.circle team holding their Audience Choice certificates in front of a screen showing the di.circle presentation" mb={0} radius={18} />
           </section>
 
-          <section id="thanks" style={{ marginBottom: 8 }}>
+          <section id="thanks" style={section}>
             <p style={eyebrow}>Gratitude &amp; Special Thanks</p>
             <h2 style={h2}>Thank you to my wonderful design team!</h2>
-            <p style={{ ...body, marginBottom: 0 }}>Thank you to my teammates Alyse Cho and Vyvyan Tran, and to our design lead Joanne Cai for mentoring us through the sprint.</p>
+            <p style={{ ...body, marginBottom: 0 }}>
+              Thank you to my teammates Alyse Cho and Vyvyan Tran, and to our design lead Joanne Cai for mentoring us through the sprint.
+            </p>
+          </section>
+
+          <section id="reflection" style={{ marginBottom: 8 }}>
+            <p style={eyebrow}>Reflections &amp; Next Steps</p>
+            <h2 style={h2}>Psychological friction can be the barrier to completing steps</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <Bullet>
+                Testing showed that students needed guidance and confidence before taking a step in reaching out. An experience in reaching out should feel easier, not harder.
+              </Bullet>
+              <Bullet>
+                Rather than just asking myself <strong style={strong}>&ldquo;What should the user do?&rdquo;</strong>, I also ask,{" "}
+                <strong style={strong}>&ldquo;What does the user need to understand or feel confident about before they&apos;re ready to complete an action?&rdquo;</strong>
+              </Bullet>
+            </div>
           </section>
         </article>
       </div>
 
       <Lightbox />
+    </div>
+  );
+}
+
+/** The triangle bullet the reflection list runs on. */
+function Bullet({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+      <svg viewBox="0 0 12 14" width="11" height="13" style={{ flex: "none", marginTop: 6 }} aria-hidden="true">
+        <path d="M1 0 L11 7 L1 14 Z" fill="var(--color-headline)" />
+      </svg>
+      <p style={{ ...body, margin: 0 }}>{children}</p>
     </div>
   );
 }

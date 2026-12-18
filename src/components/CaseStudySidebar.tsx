@@ -43,8 +43,9 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
   const fillRef = useRef<HTMLSpanElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const sqRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  /** Cached layout, so the scroll handler is arithmetic and nothing else. */
-  const geom = useRef<{ pos: number[]; anchors: number[] }>({ pos: [], anchors: [] });
+  /** Cached layout, so the scroll handler is arithmetic and nothing else.
+   *  `h` is the document height the cache was taken at -- see paint(). */
+  const geom = useRef<{ pos: number[]; anchors: number[]; h: number }>({ pos: [], anchors: [], h: -1 });
   const [activeId, setActiveId] = useState<string | null>(null);
   const [showBackTop, setShowBackTop] = useState(false);
 
@@ -74,6 +75,7 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
           const el = document.getElementById((s.covers ?? [s.id])[0]);
           return el ? el.getBoundingClientRect().top + window.scrollY : 0;
         }),
+        h: document.documentElement.scrollHeight,
       };
       const { pos } = geom.current;
       // The line runs centre-of-first-square to centre-of-last, so it
@@ -87,6 +89,19 @@ export default function CaseStudySidebar({ sections = THREADIT_SECTIONS }: { sec
 
     const paint = () => {
       raf = 0;
+      /* SELF-HEAL A STALE CACHE BEFORE USING IT.
+         The ResizeObserver below watches the article's own box, which
+         catches most of it -- but not everything that moves a section
+         moves that box. The scroll-pinned solution track swaps a tall
+         stack of steps for a fixed-height sticky stage after mount,
+         and a lazily attached <video> settles its height inside a
+         container that was already sized. Either shifts every anchor
+         below it while the observer stays quiet, and the rail then
+         lags a whole section for the rest of the visit -- which is
+         exactly what it was doing on both case studies.
+         Comparing the document height is one property read per frame
+         and it recovers from any cause, named here or not. */
+      if (document.documentElement.scrollHeight !== geom.current.h) measure();
       const { pos, anchors } = geom.current;
       const n = SECTIONS.length;
       if (!pos.length) return;

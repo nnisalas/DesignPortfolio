@@ -69,7 +69,19 @@ const MEDIA_IN: [number, number] = [0, 0.18];
 const TITLE_IN: [number, number] = [0.16, 0.34];
 const COPY_IN: [number, number] = [0.3, 0.5];
 
-export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
+export default function SolutionReveal({
+  steps,
+  variant = "phone",
+}: {
+  steps: SolutionStep[];
+  /**
+   * "phone" (default) is Threadit's tall mockups on white. "desktop" is
+   * for landscape screen recordings -- di.circle's -- which need a wide
+   * media column, a 12px corner and a soft shadow instead of a phone's
+   * rounded silhouette, and sit on a white card per the board.
+   */
+  variant?: "phone" | "desktop";
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [pinned, setPinned] = useState(false);
@@ -191,7 +203,7 @@ export default function SolutionReveal({ steps }: { steps: SolutionStep[] }) {
   }, [pinned, steps.length]);
 
   return (
-    <div ref={rootRef} className="sol" data-mode={pinned ? "pinned" : "flow"}>
+    <div ref={rootRef} className={variant === "desktop" ? "sol sol--desktop" : "sol"} data-mode={pinned ? "pinned" : "flow"}>
       <div className="sol-stage">
         {steps.map((s, i) => (
           <div
