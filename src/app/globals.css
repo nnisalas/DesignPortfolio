@@ -779,6 +779,18 @@ button { font: inherit; }
   box-shadow: 0 3.12px 17.79px rgba(0, 0, 0, 0.12);
   padding: clamp(20px, 3.3vw, 48px);
 }
+/* THE STACKED STEP CARRIES NO CARD. The white panel above exists to
+   hold a mockup and its copy side by side as one object. Stacked, the
+   recording already has its own corner and shadow and the caption sits
+   under it in open space -- so the panel was a second white rectangle
+   around a white page, adding an edge and ~96px of padding that only
+   shrank the recording. The clip and its words, nothing else. */
+.sol.sol--stacked .sol-step--mock {
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
 .sol.sol--desktop .sol-media video {
   width: 100%;
   height: auto;
