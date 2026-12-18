@@ -150,13 +150,14 @@ function Point({ ok, children }: { ok: boolean; children: React.ReactNode }) {
  * arrived; without it the element has no intrinsic size until metadata
  * lands and everything below it jumps when it does.
  */
-function DeskVideo({ src, label, ratio, playOnce }: { src: string; label: string; ratio: string; playOnce?: boolean }) {
+function DeskVideo({ src, label, ratio, playOnce, holdAt }: { src: string; label: string; ratio: string; playOnce?: boolean; holdAt?: number }) {
   return (
     <div className="cs-panel" data-lb="1">
       <CaseStudyVideo
         src={src}
         label={label}
         playOnce={playOnce}
+        holdAt={holdAt}
         style={{ display: "block", width: "100%", height: "auto", aspectRatio: ratio }}
       />
     </div>
@@ -184,6 +185,28 @@ function Note({ label, children }: { label: string; children: React.ReactNode })
         <strong style={strong}>{label}:</strong> {children}
       </p>
     </div>
+  );
+}
+
+/** One of the four research themes.
+ *
+ *  The mark is a drawn path, not the typeface's own quote glyph:
+ *  Figtree sets &ldquo; as two slanted bars, where the board's mark is
+ *  a blocky 66 with a rounded top-left and a foot stepping out to the
+ *  right. The outline below was measured off the export, one glyph
+ *  36x72 with a 10 gap, so the pair is 82 wide. */
+const QUOTE_GLYPH =
+  "M23 0 C10.3 0, 0 10.7, 0 24 L0 71 L35 71 L35 40 L16 40 L16 20 L25 20 L25 0 Z";
+
+function Quote({ children }: { children: React.ReactNode }) {
+  return (
+    <figure className="dc-quote">
+      <svg className="dc-quote-mark" viewBox="0 0 82 72" fill="currentColor" aria-hidden="true">
+        <path d={QUOTE_GLYPH} />
+        <path d={QUOTE_GLYPH} transform="translate(46 0)" />
+      </svg>
+      <p>{children}</p>
+    </figure>
   );
 }
 
@@ -307,6 +330,7 @@ export default function DiCircleCaseStudy() {
                    explains them -- a statement turning into a twitch in
                    the corner of the eye. */
                 playOnce
+                holdAt={7}
               />
             </div>
             <p style={{ ...body, marginBottom: 0 }}>
@@ -329,11 +353,13 @@ export default function DiCircleCaseStudy() {
             <SolutionReveal
               variant="desktop"
               stacked
+              decor
               steps={[
-                { id: "sol-title", headline: "The Solution?", cue: true },
+                { id: "sol-title", headline: "The Solution?", cue: true, clovers: true },
                 {
                   id: "sol-signals",
                   src: "/assets/dicircle/solution-signals.mp4",
+                  ratio: "1252 / 814",
                   label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
                   title: "Profiles with approachability signals",
                   copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines)",
@@ -341,6 +367,7 @@ export default function DiCircleCaseStudy() {
                 {
                   id: "sol-manage",
                   src: "/assets/dicircle/solution-manage.mp4",
+                  ratio: "1512 / 982",
                   label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
                   title: "Students can manage their connections",
                   copy: "Once a connection has been made, students can manage and filter their connections with ease",
@@ -348,6 +375,7 @@ export default function DiCircleCaseStudy() {
                 {
                   id: "sol-prompts",
                   src: "/assets/dicircle/ex04-guided-prompts.mp4",
+                  ratio: "1512 / 1016",
                   label: "Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends",
                   title: "Students can maintain their connection through conversations",
                   copy: "Students can message their connections, with guided prompts for first-time conversations",
@@ -364,16 +392,12 @@ export default function DiCircleCaseStudy() {
               Most students faced intimidation around reaching out, uncertainty about how to start a conversation, and difficulty maintaining relationships. That created friction between finding the right person and building a genuine connection.
             </p>
 
-            {/* The exported card set, not a rebuild of it. Every quote
-                is spelled out in the alt text, since the image carries
-                them as pixels -- that is what keeps them available to
-                a screen reader and to search. */}
-            <img
-              data-lb="1"
-              src="/assets/dicircle/research-quotes.webp"
-              alt="Four interview quotes: “I don’t know if they’re willing to talk to me.” · “I want to know more about them.” · “I’m not sure how to start a conversation.” · “Conversations should feel less shallow.”"
-              style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1737 / 1097" }}
-            />
+            <div className="dc-quotes">
+              <Quote>I don&apos;t know if they&apos;re <strong style={strong}>willing</strong> to talk to me</Quote>
+              <Quote>I want to <strong style={strong}>know more</strong> about them</Quote>
+              <Quote>I&apos;m not sure <strong style={strong}>how to start</strong> a conversation</Quote>
+              <Quote>Conversations should feel <strong style={strong}>less shallow</strong></Quote>
+            </div>
             <p className="t-label cs-caption" style={{ margin: `${CAPTION} 0 0` }}>
               4 Key themes gathered
             </p>
@@ -498,11 +522,11 @@ export default function DiCircleCaseStudy() {
                 </div>
               </div>
               <div>
-                <div style={{ marginBottom: CAPTION }}>
-                  <DeskVideo
+                <div className="dc-shot-frame" data-lb="1" style={{ marginBottom: CAPTION }}>
+                  <CaseStudyVideo
                     src="/assets/dicircle/ex04-guided-prompts.mp4"
                     label="Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends"
-                    ratio="1512 / 1016"
+                    style={{ aspectRatio: "1512 / 1016" }}
                   />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

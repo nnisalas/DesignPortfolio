@@ -36,8 +36,8 @@ import CaseStudyVideo from "./CaseStudyVideo";
  */
 
 export type SolutionStep =
-  | { id: string; headline: string; cue?: boolean }
-  | { id: string; src: string; label: string; title: string; copy: React.ReactNode };
+  | { id: string; headline: string; cue?: boolean; clovers?: boolean }
+  | { id: string; src: string; label: string; title: string; copy: React.ReactNode; ratio?: string; clovers?: undefined };
 
 const isMock = (s: SolutionStep): s is Extract<SolutionStep, { src: string }> => "src" in s;
 
@@ -73,6 +73,7 @@ export default function SolutionReveal({
   steps,
   variant = "phone",
   stacked = false,
+  decor = false,
 }: {
   steps: SolutionStep[];
   /**
@@ -91,6 +92,13 @@ export default function SolutionReveal({
    * squeezes the recording into a little over half the room it needs.
    */
   stacked?: boolean;
+  /**
+   * Draw di.circle's clover motifs behind the stage, the way they sit
+   * behind the hero frame and in the How-might-we clip. The pinned
+   * stage is otherwise four screens of white, and these tie it to the
+   * rest of the page.
+   */
+  decor?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -225,6 +233,7 @@ export default function SolutionReveal({
             ref={(el) => { stepRefs.current[i] = el; }}
             className={isMock(s) ? "sol-step sol-step--mock" : "sol-step sol-step--title"}
           >
+            {decor && s.clovers && <Clovers spinning={!pinned || active === i} />}
             {isMock(s) ? (
               <>
                 <div className="sol-media">
@@ -235,6 +244,10 @@ export default function SolutionReveal({
                     // when you scroll back up; the inactive one is held
                     // still rather than left running behind the fade.
                     paused={pinned && active !== i}
+                    // The clip's own shape ("w / h"). The CSS sizes the
+                    // box from it, so a height cap shrinks the whole box
+                    // instead of leaving white bars beside the video.
+                    style={s.ratio ? ({ "--ar": s.ratio } as React.CSSProperties) : undefined}
                   />
                 </div>
                 <div className="sol-copy">
@@ -261,6 +274,25 @@ export default function SolutionReveal({
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * di.circle's clovers, flanking a title step.
+ *
+ * They belong to the STEP, not the stage, so they fade in and out with
+ * the words they frame -- scroll on to the first recording and they go
+ * with the title rather than hanging around behind the work. The slow
+ * turn is the How-might-we clip's, and it only runs while this step is
+ * the active one.
+ */
+function Clovers({ spinning }: { spinning: boolean }) {
+  const state = spinning ? "running" : "paused";
+  return (
+    <div className="sol-decor" aria-hidden="true">
+      <img className="sol-decor-a" src="/assets/dicircle/clover-cool.webp" alt="" style={{ animationPlayState: state }} />
+      <img className="sol-decor-b" src="/assets/dicircle/clover-warm.webp" alt="" style={{ animationPlayState: state }} />
     </div>
   );
 }

@@ -791,10 +791,16 @@ button { font: inherit; }
   box-shadow: none;
   padding: 0;
 }
+/* Each clip carries its own shape in --ar ("w / h"). Where a height cap
+   applies, the WIDTH is worked out from it -- min(100%, cap * ratio) --
+   rather than capping the height of a full-width box, which made the box
+   wider than the video and left white bars inside the shadowed corner. */
 .sol.sol--desktop .sol-media video {
+  display: block;
+  margin-inline: auto;
   width: 100%;
   height: auto;
-  aspect-ratio: 1252 / 814;
+  aspect-ratio: var(--ar, 1252 / 814);
   border-radius: 8px;
   box-shadow: 0 3.06px 17.46px rgba(0, 0, 0, 0.17);
 }
@@ -804,10 +810,10 @@ button { font: inherit; }
   width: min(100%, 958px);
 }
 .sol.sol--desktop[data-mode="pinned"] .sol-media { width: 100%; }
-.sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: 56svh; }
+.sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: none; width: min(100%, calc(56svh * (var(--ar, 1252 / 814)))); }
 @media (max-width: 680px) {
   .sol.sol--desktop[data-mode="pinned"] .sol-step--mock { grid-template-columns: minmax(0, 1fr); }
-  .sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: 40svh; }
+  .sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: none; width: min(100%, calc(40svh * (var(--ar, 1252 / 814)))); }
 }
 
 /* -- stacked: the recording on top, its words centred underneath --
@@ -830,9 +836,42 @@ button { font: inherit; }
 /* Shorter than the two-column step's 56svh: the copy now sits BELOW
    the recording rather than beside it, so both have to fit the same
    screen. */
-.sol.sol--stacked[data-mode="pinned"] .sol-media video { height: auto; max-height: 50svh; }
+.sol.sol--stacked[data-mode="pinned"] .sol-media video { height: auto; max-height: none; width: min(100%, calc(50svh * (var(--ar, 1252 / 814)))); }
 @media (max-width: 680px) {
-  .sol.sol--stacked[data-mode="pinned"] .sol-media video { max-height: 38svh; }
+  .sol.sol--stacked[data-mode="pinned"] .sol-media video { max-height: none; width: min(100%, calc(38svh * (var(--ar, 1252 / 814)))); }
+}
+
+/* -- the clover motifs flanking a title step --
+   Inside the step, not the stage: they inherit its opacity, so they
+   arrive with the words and leave with them rather than sitting behind
+   the recordings that follow. Positions come from the reference --
+   one up and right of the title, one down and left. */
+.sol-stage { position: relative; }
+.sol-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.sol-step--title > :not(.sol-decor) { position: relative; z-index: 1; }
+.sol-decor img {
+  position: absolute;
+  width: clamp(104px, 13vw, 188px);
+  height: auto;
+  /* The How-might-we clip's slow turn. Linear and long: an eased or
+     quick rotation would pull the eye off the line of type these are
+     meant to frame. */
+  animation: sol-clover-turn 26s linear infinite;
+}
+.sol-decor-a { top: 6%; right: 11%; }
+.sol-decor-b { bottom: 8%; left: 12%; }
+@keyframes sol-clover-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sol-decor img { animation: none; }
+}
+@media (max-width: 680px) {
+  .sol-decor-a { top: 2%; right: 2%; }
+  .sol-decor-b { bottom: 4%; left: 2%; }
 }
 
 /* ---- a case study's ✕/✓ comparison ----
@@ -900,6 +939,80 @@ button { font: inherit; }
   padding: clamp(16px, 2.4vw, 22px) clamp(18px, 2.6vw, 24px);
   border-radius: 10px;
   background: #f4f5f7;
+}
+
+/* THE FOUR RESEARCH THEMES, traced off the export rather than shipped
+   as it: at the full figure column that image stood 543px tall, which
+   is most of a screen for four short sentences.
+
+   Proportions come from measuring the export (1737x1097): cards of
+   815x490, so 1.66:1, gaps of 45 and 40, and the quote mark hung
+   OUTSIDE the top-left corner rather than tucked inside it. The mark
+   is the typeface's own glyph, not a drawn path -- the board is set in
+   Figtree too, so the shape matches by construction. */
+.dc-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: clamp(26px, 3vw, 34px) clamp(16px, 2.4vw, 24px);
+}
+.dc-quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(164px, 27vw, 246px);
+  margin: 0;
+  padding: clamp(20px, 3vw, 30px) clamp(20px, 2.8vw, 30px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(44, 48, 54, 0.09);
+}
+.dc-quote-mark {
+  position: absolute;
+  /* Measured off the export: the mark is a tenth of the card's width,
+     inset 6.9% from its left edge, and hangs 28% of its own height
+     above the top edge rather than sitting inside the card. */
+  top: 0;
+  left: 6.9%;
+  width: 10%;
+  height: auto;
+  transform: translateY(-28%);
+  color: #15181d;
+}
+.dc-quote > p {
+  /* An ordinary block in a flex column, centred by the parent's
+     justify-content. Given `display: flex` itself it would blockify
+     its own children and break each <strong> onto its own line. */
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: clamp(17px, 1.95vw, 26px);
+  line-height: 1.38;
+  font-weight: var(--weight-regular);
+  color: #3c4046;
+  max-width: none;
+}
+
+/* The ex04 recording, framed like the before shot beside it. That
+   image arrived with a white card and a soft shadow baked in -- the
+   card is 97% of its width, so the padding here is the 1.5% that
+   leaves. Unframed, the two carousel slides did not look like a pair. */
+.dc-shot-frame {
+  /* Percentages taken off the reference frame: a 1467x983 white card
+     holding an 1164x791 screen, so 10.4% of the width to the sides and
+     101px -- 6.9% of that same width, since CSS resolves every padding
+     percentage against width -- above and below. */
+  padding: 6.9% 10.4%;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.10);
+}
+.dc-shot-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.10);
 }
 
 /* THE HERO STAGE.

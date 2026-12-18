@@ -80,6 +80,7 @@ export default function CaseStudyVideo({
   style,
   altSrc,
   playOnce,
+  holdAt,
   paused,
 }: {
   src: string;
@@ -104,6 +105,19 @@ export default function CaseStudyVideo({
    * recordings are never running at once behind a cross-fade.
    */
   paused?: boolean;
+  /**
+   * Stop a `playOnce` clip at this timestamp instead of at its end, and
+   * hold that frame.
+   *
+   * Some of these recordings clear themselves down before the last
+   * frame -- di.circle's problem clip assembles its pile of unanswered
+   * notes over two and a half seconds, holds it until 7.25s, then
+   * takes it all away again. Played to the end it therefore settles on
+   * an almost empty frame, which looks like the animation fading out
+   * rather than landing. Naming the last good second keeps the picture
+   * the clip was made to leave behind.
+   */
+  holdAt?: number;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [needsControls, setNeedsControls] = useState(false);
@@ -237,6 +251,20 @@ export default function CaseStudyVideo({
          gate got a say. The effect above is the only thing that starts
          playback now, which is what keeps it to clips in view. */
       onEnded={() => { if (playOnce) spent.current = true; }}
+      /* Snap BACK to holdAt rather than just pausing at whatever time
+         this fired on: timeupdate only fires about four times a second,
+         so by the time it reports 7.0s the clip may be at 7.25 and
+         already clearing itself. Rewinding to the named frame makes the
+         resting picture exact however late the event arrives. */
+      onTimeUpdate={(e) => {
+        if (!playOnce || holdAt === undefined) return;
+        const el = e.currentTarget;
+        if (el.currentTime >= holdAt) {
+          el.pause();
+          el.currentTime = holdAt;
+          spent.current = true;
+        }
+      }}
       loop={!playOnce}
       muted
       playsInline
