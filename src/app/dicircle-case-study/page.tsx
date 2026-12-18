@@ -5,7 +5,6 @@ import CaseStudySidebar, { type SidebarSection } from "@/components/CaseStudySid
 import CaseStudyCarousel from "@/components/CaseStudyCarousel";
 import Lightbox from "@/components/Lightbox";
 import CaseStudyVideo from "@/components/CaseStudyVideo";
-import SolutionReveal from "@/components/SolutionReveal";
 
 /* SECTION ORDER FOLLOWS THE "Desktop - 5" BOARD, not the page this
    replaced. As with ThreadIt, the board tells one argument in one
@@ -201,20 +200,12 @@ function Quote({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * EXPLORATION 01's three iterations.
- *
- * `src: null` marks art that has not been exported yet: the board draws
- * three separate profile-card mockups and the only files on disk are
- * the old wide two-up comparison. The slide renders its real text and
- * a marked empty slot, so the structure is reviewable now and dropping
- * the export in later is a one-line change.
- */
-const ITERATIONS: { title: string; chosen?: boolean; src: string | null; alt: string; points: { ok: boolean; text: string }[] }[] = [
+/** EXPLORATION 01's three iterations, each its own exported card. */
+const ITERATIONS: { title: string; chosen?: boolean; src: string; alt: string; points: { ok: boolean; text: string }[] }[] = [
   {
     title: "Iteration 01",
-    src: null,
-    alt: "The first profile card: a photograph, name, role and expertise chips, with a Connect button",
+    src: "/assets/dicircle/iter-01.webp",
+    alt: "The first profile card: Miley Woods, Interaction Designer @ Meta, with Guest Speaker, Design System and UI Design chips and a Connect button",
     points: [
       { ok: true, text: "Chips with relevant area of expertise" },
       { ok: false, text: "No sign this person wants to be contacted" },
@@ -223,8 +214,8 @@ const ITERATIONS: { title: string; chosen?: boolean; src: string | null; alt: st
   },
   {
     title: "Iteration 02",
-    src: null,
-    alt: "The second profile card, adding an Open to Chat chip, a shared-interests count and a last-active line",
+    src: "/assets/dicircle/iter-02.webp",
+    alt: "The second profile card, adding an Open to Chat chip, a 2 Common Interests chip, a location, an Alumni tag and a last-active line, still with a single Connect button",
     points: [
       { ok: true, text: "Clear recent activity signal" },
       { ok: true, text: "Added an “Open to Chat” chip to show clear contact signal" },
@@ -235,8 +226,8 @@ const ITERATIONS: { title: string; chosen?: boolean; src: string | null; alt: st
   {
     title: "Iteration 03",
     chosen: true,
-    src: null,
-    alt: "The chosen profile card, splitting the action into Send Request and View Profile",
+    src: "/assets/dicircle/iter-03.webp",
+    alt: "The chosen profile card, splitting the one action into a Send Request button and a View Profile button beneath it",
     points: [
       { ok: true, text: "Added “View Profile” so students can learn more before deciding to connect" },
       { ok: true, text: "Changed “Connect” to “Send Request,” which feels like asking, not committing" },
@@ -292,12 +283,16 @@ export default function DiCircleCaseStudy() {
           </div>
 
           {/* The finished flow, up top, before a word of process -- the
-              same move ThreadIt makes. */}
-          <div style={{ marginBottom: FIG }}>
-            <DeskVideo
+              same move ThreadIt makes. It plays inside the board's
+              decorated frame rather than a plain card: the frame is the
+              export itself, used as the stage's background, so the
+              flower motifs land exactly where they were drawn instead
+              of being approximated in CSS. */}
+          <div className="dc-stage" data-lb="1" style={{ marginBottom: FIG }}>
+            <CaseStudyVideo
               src="/assets/dicircle/hero-connect-flow.mp4"
               label="Screen recording of the di.circle Community Hub: browsing professional profiles, reading their approachability signals and sending a connect request"
-              ratio="1512 / 982"
+              style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1512 / 982" }}
             />
           </div>
 
@@ -320,6 +315,11 @@ export default function DiCircleCaseStudy() {
                 src="/assets/dicircle/problem.mp4"
                 label="Unsent drafts and unopened profiles piling up: Pending Requests (12), Last Active (5 months ago), Messages Sent (30), and half-written openers such as “Hey my name is… should I say that?” and “I hope they respond to me…”"
                 ratio="1916 / 854"
+                /* Runs once and holds on the finished pile. Looped, the
+                   notes kept flying back in behind the paragraph that
+                   explains them -- a statement turning into a twitch in
+                   the corner of the eye. */
+                playOnce
               />
             </div>
             <p style={{ ...body, marginBottom: 0 }}>
@@ -327,30 +327,53 @@ export default function DiCircleCaseStudy() {
             </p>
           </section>
 
-          {/* THE SOLUTION PREVIEW, scroll-pinned, as on ThreadIt: the two
-              pay-offs the board shows here, between the problem and the
-              research that shaped them. */}
-          <div style={{ marginBottom: "var(--space-section)" }}>
-            <SolutionReveal
-              variant="desktop"
-              steps={[
-                { id: "sol-title", headline: "The Solution?", cue: true },
-                {
-                  id: "sol-signals",
-                  src: "/assets/dicircle/solution-signals.mp4",
-                  label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
-                  title: "Profiles with approachability signals",
-                  copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines).",
-                },
-                {
-                  id: "sol-manage",
-                  src: "/assets/dicircle/solution-manage.mp4",
-                  label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
-                  title: "Students can manage their connections",
-                  copy: "Once a connection has been made, students can manage and filter their connections with ease.",
-                },
-              ]}
-            />
+          {/* THE SOLUTION PREVIEW.
+              Stacked and centred, as the reference lays it out -- not
+              the scroll-pinned sticky stage ThreadIt uses. Three
+              pay-offs, each a recording with its claim and a line of
+              detail under it, read in order on an ordinary scroll.
+              Nothing is pinned, so nothing is hidden from a reader who
+              has asked for less motion, and the section costs the
+              height it actually occupies rather than a 360vh track. */}
+          <div className="dc-solution" style={{ marginBottom: "var(--space-section)" }}>
+            <p className="dc-solution-title">The Solution?</p>
+            {[
+              {
+                src: "/assets/dicircle/solution-signals.mp4",
+                ratio: "1252 / 814",
+                label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
+                title: "Profiles with approachability signals",
+                copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines)",
+              },
+              {
+                src: "/assets/dicircle/solution-manage.mp4",
+                ratio: "1512 / 982",
+                label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
+                title: "Students can manage their connections",
+                copy: "Once a connection has been made, students can manage and filter their connections with ease",
+              },
+              {
+                src: "/assets/dicircle/ex04-guided-prompts.mp4",
+                ratio: "1512 / 1016",
+                label: "Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends",
+                title: "Students can maintain their connection through conversations",
+                copy: "Students can message their connections, with guided prompts for first-time conversations",
+              },
+            ].map((s) => (
+              <figure key={s.src} className="dc-solution-item">
+                <div className="cs-panel" data-lb="1">
+                  <CaseStudyVideo
+                    src={s.src}
+                    label={s.label}
+                    style={{ display: "block", width: "100%", height: "auto", aspectRatio: s.ratio }}
+                  />
+                </div>
+                <figcaption>
+                  <p className="dc-solution-h">{s.title}</p>
+                  <p className="dc-solution-p">{s.copy}</p>
+                </figcaption>
+              </figure>
+            ))}
           </div>
 
           <section id="research" style={section}>
@@ -428,16 +451,13 @@ export default function DiCircleCaseStudy() {
                   <p style={{ ...eyebrow, color: "var(--color-headline)", textTransform: "none", letterSpacing: 0 }}>
                     {it.chosen ? <><strong style={strong}>(Chosen)</strong> {it.title}</> : it.title}
                   </p>
-                  {it.src ? (
-                    <img data-lb="1" className="csc-shot" style={{ aspectRatio: "384 / 300", marginBottom: CAPTION }} src={it.src} alt={it.alt} />
-                  ) : (
-                    /* Marked empty slot -- see ITERATIONS. Deliberately
-                       plain: it should read as a gap in the material, not
-                       as a designed element. */
-                    <div className="dc-slot" style={{ aspectRatio: "384 / 300", marginBottom: CAPTION }} role="img" aria-label={it.alt}>
-                      <span>{it.title} card<br />awaiting export</span>
-                    </div>
-                  )}
+                  {/* The cards' own export is 988x1236 and already
+                      carries its frame and shadow, so it is shown whole
+                      at its real ratio rather than cropped to a common
+                      box -- `contain` would letterbox it and `cover`
+                      would cut the button off the bottom of the tallest
+                      one. */}
+                  <img data-lb="1" className="dc-iter-shot" style={{ aspectRatio: "988 / 1236", marginBottom: CAPTION }} src={it.src} alt={it.alt} />
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {it.points.map((p, i) => (
                       <Point key={i} ok={p.ok}>{p.text}</Point>
@@ -489,7 +509,7 @@ export default function DiCircleCaseStudy() {
 
             <CaseStudyCarousel label="Messaging before and after guided prompts">
               <div>
-                <img data-lb="1" className="csc-shot" style={{ aspectRatio: "2000 / 1231", marginBottom: CAPTION }} src="/assets/dc-messaging-before.webp" alt="The original messaging screen: a conversation list beside an empty thread with a blank message field" />
+                <img data-lb="1" className="csc-shot" style={{ aspectRatio: "1600 / 1092", marginBottom: CAPTION }} src="/assets/dicircle/messaging-before.webp" alt="The original messaging screen: a conversation list beside an empty thread reading “Start your first conversation!” above a blank message field" />
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <Point ok>A centralized flow where students can message other professionals</Point>
                   <Point ok={false}>The screen left users with a blank message field</Point>

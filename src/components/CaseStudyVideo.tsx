@@ -109,7 +109,10 @@ export default function CaseStudyVideo({
   const [needsControls, setNeedsControls] = useState(false);
   const [near, setNear] = useState(false);
   const [shown, setShown] = useState(false);
+  const [inView, setInView] = useState(false);
   const [resolved, setResolved] = useState(altSrc ? "" : src);
+  /** A playOnce clip that has reached its end and must not restart. */
+  const spent = useRef(false);
 
   useEffect(() => {
     if (!altSrc) { setResolved(src); return; }
@@ -163,16 +166,37 @@ export default function CaseStudyVideo({
     return () => io.disconnect();
   }, [playOnce]);
 
+  /* A THIRD GATE: NOTHING RUNS OFF SCREEN.
+     The loading gate above fires 600px early so the file is ready, and
+     it latches -- which meant that once a clip had been passed it kept
+     looping for the rest of the visit, several at a time, none of them
+     visible. This one tracks presence rather than latching: it is the
+     only one that un-sets. Zero threshold, so a clip is "in view" the
+     moment any part of it is, and holds its frame the moment it is
+     not. */
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setInView(true); return; }
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const el = ref.current;
     if (!el || !near || !resolved) return;
     if (playOnce && !shown) return;
-    if (paused) { el.pause(); return; }
+    // Out of view, held still, or a one-shot that has already run: all
+    // three mean "do not be playing". `spent` is what stops a playOnce
+    // clip rewinding and running again every time it is scrolled back
+    // past -- play() on an ended element restarts it from frame one.
+    if (paused || !inView || (playOnce && spent.current)) { el.pause(); return; }
     // autoPlay may already have started it; play() on a playing element
     // resolves harmlessly, so this only ever *adds* a rejection path.
     const p = el.play();
     if (p && typeof p.catch === "function") p.catch(() => setNeedsControls(true));
-  }, [near, resolved, playOnce, shown, paused]);
+  }, [near, resolved, playOnce, shown, paused, inView]);
 
   const live = near && resolved ? resolved : undefined;
 
@@ -180,10 +204,13 @@ export default function CaseStudyVideo({
     <video
       ref={ref}
       src={live}
-      /* autoPlay has to come OFF for playOnce: it fires the moment the
-         src is attached, which would spend the single run before the
-         visibility gate above ever got a say. */
-      autoPlay={!playOnce}
+      /* NO autoPlay AT ALL, for any clip. It fires the moment the src
+         is attached, and the src is attached 600px before the clip is
+         on screen -- so autoPlay started every recording offstage, and
+         for playOnce it spent the single run before the visibility
+         gate got a say. The effect above is the only thing that starts
+         playback now, which is what keeps it to clips in view. */
+      onEnded={() => { if (playOnce) spent.current = true; }}
       loop={!playOnce}
       muted
       playsInline
