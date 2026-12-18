@@ -856,22 +856,31 @@ button { font: inherit; }
 .sol-step--title > :not(.sol-decor) { position: relative; z-index: 1; }
 .sol-decor img {
   position: absolute;
-  width: clamp(104px, 13vw, 188px);
+  width: clamp(72px, 8.6vw, 124px);
   height: auto;
   /* The How-might-we clip's slow turn. Linear and long: an eased or
      quick rotation would pull the eye off the line of type these are
      meant to frame. */
   animation: sol-clover-turn 26s linear infinite;
 }
-.sol-decor-a { top: 6%; right: 11%; }
-.sol-decor-b { bottom: 8%; left: 12%; }
+/* Drawn in toward the title rather than parked in the stage's corners.
+   The insets are percentages of the stage, which is a full viewport
+   tall, so the pair keeps the same relationship to the words on a
+   short laptop as on a tall screen.
+   NOTE when reading these back off the page: each clover is rotating,
+   and the bounding box of a turning square is up to 1.41x its own
+   width -- a measured 168px box is the 124px image, not a wrong one. */
+.sol-decor-a { top: 23%; right: 19.5%; }
+.sol-decor-b { bottom: 25.5%; left: 19.5%; }
 @keyframes sol-clover-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .sol-decor img { animation: none; }
 }
 @media (max-width: 680px) {
-  .sol-decor-a { top: 2%; right: 2%; }
-  .sol-decor-b { bottom: 4%; left: 2%; }
+  /* A phone's stage is narrow and tall, so the same percentages would
+     throw them far above and below the title instead of beside it. */
+  .sol-decor-a { top: 30%; right: 6%; }
+  .sol-decor-b { bottom: 32%; left: 6%; }
 }
 
 /* ---- a case study's ✕/✓ comparison ----
