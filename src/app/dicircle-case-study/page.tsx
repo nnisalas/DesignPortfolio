@@ -5,6 +5,7 @@ import CaseStudySidebar, { type SidebarSection } from "@/components/CaseStudySid
 import CaseStudyCarousel from "@/components/CaseStudyCarousel";
 import Lightbox from "@/components/Lightbox";
 import CaseStudyVideo from "@/components/CaseStudyVideo";
+import SolutionReveal from "@/components/SolutionReveal";
 
 /* SECTION ORDER FOLLOWS THE "Desktop - 5" BOARD, not the page this
    replaced. As with ThreadIt, the board tells one argument in one
@@ -186,20 +187,6 @@ function Note({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/** One of the four research themes, as real text rather than baked pixels. */
-function Quote({ children }: { children: React.ReactNode }) {
-  return (
-    <blockquote className="dc-quote">
-      <span className="dc-quote-mark" aria-hidden="true">
-        <svg viewBox="0 0 30 22" width="30" height="22" focusable="false">
-          <path d="M0 22V11.6C0 5.2 3.8.9 10.3 0l1 2.9C7.6 4.1 5.6 6.4 5.6 9.3H10V22H0Zm17 0V11.6C17 5.2 20.8.9 27.3 0l1 2.9c-3.7 1.2-5.7 3.5-5.7 6.4H27V22H17Z" fill="currentColor" />
-        </svg>
-      </span>
-      <p style={{ ...body, margin: 0 }}>{children}</p>
-    </blockquote>
-  );
-}
-
 /** EXPLORATION 01's three iterations, each its own exported card. */
 const ITERATIONS: { title: string; chosen?: boolean; src: string; alt: string; points: { ok: boolean; text: string }[] }[] = [
   {
@@ -327,53 +314,47 @@ export default function DiCircleCaseStudy() {
             </p>
           </section>
 
-          {/* THE SOLUTION PREVIEW.
-              Stacked and centred, as the reference lays it out -- not
-              the scroll-pinned sticky stage ThreadIt uses. Three
-              pay-offs, each a recording with its claim and a line of
-              detail under it, read in order on an ordinary scroll.
-              Nothing is pinned, so nothing is hidden from a reader who
-              has asked for less motion, and the section costs the
-              height it actually occupies rather than a 360vh track. */}
-          <div className="dc-solution" style={{ marginBottom: "var(--space-section)" }}>
-            <p className="dc-solution-title">The Solution?</p>
-            {[
-              {
-                src: "/assets/dicircle/solution-signals.mp4",
-                ratio: "1252 / 814",
-                label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
-                title: "Profiles with approachability signals",
-                copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines)",
-              },
-              {
-                src: "/assets/dicircle/solution-manage.mp4",
-                ratio: "1512 / 982",
-                label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
-                title: "Students can manage their connections",
-                copy: "Once a connection has been made, students can manage and filter their connections with ease",
-              },
-              {
-                src: "/assets/dicircle/ex04-guided-prompts.mp4",
-                ratio: "1512 / 1016",
-                label: "Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends",
-                title: "Students can maintain their connection through conversations",
-                copy: "Students can message their connections, with guided prompts for first-time conversations",
-              },
-            ].map((s) => (
-              <figure key={s.src} className="dc-solution-item">
-                <div className="cs-panel" data-lb="1">
-                  <CaseStudyVideo
-                    src={s.src}
-                    label={s.label}
-                    style={{ display: "block", width: "100%", height: "auto", aspectRatio: s.ratio }}
-                  />
-                </div>
-                <figcaption>
-                  <p className="dc-solution-h">{s.title}</p>
-                  <p className="dc-solution-p">{s.copy}</p>
-                </figcaption>
-              </figure>
-            ))}
+          {/* THE SOLUTION PREVIEW, scroll-pinned, as on ThreadIt: the
+              three pay-offs the board shows here, between the problem
+              and the research that shaped them.
+
+              `stacked` is the one departure from ThreadIt's version.
+              Its steps put a tall phone beside its copy, which works
+              because a phone leaves half the stage empty. These are
+              landscape desktop recordings, so beside the copy they got
+              a little over half the width they need -- the recording
+              is the point, and it has to be the full stage. The copy
+              goes underneath, centred, per the reference. */}
+          <div style={{ marginBottom: "var(--space-section)" }}>
+            <SolutionReveal
+              variant="desktop"
+              stacked
+              steps={[
+                { id: "sol-title", headline: "The Solution?", cue: true },
+                {
+                  id: "sol-signals",
+                  src: "/assets/dicircle/solution-signals.mp4",
+                  label: "The Community Hub's profile cards gaining approachability signals: Open to Chat, common interests, View Profile and last-active status",
+                  title: "Profiles with approachability signals",
+                  copy: "Profiles contain signals that give students context (such as common interests or relevant disciplines)",
+                },
+                {
+                  id: "sol-manage",
+                  src: "/assets/dicircle/solution-manage.mp4",
+                  label: "Screen recording of My Connections: connection cards filtered by status and by group, each showing where the relationship stands",
+                  title: "Students can manage their connections",
+                  copy: "Once a connection has been made, students can manage and filter their connections with ease",
+                },
+                {
+                  id: "sol-prompts",
+                  src: "/assets/dicircle/ex04-guided-prompts.mp4",
+                  label: "Screen recording of the messaging screen offering guiding questions for a first message, which the student edits and sends",
+                  title: "Students can maintain their connection through conversations",
+                  copy: "Students can message their connections, with guided prompts for first-time conversations",
+                },
+                { id: "sol-shape", headline: "How did I shape the solution?" },
+              ]}
+            />
           </div>
 
           <section id="research" style={section}>
@@ -383,16 +364,17 @@ export default function DiCircleCaseStudy() {
               Most students faced intimidation around reaching out, uncertainty about how to start a conversation, and difficulty maintaining relationships. That created friction between finding the right person and building a genuine connection.
             </p>
 
-            {/* Real text, not the baked export: these are the four
-                sentences the whole case study turns on, and as pixels
-                they were unsearchable and unreadable to a screen reader. */}
-            <div className="dc-quotes">
-              <Quote>I don&apos;t know if they&apos;re <strong style={strong}>willing</strong> to talk to me</Quote>
-              <Quote>I want to <strong style={strong}>know more</strong> about them</Quote>
-              <Quote>I&apos;m not sure <strong style={strong}>how to start</strong> a conversation</Quote>
-              <Quote>Conversations should feel <strong style={strong}>less shallow</strong></Quote>
-            </div>
-            <p className="t-label" style={{ textAlign: "center", color: "var(--color-label-muted)", margin: `${CAPTION} 0 0` }}>
+            {/* The exported card set, not a rebuild of it. Every quote
+                is spelled out in the alt text, since the image carries
+                them as pixels -- that is what keeps them available to
+                a screen reader and to search. */}
+            <img
+              data-lb="1"
+              src="/assets/dicircle/research-quotes.webp"
+              alt="Four interview quotes: “I don’t know if they’re willing to talk to me.” · “I want to know more about them.” · “I’m not sure how to start a conversation.” · “Conversations should feel less shallow.”"
+              style={{ display: "block", width: "100%", height: "auto", aspectRatio: "1737 / 1097" }}
+            />
+            <p className="t-label cs-caption" style={{ margin: `${CAPTION} 0 0` }}>
               4 Key themes gathered
             </p>
           </section>
@@ -479,7 +461,7 @@ export default function DiCircleCaseStudy() {
               label="Screen recording of sending a connect request: opening Miley Woods' full profile, choosing a reason to connect, adding an optional note and sending"
               ratio="1890 / 1108"
             />
-            <p className="t-label" style={{ textAlign: "center", color: "var(--color-label-muted)", margin: `${CAPTION} 0 ${FIG}` }}>
+            <p className="t-label cs-caption" style={{ margin: `${CAPTION} 0 ${FIG}` }}>
               Once the full profile is evaluated, students can send a request
             </p>
             <Note label="Trade-off">

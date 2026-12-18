@@ -72,6 +72,7 @@ const COPY_IN: [number, number] = [0.3, 0.5];
 export default function SolutionReveal({
   steps,
   variant = "phone",
+  stacked = false,
 }: {
   steps: SolutionStep[];
   /**
@@ -81,6 +82,15 @@ export default function SolutionReveal({
    * rounded silhouette, and sit on a white card per the board.
    */
   variant?: "phone" | "desktop";
+  /**
+   * Put the copy UNDER the mockup, centred, instead of beside it.
+   *
+   * The two-column step is built for a tall phone, which leaves a
+   * column of free space next to it for the words. A landscape desktop
+   * recording wants the full width of the stage, so beside it the copy
+   * squeezes the recording into a little over half the room it needs.
+   */
+  stacked?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -203,7 +213,11 @@ export default function SolutionReveal({
   }, [pinned, steps.length]);
 
   return (
-    <div ref={rootRef} className={variant === "desktop" ? "sol sol--desktop" : "sol"} data-mode={pinned ? "pinned" : "flow"}>
+    <div
+      ref={rootRef}
+      className={`sol${variant === "desktop" ? " sol--desktop" : ""}${stacked ? " sol--stacked" : ""}`}
+      data-mode={pinned ? "pinned" : "flow"}
+    >
       <div className="sol-stage">
         {steps.map((s, i) => (
           <div

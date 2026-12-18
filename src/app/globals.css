@@ -798,6 +798,31 @@ button { font: inherit; }
   .sol.sol--desktop[data-mode="pinned"] .sol-media video { height: auto; max-height: 40svh; }
 }
 
+/* -- stacked: the recording on top, its words centred underneath --
+
+   One column at every width and in both modes, so the step reads the
+   same whether it is pinned or has fallen back to flow. The copy is
+   held to a shorter line than the recording: a centred claim running
+   the full width of a 958px stage is hard to track back to the start
+   of the next line. */
+.sol.sol--stacked .sol-step--mock,
+.sol.sol--stacked[data-mode="flow"] .sol-step--mock,
+.sol.sol--stacked[data-mode="pinned"] .sol-step--mock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(16px, 2.4vw, 24px);
+}
+.sol.sol--stacked .sol-media { width: 100%; }
+.sol.sol--stacked .sol-copy { max-width: 34rem; text-align: center; }
+/* Shorter than the two-column step's 56svh: the copy now sits BELOW
+   the recording rather than beside it, so both have to fit the same
+   screen. */
+.sol.sol--stacked[data-mode="pinned"] .sol-media video { height: auto; max-height: 50svh; }
+@media (max-width: 680px) {
+  .sol.sol--stacked[data-mode="pinned"] .sol-media video { max-height: 38svh; }
+}
+
 /* ---- a case study's ✕/✓ comparison ----
 
    TWO COLUMNS, STATED, NOT AUTO-FIT. The points are written neg, pos,
@@ -854,54 +879,16 @@ button { font: inherit; }
    Grey and unshadowed on purpose -- a .cs-panel holds a figure and sits
    in the figure column, and these are prose ABOUT the figure above
    them. Given a card's shadow they read as one more exhibit rather
-   than as a remark on one. Held to the reading measure, not the figure
-   column, because that is what they are. */
+   than as a remark on one. */
 .cs-note {
-  max-width: var(--measure-case-text);
+  /* Full figure column, NOT the reading measure. Held to 676px the
+     grey ran out 184px short of the frame above it and the block
+     looked misaligned rather than inset. Its TEXT still reads at the
+     measure, because .cs-prose caps the <p> inside it. */
   padding: clamp(16px, 2.4vw, 22px) clamp(18px, 2.6vw, 24px);
   border-radius: 10px;
   background: #f4f5f7;
 }
-
-/* The four research themes. auto-fit rather than a fixed 2x2: at the
-   phone measure two 300px columns do not fit, and the cards are short
-   enough that one column reads fine. */
-.dc-quotes {
-  display: grid;
-  /* 300px, not 236: at the 860px figure column 236 fits three tracks
-     and the board's 2x2 came out as a row of three with one orphan
-     underneath. 300 fits exactly two, and still drops to one column at
-     the phone measure. */
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: clamp(14px, 2vw, 20px);
-}
-.dc-quote {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  /* The reference card is 820x490, so it is appreciably taller than
-     the two lines it holds -- the air is the point, and at 150px the
-     cards read as cramped notes rather than as pulled quotes. */
-  min-height: 196px;
-  margin: 0;
-  padding: clamp(18px, 2.6vw, 26px);
-  border-radius: 14px;
-  background: #fff;
-  /* No border. The reference carries the card on its shadow alone, and
-     a 1px stroke under a shadow this soft reads as a second edge. */
-  box-shadow: 0 2px 12px rgba(44, 48, 54, .07);
-}
-/* The quote's own text is centred in the card, as on the board, but the
-   mark is not: it anchors the top-left corner.
-   `margin-block: auto` and NOT `display: flex; align-items: center` --
-   a flex (or grid) container blockifies its children, so the <strong>
-   around the emphasised phrase became its own flex item and the
-   sentence came apart into columns mid-clause. The margin centres the
-   paragraph in the free space while leaving it an ordinary block, so
-   the text inside it stays one run. */
-.dc-quote > p { margin-block: auto; text-align: center; }
-.dc-quote-mark { display: block; color: var(--color-headline); }
-.dc-quote-mark svg { display: block; width: clamp(30px, 3.6vw, 38px); height: auto; }
 
 /* THE HERO STAGE.
    The decorated frame is the Figma export used as a background rather
@@ -919,46 +906,6 @@ button { font: inherit; }
   height: auto;
   border-radius: 10px;
   box-shadow: 0 3.06px 17.46px rgba(0, 0, 0, .17);
-}
-
-/* THE SOLUTION PREVIEW: stacked, centred, read on an ordinary scroll.
-   Each recording keeps the figure column while its caption is held to
-   a shorter line -- a centred claim running the full 860px is hard to
-   track back to the start of the next line. */
-.dc-solution-title {
-  margin: 0 0 clamp(30px, 4.4vw, 48px);
-  text-align: center;
-  font-family: var(--font-family);
-  font-size: var(--headline-size);
-  line-height: var(--headline-line);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--headline-tracking);
-  color: var(--color-headline);
-}
-.dc-solution-item { margin: 0 0 clamp(40px, 5.4vw, 64px); }
-.dc-solution-item:last-child { margin-bottom: 0; }
-.dc-solution-item figcaption {
-  max-width: 34rem;
-  margin: var(--space-headline-to-body) auto 0;
-  text-align: center;
-}
-.dc-solution-h {
-  margin: 0 0 8px;
-  font-family: var(--font-family);
-  font-size: var(--body-size);
-  line-height: var(--body-line);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--body-tracking);
-  color: var(--color-headline);
-}
-.dc-solution-p {
-  margin: 0;
-  font-family: var(--font-family);
-  font-size: var(--body-size);
-  line-height: var(--body-line);
-  font-weight: var(--weight-regular);
-  letter-spacing: var(--body-tracking);
-  color: var(--color-body);
 }
 
 /* The iteration cards carry their own frame and shadow in the export,
@@ -2281,6 +2228,23 @@ html:has(.cs-no-rail) #side-nav { display: none; }
    a <span>. Capping only the headline -- which happens to be a <p> --
    centred the two on different boxes and threw them 92px apart. */
 .cs-prose .sol :is(p, h2, h3) { max-width: none; }
+
+/* A CAPTION BELONGS TO ITS FIGURE, NOT TO THE READING COLUMN.
+   Same trap as the solution stage above, and it had caught every
+   centred caption on both case studies. A caption is a <p>, so the
+   66ch cap squeezed its box to 676px inside an 860px figure column;
+   `text-align: center` then centred the words in THAT box, leaving
+   them 90px left of the figure they label -- close enough to look
+   like a mistake rather than a style. The caption takes the figure's
+   width and centres on the figure. */
+.cs-prose .cs-caption,
+.cs-caption {
+  display: block;
+  max-width: none;
+  margin-inline: auto;
+  text-align: center;
+  color: var(--color-label-muted);
+}
 
 /* ---- the case study section nav ----
    A thin line with a square at each eyebrow heading, filling blue from

@@ -541,7 +541,7 @@ export default function ThreadItCaseStudy() {
             ) : (
               <PhoneVideo src="/assets/onboarding-welcome.mp4" label="Screen recording of the original 14-step onboarding, with the closet import step" dataLb />
             )}
-            <p style={{ ...eyebrow, margin: `${CAPTION} 0 0`, textAlign: "center" }}>
+            <p className="cs-caption" style={{ ...eyebrow, margin: `${CAPTION} 0 0`, maxWidth: "none" }}>
               {finalAfter ? "The rebuilt onboarding flow" : "The original onboarding flow"}
             </p>
           </section>

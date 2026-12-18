@@ -192,11 +192,37 @@ export default function CaseStudyVideo({
     // clip rewinding and running again every time it is scrolled back
     // past -- play() on an ended element restarts it from frame one.
     if (paused || !inView || (playOnce && spent.current)) { el.pause(); return; }
-    // autoPlay may already have started it; play() on a playing element
-    // resolves harmlessly, so this only ever *adds* a rejection path.
+    // play() on a playing element resolves harmlessly.
+    //
+    // THE REJECTION IS NOT NECESSARILY PERMANENT, and treating it as
+    // permanent is what put a controls bar across a clip that was
+    // perfectly able to play. A hidden or backgrounded tab refuses
+    // playback, and with autoPlay gone this programmatic call is the
+    // only one made -- so a page that first rendered while its pane
+    // was hidden latched `needsControls` and wore a player bar for the
+    // rest of the visit. Success clears it, and the visibility handler
+    // below asks again, so controls appear only where playback really
+    // cannot start.
     const p = el.play();
-    if (p && typeof p.catch === "function") p.catch(() => setNeedsControls(true));
+    if (p && typeof p.then === "function") {
+      p.then(() => setNeedsControls(false)).catch(() => setNeedsControls(true));
+    }
   }, [near, resolved, playOnce, shown, paused, inView]);
+
+  /* Ask again when the tab (or the preview pane) comes back. */
+  useEffect(() => {
+    const retry = () => {
+      const el = ref.current;
+      if (!el || document.hidden || !inView || paused) return;
+      if (playOnce && (spent.current || !shown)) return;
+      const p = el.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => setNeedsControls(false)).catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", retry);
+    return () => document.removeEventListener("visibilitychange", retry);
+  }, [inView, paused, playOnce, shown]);
 
   const live = near && resolved ? resolved : undefined;
 
