@@ -1294,6 +1294,13 @@ button { font: inherit; }
   padding: 6.8% 6%;
   background: url("/assets/dicircle/frame-decorated.webp") center / 100% 100% no-repeat;
 }
+/* The frame image already draws its own white card, rounded corner and
+   hairline edge, so the thumbnail must not draw a second one behind
+   it -- two borders a few pixels apart read as a mistake. */
+.wg-shot:has(> .wg-frame) {
+  background: none;
+  border: 0;
+}
 .wg-frame video {
   display: block;
   width: 100%;

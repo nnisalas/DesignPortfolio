@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 // import CustomCursor from "@/components/CustomCursor"; // unmounted for now
@@ -13,14 +13,29 @@ import CityscapeFooter from "@/components/CityscapeFooter";
 // the "Chosen:" label on the pay-off the design went with. Without it
 // the browser synthesises the weight by smearing the 500, which on
 // Figtree's open counters looks like a rendering fault rather than
-// emphasis. Kept on next/font rather than the spec's <link> to
-// fonts.googleapis.com: next/font self-hosts the files from our own
-// origin, so there is no third-party request and no flash of unstyled
-// text.
-const figtree = Figtree({
+// emphasis.
+//
+// VENDORED, not next/font/google. The file is in ./fonts and is served
+// from our own origin either way, so nothing about the delivered page
+// changes -- what changes is the BUILD. next/font/google fetches the
+// font over the network while compiling, and that fetch failed three
+// separate times on this project in one afternoon, twice on Vercel and
+// once locally:
+//
+//   Module not found: Can't resolve
+//   '@vercel/turbopack-next/internal/font/google/font'
+//   next/font/google queries have exactly one entry
+//
+// A build should not depend on a third party being reachable. This is
+// the single variable file Google itself serves for the latin subset,
+// 300-900 in 20 KB -- smaller than the three static weights it
+// replaces -- with its OFL licence alongside it in ./fonts.
+const figtree = localFont({
+  src: "./fonts/Figtree-variable-latin.woff2",
   variable: "--font-figtree",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "300 900",
+  style: "normal",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
