@@ -174,9 +174,10 @@ function sAt(cut: Cut, t: number): number {
 }
 
 // The visible half-plane x + y >= T, clipped to the W x H viewport
-// (Sutherland-Hodgman against a single edge). Returned as a polygon()
-// because clip-path has no half-plane primitive.
-function halfPlane(W: number, H: number, T: number): string {
+// (Sutherland-Hodgman against a single edge). Returned as points rather
+// than a polygon() string because the clip is applied on a canvas now --
+// see the note on the render path below.
+function halfPlane(W: number, H: number, T: number): [number, number][] {
   const box: [number, number][] = [
     [0, 0],
     [W, 0],
@@ -201,16 +202,18 @@ function halfPlane(W: number, H: number, T: number): string {
       out.push(cut(a, b));
     }
   }
-  if (out.length < 3) return "polygon(0px 0px, 0px 0px, 0px 0px)";
-  return `polygon(${out.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(", ")})`;
+  return out;
 }
 
 export default function IntroPeel() {
   const [cut, setCut] = useState<Cut | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const raf = useRef<number | null>(null);
   const bail = useRef<number | null>(null);
+  /** Video time of the frame currently on the canvas. */
+  const drawn = useRef<number>(-1);
 
   const end = useCallback(() => {
     if (raf.current !== null) cancelAnimationFrame(raf.current);
@@ -223,6 +226,28 @@ export default function IntroPeel() {
     setCut(null);
   }, []);
 
+  // WHY THIS DRAWS INSTEAD OF CLIPPING THE <video> ELEMENT.
+  //
+  // The obvious build is a <video> with a clip-path that moves. It is
+  // wrong, and the failure is visible: a white flash over the page
+  // partway through the peel.
+  //
+  // Video frames are composited independently of main-thread style
+  // updates. While the page hydrates, the compositor keeps presenting
+  // new frames, but clip-path can only be rewritten by the main thread,
+  // so the clip falls behind the frame. Measured on the live site, the
+  // clip sat at S=0.102 while the video had reached S=0.34 -- and the
+  // video's already-peeled region is WHITE, so a white wedge a quarter
+  // of the diagonal wide painted over the homepage and then snapped away
+  // when the clip caught up. Median lag through the peel was 186ms, with
+  // a worst case of 698ms.
+  //
+  // Drawing the frame and applying the clip in the SAME task makes the
+  // two inseparable: they are now one operation, so they cannot disagree
+  // whatever the main thread is doing. A stall now costs a dropped frame
+  // -- the peel pauses and resumes -- instead of showing pixels from two
+  // different moments at once. The <video> is kept only as the decoder
+  // and is never itself displayed.
   const tick = useCallback(() => {
     const v = videoRef.current;
     const root = rootRef.current;
@@ -239,11 +264,54 @@ export default function IntroPeel() {
     const k = Math.max(W / cut.w, H / cut.h);
     const ox = (W - cut.w * k) / 2;
     const oy = (H - cut.h * k) / 2;
-    const T = k * sAt(cut, v.currentTime) * (cut.w + cut.h) + ox + oy;
+    const t = v.currentTime;
+    const T = k * sAt(cut, t) * (cut.w + cut.h) + ox + oy;
 
-    root.style.clipPath = halfPlane(W, H, T);
+    const c = canvasRef.current;
+    if (c) {
+      // Cap the backing store at 2x. The desktop cut is already a 2x
+      // frame, so this is a 1:1 blit on the displays it was made for,
+      // and nothing is gained by going higher.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(W * dpr);
+      const ph = Math.round(H * dpr);
+      if (c.width !== pw || c.height !== ph) {
+        c.width = pw;
+        c.height = ph;
+        drawn.current = -1; // backing store is cleared by the resize
+      }
+      // Only the video's own clock can change what should be on screen,
+      // so redrawing when it has not moved is pure waste -- this takes
+      // the draw rate down from the display's to the file's 25fps.
+      if (drawn.current !== t) {
+        drawn.current = t;
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          const poly = halfPlane(W, H, T);
+          if (poly.length >= 3) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(poly[0][0], poly[0][1]);
+            for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+            ctx.closePath();
+            ctx.clip();
+            // The sheet colour underneath the frame, so the very first
+            // draw is already opaque even though the decoder may not
+            // have handed us a frame yet. This is what the overlay used
+            // to get from a CSS background, which cannot be used now
+            // that the element must be transparent where the page shows.
+            ctx.fillStyle = cut.sheet;
+            ctx.fillRect(0, 0, W, H);
+            if (v.readyState >= 2) ctx.drawImage(v, ox, oy, cut.w * k, cut.h * k);
+            ctx.restore();
+          }
+        }
+      }
+    }
 
-    if (v.currentTime >= cut.end) {
+    if (t >= cut.end) {
       end();
       return;
     }
@@ -307,19 +375,22 @@ export default function IntroPeel() {
     // must fail open, not trap the page.
     if (started && typeof started.catch === "function") started.catch(end);
 
-    // Hand off from the boot script's cover HERE, synchronously, not from
-    // the first rAF. Effects run after React has committed the DOM but
-    // before the browser paints, so the overlay appearing and the cover
-    // going away land in the same paint and there is no frame showing
-    // neither. Waiting for rAF looked equivalent and was not: measured on
-    // a real load the first frame was starved by hydration and did not
-    // arrive for ~850ms. That was still ahead of the peel, but only by
-    // luck -- the cover is a plain fixed element and is NOT clipped, so
-    // had it outlived the peel's start it would have sat over the reveal
-    // and hidden the whole effect.
-    disarm();
+    // Paint the first frame synchronously, THEN hand off from the boot
+    // script's cover. The canvas starts empty and is what covers the page
+    // now, so dropping the cover before anything has been drawn would
+    // expose the page for exactly the frame this is all meant to prevent.
+    tick();
 
-    raf.current = requestAnimationFrame(tick);
+    // Effects run after React has committed the DOM but before the
+    // browser paints, so the overlay appearing and the cover going away
+    // land in the same paint and there is no frame showing neither.
+    // Waiting for rAF looked equivalent and was not: measured on a real
+    // load the first frame was starved by hydration and did not arrive
+    // for ~850ms. That was still ahead of the peel, but only by luck --
+    // the cover is a plain fixed element and is NOT clipped, so had it
+    // outlived the peel's start it would have sat over the reveal and
+    // hidden the whole effect.
+    disarm();
     bail.current = window.setTimeout(end, FAILSAFE_MS);
 
     // Escape skips. Scroll and click deliberately do NOT.
@@ -353,12 +424,17 @@ export default function IntroPeel() {
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        // Painted before the first frame decodes, so the intro opens on
-        // the sheet rather than flashing the page it is meant to cover.
-        background: cut.sheet,
+        // No background here. The canvas paints the sheet inside the clip
+        // and nothing outside it, and a background on this element would
+        // sit under the whole viewport and hide the reveal.
         overflow: "hidden",
+        pointerEvents: "none",
       }}
     >
+      {/* The decoder, never shown. It has to stay in the layout and be
+          genuinely rendered -- display:none lets a browser stop feeding
+          frames, and a frameless video is nothing to draw -- so it is
+          parked at zero opacity behind the canvas instead. */}
       <video
         ref={videoRef}
         src={cut.src}
@@ -367,7 +443,18 @@ export default function IntroPeel() {
         preload="auto"
         onEnded={end}
         onError={end}
-        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          opacity: 0,
+        }}
+      />
+      <canvas
+        ref={canvasRef}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
       />
     </div>
   );

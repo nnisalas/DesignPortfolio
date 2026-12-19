@@ -1517,8 +1517,12 @@ nav a:hover { color: #2f7ff0 !important; }
   background: #ffffff;
   /* No top padding: the work cards' own bottom padding is the gap, and
      a second one on top of it put the heading adrift. Overriding
-     .ab-section's margin-top for the same reason. */
-  padding: 0 0 clamp(60px,9vh,110px);
+     .ab-section's margin-top for the same reason.
+
+     The bottom is deliberately generous: this is the last thing before
+     the footer, and the quotes are long enough that the card wants air
+     under it rather than running straight into the skyline. */
+  padding: 0 0 clamp(96px,13vh,168px);
 }
 .kw-wrap .ab-section { margin-top: 0; }
 .kw-carousel .ab-head {
@@ -1588,6 +1592,27 @@ nav a:hover { color: #2f7ff0 !important; }
 
 @media (max-width: 760px) {
   .kw-card { padding: 18px 20px; gap: 20px; }
+}
+
+/* Hold the height of the LONGEST quote, so paging through does not move
+   the footer up and down under the reader.
+
+   Each slide is display:none when inactive, so the track only ever
+   measured the quote on screen -- and these run 287px, 313px and 339px,
+   so every arrow press jolted the page by up to 52px. Stacking all three
+   in one grid cell makes the track as tall as the tallest of them at any
+   width, with no hard-coded height to go stale when a quote is edited or
+   a fourth is added. Inactive slides go visibility:hidden rather than
+   display:none: it still takes them out of the tab order and the
+   accessibility tree, but unlike display:none it keeps them measured.
+
+   Desktop only. Below 760px the carousel collapses and every quote is
+   shown stacked, where one grid cell would pile them on top of each
+   other. */
+@media (min-width: 761px) {
+  .kw-carousel .ab-track { display: grid; align-items: start; }
+  .kw-carousel .ab-slide { grid-area: 1 / 1; }
+  .kw-carousel .ab-slide[data-on="false"] { display: block; visibility: hidden; }
 }
 
 /* ---- community identity row ---- */
@@ -2705,6 +2730,26 @@ html:has(.cs-no-rail) #side-nav { display: none; }
 }
 
 .rail-contacts { margin-top: auto; padding-top: 30px; }
+
+/* Contacts carry a mark instead of the blue square -- a contact is never
+   "the page you are on", so that gutter was sitting empty. The icon goes
+   in it, absolutely positioned, so the anchor stays display:block and the
+   per-character hover hop keeps working; making the row a flex container
+   would have turned every one of those letter spans into a flex item and
+   pulled the word apart. */
+.rail-contacts .rail-link { padding-left: calc(var(--rail-pad) + 26px); }
+.rail-ico {
+  position: absolute;
+  left: var(--rail-pad);
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  /* currentColor so it inherits the rail's text colour and fades with
+     the same hover opacity as the label beside it. */
+  fill: currentColor;
+  pointer-events: none;
+}
 /* A label over a short list, not a second page title -- at the headline
    size it was competing with the name at the top of the rail. */
 .rail-heading {

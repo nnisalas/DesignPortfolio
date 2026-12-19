@@ -92,10 +92,36 @@ function useInWorkSection(): boolean {
   return inWork;
 }
 
+/* The contact marks. Inline rather than files so they inherit
+   currentColor and fade with the row on hover, and so the rail costs no
+   extra requests. Decorative: the label next to each one already names
+   the destination, so they carry aria-hidden and no title. */
+const Ico = {
+  linkedin: (
+    <svg className="rail-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+    </svg>
+  ),
+  x: (
+    <svg className="rail-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />
+    </svg>
+  ),
+  mail: (
+    <svg className="rail-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M2.25 5.25A2.25 2.25 0 0 1 4.5 3h15a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 19.5 21h-15a2.25 2.25 0 0 1-2.25-2.25zM4.5 4.5a.75.75 0 0 0-.75.75v.52l8.25 5.06 8.25-5.06v-.52a.75.75 0 0 0-.75-.75zm15.75 3.03-7.86 4.82a.75.75 0 0 1-.78 0L3.75 7.53v11.22c0 .41.34.75.75.75h15a.75.75 0 0 0 .75-.75z" />
+    </svg>
+  ),
+};
+
 const CONTACTS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/nathan-salas-a55565351" },
-  { label: "Twitter/X", href: "https://x.com/Hojichakohako" },
-  { label: "Email", href: "mailto:nnisalas710@gmail.com" },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/nathan-salas-a55565351",
+    icon: Ico.linkedin,
+  },
+  { label: "Twitter/X", href: "https://x.com/Hojichakohako", icon: Ico.x },
+  { label: "Email", href: "mailto:nnisalas710@gmail.com", icon: Ico.mail },
 ];
 
 export default function SideNav() {
@@ -158,6 +184,7 @@ export default function SideNav() {
             href={c.href}
             {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
           >
+            {c.icon}
             {hop(c.label)}
           </a>
         ))}
