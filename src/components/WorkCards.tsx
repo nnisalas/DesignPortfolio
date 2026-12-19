@@ -71,13 +71,18 @@ const CARDS: Card[] = [
     kind: "Social/Community • Desktop",
     title: "DI.circle: Lowering the psychological barrier to starting and maintaining professional relationships",
     subtitle: "Redesigning student-to-professional outreach through insights from 8 usability tests",
-    /* Inside the clover frame, but a long way off the proportions the
-       case study uses it at: .dc-stage gives the recording 81.6% of
-       the frame's width, and traced off the reference this wants 88%.
-       Hence .wg-frame rather than reusing .dc-stage. */
+    /* The clover frame, BUILT HERE rather than taken from
+       frame-decorated.webp. That image bakes in its own card, corner
+       and shadow at a 1.555 ratio, so dropping it into a 1.412
+       thumbnail left the di.circle card's edges sitting a few pixels
+       off Threadit's. Composed from the two clover files instead, the
+       card is the same .wg-shot every other thumbnail uses, so the
+       two line up by construction. */
     thumb: (
       <div className="wg-shot">
         <div className="wg-frame">
+          <img className="wg-clover wg-clover--cool" src="/assets/dicircle/clover-cool.webp" alt="" aria-hidden="true" />
+          <img className="wg-clover wg-clover--warm" src="/assets/dicircle/clover-warm.webp" alt="" aria-hidden="true" />
           <CaseStudyVideo
             src="/assets/dicircle/thumb-manage-connections.mp4"
             label="Screen recording of the di.circle Community Hub: filtering the network and sending a connection request"

@@ -1278,32 +1278,42 @@ button { font: inherit; }
 }
 .wg-shot--threadit { background: #c8e4ff; border-color: transparent; }
 
-/* The clover frame, at thumbnail proportions.
-   NOT .dc-stage: that one is tuned for the case study, where the frame
-   is the hero and gives the recording 81.6% of its width. Traced off
-   the reference, this wants 88%.
+/* The clover frame, composed rather than used as one baked image.
 
-   6.8% vertical is not a round number for a reason. CSS resolves a
-   percentage padding against WIDTH on both axes, so the frame's height
-   is set entirely by the clip inside it: 0.88w / 1.539 + 2pw. Setting
-   p = 6.8% is what makes that equal the thumbnail's own w / 1.412, so
-   the frame fills the card exactly -- no clipped corners, and no band
-   of white above and below it. */
+   frame-decorated.webp carries its own card, corner and shadow at a
+   1.555 ratio. Fitting that into a 1.412 thumbnail meant either
+   stretching it or letting it sit at its own size, and both left the
+   di.circle card's edges a few pixels off Threadit's. So this layer is
+   transparent and fills .wg-shot exactly -- the white, the corner and
+   the hairline all still come from .wg-shot, the same card every other
+   thumbnail gets, and the two align by construction.
+
+   Positions traced off the reference, as percentages of the CARD so
+   they hold at any width: both clovers 21.2% of its width, the cool
+   one centred at 96.1% / 15.5% and the warm one at 0% / 64.7%. Both
+   therefore hang over an edge and are cut by the card's own overflow,
+   which is what the reference shows. */
 .wg-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  padding: 6.8% 6%;
-  background: url("/assets/dicircle/frame-decorated.webp") center / 100% 100% no-repeat;
+  height: 100%;
 }
-/* The frame image already draws its own white card, rounded corner and
-   hairline edge, so the thumbnail must not draw a second one behind
-   it -- two borders a few pixels apart read as a mistake. */
-.wg-shot:has(> .wg-frame) {
-  background: none;
-  border: 0;
+.wg-clover {
+  position: absolute;
+  z-index: 0;
+  width: 21.2%;
+  height: auto;
+  transform: translate(-50%, -50%);
 }
+.wg-clover--cool { left: 96.1%; top: 15.5%; }
+.wg-clover--warm { left: 0;     top: 64.7%; }
 .wg-frame video {
+  position: relative;   /* over the clovers */
+  z-index: 1;
   display: block;
-  width: 100%;
+  width: 75.2%;
   height: auto;
   border-radius: 8px;
   box-shadow: 0 3px 17px rgba(0, 0, 0, .17);
