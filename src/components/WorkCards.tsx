@@ -71,20 +71,16 @@ const CARDS: Card[] = [
     kind: "Social/Community • Desktop",
     title: "DI.circle: Lowering the psychological barrier to starting and maintaining professional relationships",
     subtitle: "Redesigning student-to-professional outreach through insights from 8 usability tests",
-    /* Its case study hero too, inside the same decorated frame -- the
-       .dc-stage that page uses, so the clovers sit where they were
-       drawn. The frame is wider than the thumbnail's 500x354, so it is
-       centred in the card rather than stretched to fit, which is how
-       the board draws it. */
+    /* Its case study hero too, and treated exactly like Threadit's: the
+       recording itself fills the thumbnail. It used to sit inside the
+       .dc-stage decorated frame, which spent most of the card on frame
+       and left the product too small to read at this size. */
     thumb: (
-      <div className="wg-shot wg-shot--dc">
-        <div className="dc-stage">
-          <CaseStudyVideo
-            src="/assets/dicircle/hero-connect-flow.mp4"
-            label="Screen recording of the di.circle Community Hub: browsing professional profiles and sending a connect request"
-            style={{ aspectRatio: "1512 / 982" }}
-          />
-        </div>
+      <div className="wg-shot wg-shot--contain">
+        <CaseStudyVideo
+          src="/assets/dicircle/hero-connect-flow.mp4"
+          label="Screen recording of the di.circle Community Hub: browsing professional profiles and sending a connect request"
+        />
       </div>
     ),
   },

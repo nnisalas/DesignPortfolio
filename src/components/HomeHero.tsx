@@ -23,8 +23,10 @@ export default function HomeHero() {
         style={{
           margin: 0,
           fontFamily: "var(--font-family)",
-          fontSize: "var(--display-size)",
-          lineHeight: "var(--display-line)",
+          /* Size and leading are NOT set here. The home headline runs
+             smaller and tighter than --display-size, to the board's
+             32/37 -- see .home-hero h1 in globals.css. An inline value
+             would win over that rule. */
           fontWeight: "var(--weight-medium)",
           letterSpacing: "var(--display-tracking)",
           color: "var(--color-headline)",

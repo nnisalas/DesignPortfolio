@@ -189,7 +189,12 @@
    is a quiet white column, not something to clear. Under the rail
    breakpoint the sticky top bar sits directly on top of it and needs
    real air, which is what the second rule buys. */
-.home-hero { padding: clamp(40px,7vh,86px) 0 clamp(34px,5vh,56px); }
+/* The bottom step is the hero's break from the first row of cards --
+   the board leaves about 78 between the last meta line and the first
+   card's label. It is larger than the top step on purpose: above the
+   headline there is only air, below it there is a grid to separate
+   from. */
+.home-hero { padding: clamp(40px,7vh,86px) 0 clamp(50px,8.5vh,78px); }
 @media (max-width: 1079px) {
   /* The top bar is position:fixed, so it takes no space in the flow and
      the padding has to cover its 71px itself before any of it reads as
@@ -1174,9 +1179,23 @@ button { font: inherit; }
 }
 /* The headline keeps its own, shorter measure: on the board it wraps
    at about 833px, a third narrower than the grid below it. Letting a
-   40px display line run the full 1026 would be a long throw back to
-   the start of the next line. */
-.home-hero h1 { max-width: 52rem; }
+   display line run the full 1026 would be a long throw back to the
+   start of the next line.
+
+   It also runs smaller than --display-size, which the rest of the site
+   uses: the board sets it at 32/37, and at 40/52 the same sentence
+   takes four lines instead of three and opens a hole between the hero
+   and the first row of cards. Set here rather than inline in
+   HomeHero.tsx, which would outrank this rule. */
+.home-hero h1 {
+  max-width: 52rem;
+  font-size: clamp(1.625rem, 2.3vw, 2rem);   /* up to 32px */
+  line-height: 1.17;
+}
+/* The two meta lines read as one block, so they sit a line apart. The
+   site's 26px body leading is for running prose and is too airy for
+   two standalone lines; the board sets them 22 apart. */
+.home-hero .t-body { line-height: 1.375rem; }
 
 /* ---- THE WORK GRID ---- */
 .workgrid-sect {
@@ -1205,13 +1224,15 @@ button { font: inherit; }
   color: inherit;
 }
 /* Label row: who and when on the left, the kind of work on the right. */
+/* No colour here on purpose: .t-label's muted grey carries it. These
+   are a caption on the thumbnail, not a link, and the site's label
+   blue made every card shout its org before its title. */
 .wg-meta {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  margin: 0 0 clamp(9px, 1vw, 13px);
-  color: var(--color-label);
+  margin: 0 0 clamp(8px, 0.9vw, 11px);
 }
 .wg-meta > span:last-child { text-align: right; }
 
@@ -1246,10 +1267,12 @@ button { font: inherit; }
   object-fit: cover;
 }
 .wg-shot--threadit { background: #c8e4ff; border-color: transparent; }
-/* The decorated frame runs the full width of the card, the way the
-   board draws it -- its clovers are meant to be clipped by the card's
-   edges, not floated inside a white margin. */
-.wg-shot--dc .dc-stage { width: 100%; }
+/* di.circle's recording is 1512x982 against the thumbnail's 1512x1070,
+   so `cover` would shave 8% off each side and cut the product's own
+   left rail in half. It is contained instead: the clip is wall-to-wall
+   horizontally and leaves two thin bands of the card's white, which
+   are invisible against the recording's own light chrome. */
+.wg-shot--contain > video { object-fit: contain; }
 
 /* The card with no case study yet. */
 .wg-shot--soon { position: relative; }
@@ -1270,20 +1293,25 @@ button { font: inherit; }
 }
 .wg-px { display: block; width: clamp(20px, 2.4vw, 28px); height: auto; }
 
+/* Card copy runs a step below the site's headline/body pair. Two of
+   these titles are a full sentence long, and at 24/30 in a 500px
+   column they took four lines and pushed the card's own thumbnail into
+   second place. The board sets them at 22/28 over a 16/22 result line;
+   these match it. */
 .wg-title {
-  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  margin: clamp(14px, 1.5vw, 18px) 0 0;
   font-family: var(--font-family);
-  font-size: var(--headline-size);
-  line-height: var(--headline-line);
+  font-size: clamp(1.1875rem, 1.55vw, 1.375rem);  /* up to 22px */
+  line-height: 1.27;
   font-weight: var(--weight-medium);
   letter-spacing: var(--headline-tracking);
   color: var(--color-headline);
 }
 .wg-sub {
-  margin: var(--space-headline-to-body) 0 0;
+  margin: 8px 0 0;
   font-family: var(--font-family);
   font-size: var(--body-size);
-  line-height: var(--body-line);
+  line-height: 1.375rem;
   font-weight: var(--weight-regular);
   color: var(--color-body);
 }
