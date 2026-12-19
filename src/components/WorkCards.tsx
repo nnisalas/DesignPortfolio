@@ -71,16 +71,18 @@ const CARDS: Card[] = [
     kind: "Social/Community • Desktop",
     title: "DI.circle: Lowering the psychological barrier to starting and maintaining professional relationships",
     subtitle: "Redesigning student-to-professional outreach through insights from 8 usability tests",
-    /* Its case study hero too, and treated exactly like Threadit's: the
-       recording itself fills the thumbnail. It used to sit inside the
-       .dc-stage decorated frame, which spent most of the card on frame
-       and left the product too small to read at this size. */
+    /* Inside the clover frame, but a long way off the proportions the
+       case study uses it at: .dc-stage gives the recording 81.6% of
+       the frame's width, and traced off the reference this wants 88%.
+       Hence .wg-frame rather than reusing .dc-stage. */
     thumb: (
-      <div className="wg-shot wg-shot--contain">
-        <CaseStudyVideo
-          src="/assets/dicircle/hero-connect-flow.mp4"
-          label="Screen recording of the di.circle Community Hub: browsing professional profiles and sending a connect request"
-        />
+      <div className="wg-shot">
+        <div className="wg-frame">
+          <CaseStudyVideo
+            src="/assets/dicircle/thumb-manage-connections.mp4"
+            label="Screen recording of the di.circle Community Hub: filtering the network and sending a connection request"
+          />
+        </div>
       </div>
     ),
   },

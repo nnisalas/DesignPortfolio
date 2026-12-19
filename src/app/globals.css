@@ -194,7 +194,7 @@
    card's label. It is larger than the top step on purpose: above the
    headline there is only air, below it there is a grid to separate
    from. */
-.home-hero { padding: clamp(40px,7vh,86px) 0 clamp(50px,8.5vh,78px); }
+.home-hero { padding: clamp(36px,6vh,72px) 0 clamp(40px,6vh,58px); }
 @media (max-width: 1079px) {
   /* The top bar is position:fixed, so it takes no space in the flow and
      the padding has to cover its 71px itself before any of it reads as
@@ -1170,11 +1170,19 @@ button { font: inherit; }
 }
 @media (min-width: 1080px) {
   .home-col {
-    max-width: 1026px;
     margin-inline: auto;
     /* 100% here is the space beside the rail, so this resolves to the
-       board's 1026 at 1440 and grows with the window from there. */
+       board's 1026 at 1440 and keeps the same pair of gutters as the
+       window grows.
+
+       It is NOT pinned at 1026. Fixing it there held the grid to the
+       board's pixel width instead of its proportion, so past about
+       1500 the cards stopped growing and the extra window turned into
+       margin -- the thumbnails shrank against the screen rather than
+       filling it. The cap is only there to stop the cards becoming
+       absurd on an ultrawide. */
     width: calc(100% - 2 * clamp(28px, 3.9vw, 56px));
+    max-width: 1400px;
   }
 }
 /* The headline keeps its own, shorter measure: on the board it wraps
@@ -1206,8 +1214,10 @@ button { font: inherit; }
 .workgrid {
   display: grid;
   grid-template-columns: 1fr;
-  /* Row gap is the board's 54; the column gap only exists at two up. */
-  gap: clamp(44px, 6vh, 56px);
+  /* The board's row gap is 54. It is pulled in a little here because
+     the cards grow past the board's width on a wide window, and a gap
+     that does not grow with them reads tighter, not looser. */
+  gap: clamp(36px, 4.6vh, 46px);
 }
 @media (min-width: 1080px) {
   .workgrid {
@@ -1267,12 +1277,30 @@ button { font: inherit; }
   object-fit: cover;
 }
 .wg-shot--threadit { background: #c8e4ff; border-color: transparent; }
-/* di.circle's recording is 1512x982 against the thumbnail's 1512x1070,
-   so `cover` would shave 8% off each side and cut the product's own
-   left rail in half. It is contained instead: the clip is wall-to-wall
-   horizontally and leaves two thin bands of the card's white, which
-   are invisible against the recording's own light chrome. */
-.wg-shot--contain > video { object-fit: contain; }
+
+/* The clover frame, at thumbnail proportions.
+   NOT .dc-stage: that one is tuned for the case study, where the frame
+   is the hero and gives the recording 81.6% of its width. Traced off
+   the reference, this wants 88%.
+
+   6.8% vertical is not a round number for a reason. CSS resolves a
+   percentage padding against WIDTH on both axes, so the frame's height
+   is set entirely by the clip inside it: 0.88w / 1.539 + 2pw. Setting
+   p = 6.8% is what makes that equal the thumbnail's own w / 1.412, so
+   the frame fills the card exactly -- no clipped corners, and no band
+   of white above and below it. */
+.wg-frame {
+  width: 100%;
+  padding: 6.8% 6%;
+  background: url("/assets/dicircle/frame-decorated.webp") center / 100% 100% no-repeat;
+}
+.wg-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 3px 17px rgba(0, 0, 0, .17);
+}
 
 /* The card with no case study yet. */
 .wg-shot--soon { position: relative; }
