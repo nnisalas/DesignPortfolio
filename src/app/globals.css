@@ -3221,3 +3221,27 @@ html.hb-open .hb-panel {
   z-index: -1;
   pointer-events: none;
 }
+
+/* ===========================================================
+   INTRO ARMING COVER
+   =========================================================== */
+
+/* Painted by the inline script at the top of <body>, before the first
+   paint, and cleared by IntroPeel once its own overlay is up. This is
+   what stops the homepage flashing into view in the gap between first
+   paint and hydration -- see the long note in layout.tsx.
+
+   A pseudo-element on <html> rather than a real node, so React never
+   owns it and cannot remove it during hydration. 9998 puts it over
+   everything on the page (the rail and HakoBot top out at 90) and just
+   under IntroPeel's own 9999, so the overlay takes over from on top and
+   the handoff has no seam -- both are the same colour. pointer-events
+   are off: this is only ever a paint, never a target. */
+html.intro-arming::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: var(--intro-sheet, #81b5eb);
+  pointer-events: none;
+}

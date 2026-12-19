@@ -132,20 +132,31 @@ let hasPlayed = false;
 // about a quarter of its width on a phone, which is where its centred
 // mark and cursor live.
 //
-// The colourway is drawn fresh on every load. Doing it here, inside an
-// effect rather than during render, is also what keeps it safe: the
-// overlay does not exist in the server's HTML at all, so a random pick
-// can never disagree with it at hydration.
+// What the inline script in layout.tsx leaves behind for us.
+type Armed = { name: string; sheet: string; portrait: boolean };
+
+// The colourway is drawn fresh on every load -- but by the boot script,
+// not here, and this reads its choice. Picking again would mean the
+// pre-paint cover and the video could land on two different colours and
+// the handoff would flash. The fallback only covers the forced `?intro`
+// case on a path the script deliberately skips.
 function pick(): Cut {
-  const portrait = window.innerWidth < window.innerHeight || window.innerWidth < 700;
+  const armed = (window as unknown as { __introCut?: Armed }).__introCut;
+  const portrait =
+    armed?.portrait ?? (window.innerWidth < window.innerHeight || window.innerWidth < 700);
   const shape = portrait ? MOBILE : DESKTOP;
-  const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const fallback = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const name = armed?.name ?? fallback.name;
+  const sheet = armed?.sheet ?? fallback.sheet;
   return {
     ...shape,
-    sheet: c.sheet,
-    src: `/assets/intro/intro-${c.name}-${portrait ? "mobile" : "desktop"}-v2.mp4`,
+    sheet,
+    src: `/assets/intro/intro-${name}-${portrait ? "mobile" : "desktop"}-v2.mp4`,
   };
 }
+
+/** Drop the pre-paint cover. Safe to call repeatedly. */
+const disarm = () => document.documentElement.classList.remove("intro-arming");
 
 function sAt(cut: Cut, t: number): number {
   const p = cut.peel;
@@ -208,6 +219,7 @@ export default function IntroPeel() {
     bail.current = null;
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
+    disarm();
     setCut(null);
   }, []);
 
@@ -239,7 +251,10 @@ export default function IntroPeel() {
   }, [cut, end]);
 
   const run = useCallback(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      disarm();
+      return;
+    }
     window.scrollTo(0, 0);
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
@@ -264,6 +279,9 @@ export default function IntroPeel() {
     const firstLoad = !hasPlayed;
     hasPlayed = true;
     if (forced || (firstLoad && window.location.pathname === "/")) run();
+    // Nothing is going to run, so whatever the boot script armed has to
+    // come down now rather than waiting out its dead-man's switch.
+    else disarm();
     const onReplay = () => run();
     window.addEventListener(REPLAY_EVENT, onReplay);
     return () => {
@@ -288,14 +306,37 @@ export default function IntroPeel() {
     // Autoplay is muted + playsInline so it is allowed, but a refusal
     // must fail open, not trap the page.
     if (started && typeof started.catch === "function") started.catch(end);
+
+    // Hand off from the boot script's cover HERE, synchronously, not from
+    // the first rAF. Effects run after React has committed the DOM but
+    // before the browser paints, so the overlay appearing and the cover
+    // going away land in the same paint and there is no frame showing
+    // neither. Waiting for rAF looked equivalent and was not: measured on
+    // a real load the first frame was starved by hydration and did not
+    // arrive for ~850ms. That was still ahead of the peel, but only by
+    // luck -- the cover is a plain fixed element and is NOT clipped, so
+    // had it outlived the peel's start it would have sat over the reveal
+    // and hidden the whole effect.
+    disarm();
+
     raf.current = requestAnimationFrame(tick);
     bail.current = window.setTimeout(end, FAILSAFE_MS);
-    const skip = () => end();
-    window.addEventListener("keydown", skip);
-    window.addEventListener("wheel", skip, { passive: true });
+
+    // Escape skips. Scroll and click deliberately do NOT.
+    //
+    // They used to, and it made the intro feel broken: a trackpad's
+    // inertial scroll and a stray click both land in the first second
+    // without the visitor meaning anything by them, and the animation
+    // would vanish mid-peel. An intro that disappears when you touch
+    // the page reads as a glitch, not as a skip affordance. It is ~3.6s,
+    // it never repeats within a visit, and prefers-reduced-motion skips
+    // it outright -- so a deliberate key is the only exit it needs.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") end();
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", skip);
-      window.removeEventListener("wheel", skip);
+      window.removeEventListener("keydown", onKey);
       if (raf.current !== null) cancelAnimationFrame(raf.current);
       if (bail.current !== null) window.clearTimeout(bail.current);
     };
@@ -306,7 +347,6 @@ export default function IntroPeel() {
   return (
     <div
       ref={rootRef}
-      onClick={end}
       aria-hidden="true"
       data-intro-peel=""
       style={{
@@ -317,7 +357,6 @@ export default function IntroPeel() {
         // the sheet rather than flashing the page it is meant to cover.
         background: cut.sheet,
         overflow: "hidden",
-        cursor: "pointer",
       }}
     >
       <video

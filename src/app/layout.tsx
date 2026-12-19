@@ -52,6 +52,49 @@ export default function RootLayout({
   return (
     <html lang="en" className={figtree.variable}>
       <body>
+        {/* ARM THE INTRO BEFORE THE FIRST PAINT. Inline, synchronous, and
+            the first thing in <body> on purpose: everything below it is
+            parsed and painted after it runs.
+
+            IntroPeel is a client component, so it cannot exist until
+            hydration -- the server HTML for "/" holds the whole homepage
+            and no trace of the overlay. That guarantees the browser
+            paints the homepage, then drops the sheet over it a moment
+            later, then peels the sheet to show the same homepage again:
+            page, gone, page. Measured at 50-70ms on a warm local load,
+            and a cold visit on a slow device is far worse, because the
+            gap is however long the bundle takes to arrive and hydrate.
+
+            So the sheet is painted here instead, as a pseudo-element on
+            <html> that owes nothing to React, and the overlay takes over
+            from underneath it once mounted. The colourway is drawn here
+            too and handed to IntroPeel, so both agree -- picking twice
+            would hand off between two different colours.
+
+            Conditions match IntroPeel's own gate: landing page only, real
+            document load only (React never re-runs an inline script on a
+            client-side navigation, which is exactly the behaviour we
+            want), and never against prefers-reduced-motion. The 10s
+            self-removal is a dead-man's switch: if the bundle fails and
+            IntroPeel never mounts to clear this, the visitor must not be
+            left staring at a blank coloured rectangle. It sits beyond the
+            component's own 9s failsafe so it never fires first. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{
+if(location.pathname!=="/")return;
+if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var C=[["blue","#81b5eb"],["green","#87b067"],["orange","#faa832"],["yellow","#f3c549"]];
+var c=C[Math.floor(Math.random()*C.length)];
+window.__introCut={name:c[0],sheet:c[1],portrait:window.innerWidth<window.innerHeight||window.innerWidth<700};
+var d=document.documentElement;
+d.style.setProperty("--intro-sheet",c[1]);
+d.classList.add("intro-arming");
+setTimeout(function(){d.classList.remove("intro-arming")},10000);
+}catch(e){}})();`,
+          }}
+        />
+
         {/* The homepage always opens at the top. Two native browser
             behaviours work against that, both running before any React
             effect gets a chance to: (1) scroll-to-fragment for a lingering
