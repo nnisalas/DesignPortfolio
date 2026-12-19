@@ -7,6 +7,7 @@ import PageTransition from "@/components/PageTransition";
 import HakoBot from "@/components/HakoBot";
 import SideNav from "@/components/SideNav";
 import CityscapeFooter from "@/components/CityscapeFooter";
+import IntroPeel from "@/components/IntroPeel";
 
 // The type system in globals.css runs on 400 and 500. 600 is a third,
 // added for the one place that needs to read as bold *against* 500 --
@@ -106,6 +107,13 @@ export default function RootLayout({
             pathname and remounts on every navigation, which would throw
             away an open conversation the moment a visitor clicked a link. */}
         <HakoBot />
+
+        {/* Last child of <body> and outside PageTransition, for the same
+            containing-block reason the rail is: this is a fixed overlay
+            that has to sit above the rail, the wall and HakoBot alike,
+            and a transformed ancestor would scope it to that wrapper
+            instead of the viewport. It gates itself to "/" internally. */}
+        <IntroPeel />
       </body>
     </html>
   );
