@@ -1149,6 +1149,145 @@ button { font: inherit; }
    three. Rendering them means every card is identical by construction.
    Typography is the spec: Regular 16px / 127% / 7%. Stroke and label
    keep the #757575 sampled from the exports. Spacing stays on the 4/8 grid. */
+/* ---- THE HOME PAGE COLUMN ----
+   Wider than .page-col, because the home page is the one that has to
+   hold two cards side by side. Measured off the board: at 1440 the
+   rail takes 302 and the content runs 363..1389, so 1026 wide with
+   about 56 of air on each side of the space beside the rail.
+
+   NOT a change to .page-col -- every other page is a single reading
+   column and gets no wider for this. Below the rail breakpoint it
+   falls back to the same gutters the rest of the site uses. */
+.home-col {
+  max-width: var(--page-measure);
+  margin-left: var(--page-gutter);
+  margin-right: var(--page-gutter);
+}
+@media (min-width: 1080px) {
+  .home-col {
+    max-width: 1026px;
+    margin-inline: auto;
+    /* 100% here is the space beside the rail, so this resolves to the
+       board's 1026 at 1440 and grows with the window from there. */
+    width: calc(100% - 2 * clamp(28px, 3.9vw, 56px));
+  }
+}
+/* The headline keeps its own, shorter measure: on the board it wraps
+   at about 833px, a third narrower than the grid below it. Letting a
+   40px display line run the full 1026 would be a long throw back to
+   the start of the next line. */
+.home-hero h1 { max-width: 52rem; }
+
+/* ---- THE WORK GRID ---- */
+.workgrid-sect {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 clamp(60px, 9vh, 110px);
+}
+.workgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  /* Row gap is the board's 54; the column gap only exists at two up. */
+  gap: clamp(44px, 6vh, 56px);
+}
+@media (min-width: 1080px) {
+  .workgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 26 of 1026 on the board. */
+    column-gap: 2.53%;
+  }
+}
+.wg-card {
+  display: block;
+  position: relative;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+/* Label row: who and when on the left, the kind of work on the right. */
+.wg-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 clamp(9px, 1vw, 13px);
+  color: var(--color-label);
+}
+.wg-meta > span:last-child { text-align: right; }
+
+/* 500x354 on the board. The thumbnail is the one fixed proportion in
+   the card -- the copy under it can run to two lines or three without
+   the row of images losing its rhythm. */
+.wg-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 500 / 354;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.wg-shot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  overflow: hidden;
+}
+/* An image or a clip that IS the card fills it and crops; one that sits
+   inside a frame of its own is centred instead (see --dc below). */
+.wg-shot > img,
+.wg-shot > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wg-shot--threadit { background: #c8e4ff; border-color: transparent; }
+/* The decorated frame runs the full width of the card, the way the
+   board draws it -- its clovers are meant to be clipped by the card's
+   edges, not floated inside a white margin. */
+.wg-shot--dc .dc-stage { width: 100%; }
+
+/* The card with no case study yet. */
+.wg-shot--soon { position: relative; }
+.wg-soon {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--weight-regular);
+  color: var(--color-headline);
+}
+.wg-px-row {
+  position: absolute;
+  left: clamp(12px, 1.8vw, 20px);
+  bottom: clamp(12px, 1.8vw, 20px);
+  display: flex;
+  gap: clamp(6px, 0.9vw, 10px);
+}
+.wg-px { display: block; width: clamp(20px, 2.4vw, 28px); height: auto; }
+
+.wg-title {
+  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  font-family: var(--font-family);
+  font-size: var(--headline-size);
+  line-height: var(--headline-line);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--headline-tracking);
+  color: var(--color-headline);
+}
+.wg-sub {
+  margin: var(--space-headline-to-body) 0 0;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: var(--weight-regular);
+  color: var(--color-body);
+}
+
 .work-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
 .work-tag {
   display: inline-flex;

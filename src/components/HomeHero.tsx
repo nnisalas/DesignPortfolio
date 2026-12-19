@@ -14,7 +14,7 @@ export default function HomeHero() {
     // rail breakpoint the sticky top bar sits directly above this
     // headline and needs more clear air than it does beside the rail,
     // and that is a media query's job.
-    <section className="page-col home-hero">
+    <section className="home-col home-hero">
       <RevealText
         tag="h1"
         trigger="load"

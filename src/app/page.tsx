@@ -3,7 +3,7 @@ import HomeHero from "@/components/HomeHero";
 import WorkCards from "@/components/WorkCards";
 import KindWords from "@/components/KindWords";
 import SparkleClicks from "@/components/SparkleClicks";
-import HeroPixelField from "@/components/HeroPixelField";
+// import HeroPixelField from "@/components/HeroPixelField"; // unmounted -- see below
 // import ScrollHighlightIntro from "@/components/ScrollHighlightIntro"; // unmounted -- see below
 // import PixelIntro from "@/components/PixelIntro";   // unmounted -- see below
 // import HeroVisuals from "@/components/HeroVisuals"; // unmounted -- see below
@@ -41,12 +41,13 @@ export default function Home() {
       <KindWords />
       {/* <ScrollHighlightIntro /> */}
 
-      {/* The train hero's 3D pixel field, now behind the whole page --
-          it renders nothing here, portalling its layer into #page-wall
-          instead, for the reasons in the component. HeroVisuals still
-          holds the other copy; the two never run at once, because that
-          component is unmounted. */}
-      <HeroPixelField />
+      {/* HeroPixelField -- the 3D pixel canvas that sat behind the whole
+          page, portalling its layer into #page-wall -- is unmounted too
+          now, on the same terms as the four above: the file is untouched
+          on disk and it comes back by uncommenting its import and the
+          line below. HeroVisuals still holds the other copy of it, and
+          that component is unmounted as well, so neither is running. */}
+      {/* <HeroPixelField /> */}
     </div>
   );
 }
