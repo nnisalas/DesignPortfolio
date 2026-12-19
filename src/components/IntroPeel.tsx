@@ -25,6 +25,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // (The distinction matters only if you try to DRAW the flap and sheet
 // yourself, where the square's hard edges at x = S and y = S are the
 // whole character of the fold.)
+// The filenames carry -v2 deliberately. Each table below is measured
+// off one exact encode, so a browser serving a cached older file at the
+// same URL would drive the clip with the wrong numbers and the fold edge
+// would visibly drift away from it. Versioning the path makes that
+// pairing impossible; bump it again with any re-export.
 type Cut = {
   src: string;
   w: number;
@@ -38,38 +43,42 @@ type Cut = {
 
 // Measured off each file: for every frame, each scanline that still has
 // an exposed run is scanned for its first blue pixel, giving S = x + y.
-// Across up to 128 scanlines those readings agree to within 2-4px at
-// every frame, which is what pins the fold edge to the anti-diagonal and
-// lets one number drive the whole peel.
+// Across every such scanline those readings agree to within 4px at every
+// frame, which is what pins the fold edge to the anti-diagonal and lets
+// one number drive the whole peel.
+//
+// The desktop cut is 2880x1800 -- a 16:10 retina frame, so it is sharp
+// on the displays most of these visits come from, and it matches a
+// 1440x900 window exactly with no cropping at all.
 const DESKTOP: Cut = {
-  src: "/assets/intro/intro-blue-desktop.mp4",
-  w: 1440,
-  h: 1024,
-  end: 3.54,
+  src: "/assets/intro/intro-blue-desktop-v2.mp4",
+  w: 2880,
+  h: 1800,
+  end: 3.43,
   peel: [
-    [2.56, 0], [2.6, 0.011], [2.64, 0.017], [2.68, 0.0272], [2.72, 0.0418],
-    [2.76, 0.0588], [2.8, 0.1075], [2.84, 0.14], [2.88, 0.1786], [2.92, 0.2236],
-    [2.96, 0.2752], [3.0, 0.3941], [3.04, 0.4582], [3.08, 0.5215], [3.12, 0.582],
-    [3.16, 0.6388], [3.2, 0.7374], [3.24, 0.7796], [3.28, 0.8178], [3.32, 0.8519],
-    [3.36, 0.8827], [3.4, 0.9347], [3.44, 0.9566], [3.48, 0.9765], [3.52, 0.9943],
-    [3.54, 1],
+    [2.58, 0], [2.6, 0.0098], [2.64, 0.0175], [2.68, 0.0291], [2.72, 0.0434],
+    [2.76, 0.062], [2.8, 0.1132], [2.84, 0.1472], [2.88, 0.1876], [2.92, 0.2353],
+    [2.96, 0.2895], [3.0, 0.415], [3.04, 0.4821], [3.08, 0.5485], [3.12, 0.6124],
+    [3.16, 0.672], [3.2, 0.7763], [3.24, 0.8209], [3.28, 0.8613], [3.32, 0.8972],
+    [3.36, 0.9297], [3.4, 0.9844], [3.43, 1],
   ],
 };
 
 // Same choreography, reframed for portrait -- and measurably NOT the same
-// curve: it crosses the frame a little slower and finishes at 3.62s
-// rather than 3.54s, so it carries its own table rather than borrowing
-// the desktop one.
+// curve: it crosses the frame noticeably slower and finishes at 3.62s
+// against desktop's 3.43s, so it carries its own table rather than
+// borrowing the desktop one. (At 3.2s it is 0.709 across where desktop
+// is already 0.776.)
 const MOBILE: Cut = {
-  src: "/assets/intro/intro-blue-mobile.mp4",
+  src: "/assets/intro/intro-blue-mobile-v2.mp4",
   w: 780,
   h: 1688,
   end: 3.62,
   peel: [
-    [2.56, 0], [2.6, 0.0093], [2.64, 0.0162], [2.68, 0.0263], [2.72, 0.0397],
-    [2.76, 0.0567], [2.8, 0.1037], [2.84, 0.1345], [2.88, 0.1714], [2.92, 0.2147],
+    [2.58, 0], [2.6, 0.0089], [2.64, 0.0162], [2.68, 0.0263], [2.72, 0.0397],
+    [2.76, 0.0567], [2.8, 0.1037], [2.84, 0.1345], [2.88, 0.1718], [2.92, 0.2147],
     [2.96, 0.2642], [3.0, 0.3788], [3.04, 0.44], [3.08, 0.5008], [3.12, 0.5592],
-    [3.16, 0.6135], [3.2, 0.7091], [3.24, 0.7496], [3.28, 0.7865], [3.32, 0.8193],
+    [3.16, 0.6135], [3.2, 0.7091], [3.24, 0.75], [3.28, 0.7865], [3.32, 0.8193],
     [3.36, 0.8489], [3.4, 0.8987], [3.44, 0.9198], [3.48, 0.9388], [3.52, 0.9558],
     [3.56, 0.9708], [3.6, 0.9959], [3.62, 1],
   ],
