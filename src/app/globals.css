@@ -2738,6 +2738,13 @@ html:has(.cs-no-rail) #side-nav { display: none; }
    would have turned every one of those letter spans into a flex item and
    pulled the word apart. */
 .rail-contacts .rail-link { padding-left: calc(var(--rail-pad) + 26px); }
+/* Kill the current-page square outright. It was never meant to light up
+   here -- a contact is not a page you can be on -- but the hover rule
+   still faded it in at .4, and now that the icon occupies that exact
+   spot it showed as a blue wash behind the mark. content:none rather
+   than opacity:0 so there is no box left to tint. */
+.rail-contacts .rail-link::before,
+.rail-contacts .rail-link:hover::before { content: none; }
 .rail-ico {
   position: absolute;
   left: var(--rail-pad);
