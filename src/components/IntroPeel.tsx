@@ -106,15 +106,23 @@ const MOBILE: Shape = {
   ],
 };
 
-// One per exported colourway. `sheet` is sampled from the file's own flat
-// area and paints the overlay before the first frame decodes, so the intro
-// opens on the sheet rather than flashing the page it is meant to cover --
-// which means it has to match the file, not approximate it.
+// One per exported colourway. `sheet` paints before the first frame
+// decodes, so the intro opens on the sheet rather than flashing the page
+// it is meant to cover -- which means it has to match the file exactly,
+// not approximately.
+//
+// These are sampled at t=1.0, NOT at t=0. Frame 0 of every cut is a
+// visibly different colour from the whole rest of the file (blue opens
+// on #81b5eb and then sits on #86b6e8 for the remaining 4.6s), and the
+// first pass took the constant from that one odd frame. The cost was a
+// full-screen pulse: wherever the flat fill showed instead of a decoded
+// frame, the entire sheet jumped 5/255 and back at the file's 25fps,
+// which across the whole viewport is very easy to see.
 const COLORS = [
-  { name: "blue", sheet: "#81b5eb" },
-  { name: "green", sheet: "#87b067" },
-  { name: "orange", sheet: "#faa832" },
-  { name: "yellow", sheet: "#f3c549" },
+  { name: "blue", sheet: "#86b6e8" },
+  { name: "green", sheet: "#8ab969" },
+  { name: "orange", sheet: "#f2a738" },
+  { name: "yellow", sheet: "#eec94f" },
 ] as const;
 
 const FAILSAFE_MS = 9000;
@@ -214,6 +222,8 @@ export default function IntroPeel() {
   const bail = useRef<number | null>(null);
   /** Video time of the frame currently on the canvas. */
   const drawn = useRef<number>(-1);
+  /** True once a real decoded frame has reached the canvas. */
+  const painted = useRef(false);
 
   const end = useCallback(() => {
     if (raf.current !== null) cancelAnimationFrame(raf.current);
@@ -280,6 +290,18 @@ export default function IntroPeel() {
         c.height = ph;
         drawn.current = -1; // backing store is cleared by the resize
       }
+      // Never go back to the flat fill once a real frame has been drawn.
+      // The fill exists only to cover the gap before the decoder hands
+      // over its first frame; if a later tick finds the video
+      // momentarily unready and redraws anyway, the canvas drops from
+      // the footage to a flat colour and back, which is a full-screen
+      // flicker. Holding the last good frame instead costs nothing --
+      // the next tick repaints it.
+      const ready = v.readyState >= 2;
+      if (!ready && painted.current) {
+        raf.current = requestAnimationFrame(tick);
+        return;
+      }
       // Only the video's own clock can change what should be on screen,
       // so redrawing when it has not moved is pure waste -- this takes
       // the draw rate down from the display's to the file's 25fps.
@@ -304,7 +326,10 @@ export default function IntroPeel() {
             // that the element must be transparent where the page shows.
             ctx.fillStyle = cut.sheet;
             ctx.fillRect(0, 0, W, H);
-            if (v.readyState >= 2) ctx.drawImage(v, ox, oy, cut.w * k, cut.h * k);
+            if (ready) {
+              ctx.drawImage(v, ox, oy, cut.w * k, cut.h * k);
+              painted.current = true;
+            }
             ctx.restore();
           }
         }

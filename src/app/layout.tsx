@@ -84,7 +84,7 @@ export default function RootLayout({
             __html: `(function(){try{
 if(location.pathname!=="/")return;
 if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var C=[["blue","#81b5eb"],["green","#87b067"],["orange","#faa832"],["yellow","#f3c549"]];
+var C=[["blue","#86b6e8"],["green","#8ab969"],["orange","#f2a738"],["yellow","#eec94f"]];
 var c=C[Math.floor(Math.random()*C.length)];
 window.__introCut={name:c[0],sheet:c[1],portrait:window.innerWidth<window.innerHeight||window.innerWidth<700};
 var d=document.documentElement;
