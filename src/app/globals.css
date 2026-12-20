@@ -1848,21 +1848,20 @@ section[id] { scroll-margin-top: 96px; }
 
    Three things about this layout are deliberate.
 
-   THE CAPTION IS ABOVE THE FRAME and there is no separate title. One
-   line of plain language, marked with the pixel glyph(s) of whichever
-   filters the piece answers to, read before the art rather than after.
+   EVERY TILE IS THE SAME SQUARE. Earlier versions gave each card its
+   own ratio and ran two alternating masonry columns, so the eye had to
+   re-measure every piece. A fixed square asks the artwork to fit the
+   frame instead, and the wall reads as one body of work rather than a
+   pile of differently shaped posters.
 
-   EVERY CARD SETS ITS OWN FRAME RATIO. The first version of this page
-   forced all of them into 878x1444 and positioned each graphic inside
-   by hand-measured percentages. Cards carry a --ratio now and the art
-   is simply contained in it, which is what makes the wall read as
-   masonry and what makes a new piece one number instead of four.
+   THE SQUARE IS A FLAT COLOUR, set per card from the reference board.
+   That colour is doing real work: it is what makes a square holding a
+   portrait phone mockup and a square holding a landscape screenshot
+   look like the same kind of object. No border, no radius, no shadow.
 
-   THE TWO COLUMNS ARE REAL ELEMENTS, not a CSS multi-column. A run of
-   cards alternates left, right, left, right so a card's neighbour is
-   the card that follows it, and a full-width piece interrupts the run.
-   Below the phone breakpoint those wrappers go display:contents and
-   --i puts the cards back in source order -- see .dw-cols. */
+   THE CAPTION IS BELOW THE TILE, marked with the pixel glyph(s) of
+   whichever filters the piece answers to. `align-items: start` on the
+   grid stops a two-line caption from stretching its neighbours. */
 .dw-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(96px,12vh,140px) 40px clamp(60px,9vh,110px); }
 
 /* HERO */
@@ -1916,16 +1915,28 @@ section[id] { scroll-margin-top: 96px; }
 .dw-pill.is-on { background: #eaf4fd; border-color: #9fcdf0; font-weight: var(--weight-medium); }
 @media (hover: hover) { .dw-pill:hover { border-color: #c9ccd1; } .dw-pill.is-on:hover { border-color: #9fcdf0; } }
 
-/* WALL */
-.dw-wall { display: flex; flex-direction: column; gap: clamp(36px,5vh,56px); }
-.dw-cols { display: flex; align-items: flex-start; gap: 20px; }
-.dw-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(36px,5vh,56px); }
-.dw-wide { width: 100%; }
+/* WALL -- three equal squares to a row, and that is the whole layout.
+   Every tile is the same size whatever shape its artwork is, which is
+   the point of the grid: the art adapts to the frame, not the frame to
+   the art. `align-items: start` keeps a two-line caption from
+   stretching the tile above it. The column gap tracks the tile width
+   (the board has it at ~12% of a tile) rather than sitting at a fixed
+   pixel value that would look tight at 1440 and loose at 900. */
+.dw-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(20px, 3.6vw, 50px);
+  row-gap: clamp(26px, 2.8vw, 42px);
+}
+/* Two to a row before the phone layout: three squares across a tablet
+   leaves each one too small to read the work inside it. */
+@media (max-width: 1000px) { .dw-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* CARD */
 .dw-card { display: flex; flex-direction: column; min-width: 0; }
 .dw-cap {
-  display: flex; gap: 9px; margin: 0 0 11px;
+  display: flex; gap: 9px; margin: 11px 0 0;
   font-family: var(--font-family);
   font-size: var(--body-size); line-height: var(--body-line);
   font-weight: var(--weight-regular); letter-spacing: var(--body-tracking);
@@ -1937,42 +1948,26 @@ section[id] { scroll-margin-top: 96px; }
 .dw-cap-marks img { display: block; width: 11px; height: 11px; }
 .dw-cap-note { font-weight: var(--weight-medium); color: var(--color-headline); }
 
-/* FRAME -- a card's own ratio, with the art contained inside it, so
-   clicking through a set never changes the card's height even when the
-   graphics in it are different shapes. */
-.dw-frame {
+/* TILE -- a flat colour square with the art contained inside it.
+   No border, no radius, no shadow: the squares are colour fields, and
+   the only thing separating one from the next is the grid gap.
+   The padding is the board's own (~11px on a 207px tile). */
+.dw-tile {
   position: relative; display: block; width: 100%;
-  aspect-ratio: var(--ratio, 1);
-  margin: 0; padding: clamp(8px, 3.4%, 20px);
-  border: 1px solid #ececec; border-radius: 12px; background: #ffffff;
-  box-shadow: 0 2px 10px rgba(44,48,54,.05);
+  aspect-ratio: 1;
+  margin: 0; padding: 5.3%;
+  background: var(--bg, #f6f6f6);
   overflow: hidden;
 }
-/* A set's frame is a <button>; strip the UA chrome but keep the focus ring. */
-button.dw-frame { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
-/* the art reaches the frame's edges (the motion reel is specced that way) */
-.dw-frame.is-flush { padding: 0; }
-/* no frame at all: the full-width pieces are art on white */
-.dw-frame.is-bare { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+/* art that is the whole square rather than something sitting in it */
+.dw-tile.is-bleed { padding: 0; }
+.dw-tile.is-bleed .dw-art { object-fit: cover; }
 .dw-art { display: block; width: 100%; height: 100%; object-fit: contain; }
-@media (hover: hover) { button.dw-frame:hover { border-color: #d8dadd; } }
-
-/* SET INDICATOR -- the active graphic is a bar, the rest are stubs. */
-.dw-bar { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
-.dw-seg {
-  width: 13px; height: 4px; padding: 0; border: 0; border-radius: 2px;
-  background: #dcdfe3; cursor: pointer;
-  transition: width .25s ease, background-color .25s ease;
-}
-.dw-seg.is-on { width: 30px; background: #3F9FE5; }
-.dw-seg:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
-@media (hover: hover) { .dw-seg:hover { background: #c3c7cc; } .dw-seg.is-on:hover { background: #3F9FE5; } }
 
 /* Prototype overlay: the link always covers the frame so a tap works
    without hover; the dark wash and CTA are the pointer-device
    affordance. */
-.dw-proto { position: absolute; inset: 0; z-index: 20; display: block; border-radius: 12px; }
+.dw-proto { position: absolute; inset: 0; z-index: 20; display: block; }
 .dw-dark {
   position: absolute; inset: 0; background: #000; opacity: 0;
   border-radius: inherit; transition: opacity .3s ease-in-out;
@@ -2237,17 +2232,10 @@ button.dw-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px;
   .dw-hero { grid-template-columns: minmax(0,1fr); gap: 22px; }
   .dw-hero-art { max-width: 190px; }
 
-  /* ONE COLUMN, IN SOURCE ORDER. The two column wrappers stop
-     generating boxes, which promotes every card to a flex item of the
-     block itself, and --i (the card's position in the block before it
-     was dealt left/right) puts them back in the order they are written
-     in. Without the re-order a phone would read the whole left column
-     and then the whole right one. */
-  .dw-cols { flex-direction: column; gap: clamp(34px,5vh,46px); }
-  .dw-col { display: contents; }
-  .dw-slot { order: var(--i, 0); }
-
-  .dw-wall { gap: clamp(34px,5vh,46px); }
+  /* ONE COLUMN. The squares keep their shape and simply stack, which
+     is what the phone layout asks for -- a column of the same tiles,
+     not a different arrangement of them. */
+  .dw-wall { grid-template-columns: minmax(0, 1fr); row-gap: clamp(30px,5vh,44px); }
   .dw-pills { gap: 7px; }
   .dw-pill { padding: 6px 12px 6px 10px; }
 }

@@ -4,28 +4,33 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Lightbox from "./Lightbox";
 
 /**
- * The design wall: a two-column masonry of framed pieces, filterable by
- * category, where a piece that has more than one graphic is a SET the
- * reader clicks through.
+ * The design wall: a uniform grid of square tiles, filterable by category.
  *
- * What changed from the first grid, and why the shape of this file is
- * what it is:
+ * WHAT THIS LAYOUT IS, AND WHY IT REPLACED THE MASONRY
  *
- *   The caption moved ABOVE the frame and the separate title went away.
- *   One line of plain language does the work the title + blurb pair was
- *   doing, and reading it before the art rather than after is what the
- *   new design asks for.
+ *   Every piece now sits in a square of exactly the same size. The old
+ *   wall gave each card its own `ratio` and ran two alternating columns,
+ *   which meant the eye had to re-measure every card; the grid asks the
+ *   artwork to fit a fixed frame instead, so the page reads as one set
+ *   of work rather than a pile of different-shaped posters.
  *
- *   Every card used to be forced into one frame ratio (878x1444) with
- *   its art absolutely positioned inside by hand-measured percentages.
- *   Cards now carry their own `ratio` instead and the art is simply
- *   contained in it, so the wall reads as masonry and a new piece needs
- *   one number rather than four per graphic.
+ *   A tile is a flat colour with the art CONTAINED inside a small
+ *   padding. The colour is not decoration -- it is what makes a square
+ *   of a portrait phone mockup and a square of a landscape screenshot
+ *   look like the same object. Each `bg` below is sampled from the
+ *   reference, not guessed.
  *
- *   A set holds several graphics and shows one at a time. Only the
- *   visible one is in the DOM, which matters more than it sounds: this
- *   page now carries ~56MB of video across all its pieces, and the ones
- *   behind a set's other slides never load at all.
+ *   No border, no radius, no drop shadow. The old frame had all three;
+ *   the squares are meant to read as flat colour fields.
+ *
+ * ONE GRAPHIC PER PIECE
+ *
+ *   The previous wall let a card hold a SET you clicked through. That
+ *   is gone for now: each piece shows the single thumbnail that suits
+ *   the square. The other graphics are still in public/assets/wall and
+ *   are listed in `extras` so nothing is lost track of -- they are not
+ *   referenced by the render, and are waiting on the per-project page
+ *   that will eventually show them.
  */
 
 /* ---------------------------------------------------------------- types */
@@ -38,26 +43,32 @@ const CATS = {
 } as const;
 type Cat = keyof typeof CATS;
 
-type Slide = { src: string; alt: string; video?: boolean };
-
 type Card = {
   id: string;
-  /** the line above the frame */
+  /** the line under the square */
   caption: string;
-  /** second, emphasised line -- only the two live prototypes have one */
+  /** second, emphasised half of the caption -- the live prototypes only */
   note?: string;
+  /** order matters: the marks render in the order listed */
   cats: Cat[];
-  /** live prototype: gives the whole frame the hover-to-reveal CTA */
+  /** live prototype: gives the whole square the hover-to-reveal CTA */
   href?: string;
-  /** a full-width row of its own, which also breaks the two columns */
-  wide?: boolean;
-  /** no frame, border or padding -- the art is the card */
-  bare?: boolean;
-  /** art fills the frame corner to corner instead of sitting inside it */
-  flush?: boolean;
-  /** width / height of the frame box; the art is contained within it */
-  ratio: number;
-  slides: Slide[];
+  /** the square's flat colour, sampled from the reference board */
+  bg: string;
+  /** art covers the whole square instead of being contained in the padding */
+  bleed?: boolean;
+  /**
+   * Clip radius for art whose export has opaque corners. MP4 cannot
+   * carry transparency, so a rounded card exported to video arrives as
+   * a rounded card on a black field; clipping the element to the art's
+   * own radius is what keeps those corners off a coloured tile.
+   */
+  radius?: string;
+  src: string;
+  alt: string;
+  video?: boolean;
+  /** kept on file, not shown in this layout -- see the header comment */
+  extras?: string[];
 };
 
 /* ---------------------------------------------------------------- content */
@@ -67,121 +78,149 @@ const W = "/assets/wall";
 const CARDS: Card[] = [
   {
     id: "doze",
-    caption:
-      "Brand mockups for a fictional music festival project using Adobe Illustrator, Procreate, & Kittl",
+    caption: "Doze Brand Mockups",
     cats: ["brand"],
-    ratio: 1.1,
-    slides: [
-      // The reel leads: it is the piece of this set that moves, so it is
-      // what the card should be showing before anyone clicks.
-      { src: `${W}/doze-video.mp4`, alt: "Motion reel of the Doze cartons packed in ice", video: true },
-      { src: `${W}/doze-milk-carton-mockups.webp`, alt: "Four Doze x Blue Bottle Coffee cartons laid out on crushed ice" },
-      { src: `${W}/doze-rtd.webp`, alt: "Two Doze x Blue Bottle Coffee cartons, front and nutrition panel" },
-    ],
-  },
-  {
-    id: "design-interactive",
-    caption: "Motion design practice for my human-centered design club (made with Figma motion!)",
-    cats: ["motion"],
-    ratio: 0.75,
-    flush: true,
-    slides: [{ src: `${W}/design-interactive.mp4`, alt: "Motion prototype of the Design Interactive mobile app", video: true }],
+    bg: "#b1eaff",
+    src: `${W}/doze-video.mp4`,
+    alt: "Motion reel of the Doze x Blue Bottle Coffee cartons packed in ice",
+    video: true,
+    extras: [`${W}/doze-milk-carton-mockups.webp`, `${W}/doze-rtd.webp`],
   },
   {
     id: "cityscape",
-    caption: "I created a pixel cityscape for my footer (thanks Figma)!",
+    caption: "Pixel Cityscape",
     cats: ["brand"],
-    ratio: 0.89,
-    slides: [
-      { src: `${W}/cityscape-day.webp`, alt: "A pale blue pixel skyline under an orange sun, reflected in the water below" },
-      { src: `${W}/cityscape-night.webp`, alt: "The same pixel skyline at night under a crescent moon and stars" },
-    ],
+    bg: "#b1eaff",
+    src: `${W}/cityscape-day.webp`,
+    alt: "A pale blue pixel skyline under an orange sun, reflected in the water below",
+    extras: [`${W}/cityscape-night.webp`],
   },
   {
     id: "include",
-    caption: "Sticker designs for one of my university's tech x design clubs: #Include",
+    caption: "#Include",
     cats: ["brand"],
-    ratio: 1,
-    slides: [
-      { src: `${W}/include-computer-mascot.webp`, alt: "The #Include monitor mascot with a speech bubble reading #INCLUDE" },
-      { src: `${W}/include-sticker-sheet.webp`, alt: "The full #Include sticker sheet" },
-      { src: `${W}/include-lanyard-badge.webp`, alt: "An #Include lanyard badge" },
-      { src: `${W}/include-vip-pass-ticket.webp`, alt: "An #Include VIP pass ticket" },
-    ],
-  },
-  {
-    id: "thousand-words",
-    caption: "Motion Design Experiment with Claude",
-    cats: ["motion", "ai"],
-    wide: true,
-    bare: true,
-    ratio: 1.78,
-    slides: [{ src: `${W}/picture-thousand-words.mp4`, alt: "Polaroids scattered around the words 'A picture is a thousand words' sweep into a ring, pair off, then stack into a book", video: true }],
-  },
-  {
-    id: "ascii",
-    caption: "Experiment with ASCII Art",
-    cats: ["motion", "ai"],
-    ratio: 0.65,
-    slides: [
-      { src: `${W}/ascii-sunrise-blue.mp4`, alt: "The word SUNRISE drawn in a blue and sand coloured dot grid, resolving over a rising sun", video: true },
-      { src: `${W}/ascii-sunrise-pink.mp4`, alt: "The same SUNRISE dot drawing in pink and green", video: true },
+    bg: "#f6f6f6",
+    src: `${W}/include-computer-mascot.webp`,
+    alt: "The #Include monitor mascot with a speech bubble reading #INCLUDE",
+    extras: [
+      `${W}/include-sticker-sheet.webp`,
+      `${W}/include-lanyard-badge.webp`,
+      `${W}/include-vip-pass-ticket.webp`,
     ],
   },
   {
     id: "snapshoot",
-    caption: "Photo Booth inspired project designed on Figma & Claude.",
+    caption: "Snapshoot",
     note: "Click the image to play with the prototype!",
     cats: ["ai"],
     href: "https://snapshoot-one.vercel.app/",
-    ratio: 0.5,
-    slides: [{ src: `${W}/snapshoot-desktop.webp`, alt: "The Snapshoot home screen: a photo strip of friends and food over a paper texture, with a Snapshoot a pic button" }],
+    bg: "#bae499",
+    // the re-cornered card art, supplied as PNG with real transparency
+    src: `${W}/snapshoot-card.webp`,
+    alt: "The Snapshoot home screen: a photo strip of friends and food over a paper texture, with a Snapshoot a pic button",
   },
   {
-    id: "pixel-loader",
-    caption: "Loading animation built from the pixel motifs used across this site",
+    id: "design-interactive",
+    caption: "Motion Design Animation for Design Interactive",
     cats: ["motion"],
-    ratio: 1.33,
-    slides: [{ src: `${W}/pixel-loader.mp4`, alt: "A loading animation: four pixel-cluster diamonds turning in sequence above a caption cycling from Thinking to Generating to Complete", video: true }],
+    bg: "#2a2a2a",
+    bleed: true,
+    src: `${W}/design-interactive.mp4`,
+    alt: "Motion prototype of the Design Interactive mobile app",
+    video: true,
   },
   {
-    id: "hackdavis",
-    caption: "Concept designs for one of my university's hackathon!",
-    cats: ["brand"],
-    ratio: 0.82,
-    slides: [
-      { src: `${W}/hackdavis-stairs.webp`, alt: "HackDavis poster: the mascots on a flight of stairs under the HackDavis wordmark" },
-      { src: `${W}/hackdavis-crosswalk.webp`, alt: "HackDavis poster: the mascots waiting at a seaside crosswalk beside a HackDavis signpost" },
-    ],
-  },
-  {
-    id: "lavender",
-    caption: "Brand identity for a fictional coffee brand",
-    cats: ["brand"],
-    ratio: 0.45,
-    slides: [{ src: `${W}/lavender-desktop.webp`, alt: "The Lavender Field brand board: logo variations, colour palette, Poppins and Pacifico type specimens, a lavender pattern and a coffee bag mockup" }],
+    id: "sunrise",
+    caption: "Sunrise",
+    cats: ["ai", "motion"],
+    bg: "#ffbd93",
+    src: `${W}/sunrise-poster.webp`,
+    alt: "The word SUNRISE drawn in a blue and sand coloured dot grid over a rising sun",
+    extras: [`${W}/ascii-sunrise-blue.mp4`, `${W}/ascii-sunrise-pink.mp4`],
   },
   {
     id: "asmr-keyboard",
-    caption: "Keyboard with different themes (using Figma & Claude).",
+    caption: "ASMR Keyboard",
     note: "Click to play with the prototype!",
     cats: ["ai"],
     href: "https://asmr-keyboard.vercel.app",
-    ratio: 1.22,
-    slides: [{ src: `${W}/asmr-keyboard.webp`, alt: "A cream and sage green mechanical keyboard" }],
+    bg: "#f6f6f6",
+    src: `${W}/asmr-keyboard.webp`,
+    alt: "A cream and sage green mechanical keyboard",
   },
-  // Komorebi is off the wall for now, at your request. Its art is still
-  // in public/assets/wall (komorebi-desktop.webp, komorebi-mobile.webp);
-  // to bring it back, add a card here with ratio 0.66.
+  {
+    id: "lavender",
+    caption: "The Lavender Field",
+    cats: ["ai"],
+    bg: "#e4c3ff",
+    src: `${W}/lavender-desktop.webp`,
+    alt: "The Lavender Field brand board: logo variations, colour palette, type specimens and a coffee bag mockup",
+    extras: [`${W}/lavender-field-brand-board.webp`],
+  },
+  {
+    id: "flower-bubble",
+    caption: "Flower and Bubble Field (made with Figma Motion)",
+    cats: ["ai"],
+    bg: "#ffe490",
+    // 598x902 with ~35px rounded corners burnt in over black; the pair
+    // of percentages is that one radius expressed on each axis, so the
+    // corners come out circular rather than elliptical.
+    radius: "6% / 4%",
+    src: `${W}/flower-bubble.mp4`,
+    alt: "Flowers and soap bubbles drifting across a blue sky",
+    video: true,
+  },
+  {
+    id: "thousand-words",
+    caption: "A Picture is worth a thousand words",
+    cats: ["ai"],
+    bg: "#f6f6f6",
+    src: `${W}/picture-thousand-words.mp4`,
+    alt: "Polaroids scattered around the words 'A picture is a thousand words' sweep into a ring, pair off, then stack into a book",
+    video: true,
+  },
+  {
+    id: "hackdavis",
+    caption: "HackDavis Concept Art",
+    cats: ["brand"],
+    bg: "#9cf3e1",
+    src: `${W}/hackdavis-stairs.webp`,
+    alt: "HackDavis poster: the mascots on a flight of stairs under the HackDavis wordmark",
+    extras: [`${W}/hackdavis-crosswalk.webp`],
+  },
   {
     id: "font-finder",
     caption: "Figma Font Finder Concept",
     cats: ["ai"],
-    wide: true,
-    bare: true,
-    ratio: 1.82,
-    slides: [{ src: `${W}/font-finder.mp4`, alt: "A Figma file with a Find a Font assistant panel suggesting editorial sans serif typefaces", video: true }],
+    bg: "#393939",
+    src: `${W}/font-finder.mp4`,
+    alt: "A Figma file with a Find a Font assistant panel suggesting editorial sans serif typefaces",
+    video: true,
   },
+  {
+    id: "toggle-canvas",
+    caption: "Toggle Canvas",
+    note: "Click to play with the prototype!",
+    cats: ["ai"],
+    href: "https://toggle-canvas.vercel.app/",
+    bg: "#f6f6f6",
+    src: `${W}/toggle-canvas.mp4`,
+    alt: "A canvas of toggle switches reading 'To design is to decorate', flipping on and off",
+    video: true,
+  },
+  {
+    id: "liquid-glass",
+    caption: "Liquid Glass Carousel",
+    cats: ["ai"],
+    bg: "#ffffff",
+    bleed: true,
+    src: `${W}/liquid-glass.mp4`,
+    alt: "A carousel of cafe photographs sliding behind a liquid glass lens",
+    video: true,
+  },
+  // Off the wall for now, their files still in public/assets/wall:
+  //   pixel-loader.mp4, komorebi-desktop.webp, komorebi-mobile.webp,
+  //   video-editing.mp4, sachacks-*, doze-festival-logo.webp.
 ];
 
 /* ---------------------------------------------------------------- video */
@@ -189,14 +228,13 @@ const CARDS: Card[] = [
 /**
  * A video that does not exist until it is nearly on screen.
  *
- * Every piece on this wall used to mount its <video> at once with
- * preload="metadata". That is seven requests before the reader has
- * scrolled, against files that run to 17MB. The element here carries no
+ * Mounting every <video> at once is seven requests before the reader
+ * has scrolled, against files that run to 27MB. The element carries no
  * src until an IntersectionObserver says it is within a viewport of
- * being seen, and it is paused again when it leaves, so a wall of
- * autoplaying loops is not all decoding at the same time.
+ * being seen, and is paused again when it leaves, so a wall of
+ * autoplaying loops is never all decoding at the same time.
  */
-function LazyVideo({ src, alt, className }: { src: string; alt: string; className: string }) {
+function LazyVideo({ src, alt, className, style }: { src: string; alt: string; className: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
 
@@ -226,6 +264,7 @@ function LazyVideo({ src, alt, className }: { src: string; alt: string; classNam
     <video
       ref={ref}
       className={className}
+      style={style}
       {...(near ? { src } : {})}
       autoPlay
       loop
@@ -240,24 +279,38 @@ function LazyVideo({ src, alt, className }: { src: string; alt: string; classNam
 /* ---------------------------------------------------------------- card */
 
 function Piece({ c }: { c: Card }) {
-  const [i, setI] = useState(0);
-  const set = c.slides.length > 1;
-  const slide = c.slides[Math.min(i, c.slides.length - 1)];
-  const next = () => setI((n) => (n + 1) % c.slides.length);
+  const artStyle = c.radius ? ({ borderRadius: c.radius } as React.CSSProperties) : undefined;
 
-  const art = slide.video ? (
-    <LazyVideo key={slide.src} className="dw-art" src={slide.src} alt={slide.alt} />
+  const art = c.video ? (
+    <LazyVideo className="dw-art" src={c.src} alt={c.alt} style={artStyle} />
   ) : (
-    <img key={slide.src} className="dw-art" src={slide.src} alt={slide.alt} draggable={false} />
+    <img className="dw-art" src={c.src} alt={c.alt} style={artStyle} draggable={false} />
   );
-
-  const frameClass = ["dw-frame", c.bare ? "is-bare" : "", c.flush ? "is-flush" : ""]
-    .filter(Boolean)
-    .join(" ");
-  const frameStyle = { "--ratio": String(c.ratio) } as React.CSSProperties;
 
   return (
     <article className="dw-card">
+      <div
+        className={"dw-tile" + (c.bleed ? " is-bleed" : "")}
+        style={{ "--bg": c.bg } as React.CSSProperties}
+      >
+        {art}
+        {c.href ? (
+          <a
+            className="dw-proto"
+            href={c.href}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Try the ${c.caption} prototype`}
+          >
+            <span className="dw-dark" aria-hidden="true" />
+            <span className="dw-cta">
+              <img className="dw-cta-white" src={`${W}/snapshoot-cta-white.webp`} alt="" aria-hidden="true" draggable={false} />
+              <img className="dw-cta-blue" src={`${W}/snapshoot-cta-blue.webp`} alt="" aria-hidden="true" draggable={false} />
+            </span>
+          </a>
+        ) : null}
+      </div>
+
       <p className="dw-cap">
         <span className="dw-cap-marks" aria-hidden="true">
           {c.cats.map((k) => (
@@ -269,103 +322,16 @@ function Piece({ c }: { c: Card }) {
           {c.note ? <strong className="dw-cap-note"> {c.note}</strong> : null}
         </span>
       </p>
-
-      {/* A set's frame is a real button: it is the control that advances
-          the slide, so it has to be reachable by keyboard and announce
-          itself. A single-graphic card stays a plain div -- nothing to
-          press -- and a prototype card is covered by its own link. */}
-      {set ? (
-        <button
-          type="button"
-          className={frameClass}
-          style={frameStyle}
-          onClick={next}
-          aria-label={`Showing graphic ${i + 1} of ${c.slides.length} — press for the next one`}
-        >
-          {art}
-        </button>
-      ) : (
-        <div className={frameClass} style={frameStyle}>
-          {art}
-          {c.href ? (
-            <a
-              className="dw-proto"
-              href={c.href}
-              target="_blank"
-              rel="noopener"
-              aria-label={`Try the ${c.caption} prototype`}
-            >
-              <span className="dw-dark" aria-hidden="true" />
-              <span className="dw-cta">
-                <img className="dw-cta-white" src={`${W}/snapshoot-cta-white.webp`} alt="" aria-hidden="true" draggable={false} />
-                <img className="dw-cta-blue" src={`${W}/snapshoot-cta-blue.webp`} alt="" aria-hidden="true" draggable={false} />
-              </span>
-            </a>
-          ) : null}
-        </div>
-      )}
-
-      {set ? (
-        <div className="dw-bar" role="tablist" aria-label="Graphics in this set">
-          {c.slides.map((s, n) => (
-            <button
-              key={s.src}
-              type="button"
-              role="tab"
-              aria-selected={n === i}
-              aria-label={`Graphic ${n + 1} of ${c.slides.length}`}
-              className={"dw-seg" + (n === i ? " is-on" : "")}
-              onClick={() => setI(n)}
-            />
-          ))}
-        </div>
-      ) : null}
     </article>
   );
-}
-
-/* ---------------------------------------------------------------- layout */
-
-/** a card plus its position in the block, which is what `--i` restores */
-type Placed = { c: Card; i: number };
-type Block = { wide: Card } | { cols: [Placed[], Placed[]] };
-
-/**
- * Lay the filtered cards out as the design does: a full-width piece
- * interrupts the two columns and starts a fresh pair after it, and
- * within a run the cards alternate left, right, left, right.
- *
- * Alternating rather than filling one column then the other is what
- * keeps a card's neighbour the card that follows it. Below the phone
- * breakpoint the two column wrappers go display:contents and the cards
- * are re-ordered back into source order by `--i`; see .dw-cols.
- */
-function layout(cards: Card[]): Block[] {
-  const out: Block[] = [];
-  let run: Card[] = [];
-  const flush = () => {
-    if (!run.length) return;
-    const cols: [Placed[], Placed[]] = [[], []];
-    run.forEach((c, n) => cols[n % 2].push({ c, i: n }));
-    out.push({ cols });
-    run = [];
-  };
-  for (const c of cards) {
-    if (c.wide) {
-      flush();
-      out.push({ wide: c });
-    } else run.push(c);
-  }
-  flush();
-  return out;
 }
 
 /* ---------------------------------------------------------------- page */
 
 export default function DesignWallGrid() {
   const [filter, setFilter] = useState<Cat | "all">("all");
-  const blocks = useMemo(
-    () => layout(filter === "all" ? CARDS : CARDS.filter((c) => c.cats.includes(filter))),
+  const cards = useMemo(
+    () => (filter === "all" ? CARDS : CARDS.filter((c) => c.cats.includes(filter))),
     [filter]
   );
 
@@ -411,25 +377,9 @@ export default function DesignWallGrid() {
         </div>
 
         <div className="dw-wall">
-          {blocks.map((b, n) =>
-            "wide" in b ? (
-              <div key={b.wide.id} className="dw-wide">
-                <Piece c={b.wide} />
-              </div>
-            ) : (
-              <div key={n} className="dw-cols">
-                {b.cols.map((col, ci) => (
-                  <div key={ci} className="dw-col">
-                    {col.map(({ c, i }) => (
-                      <div key={c.id} className="dw-slot" style={{ "--i": i } as React.CSSProperties}>
-                        <Piece c={c} />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )
-          )}
+          {cards.map((c) => (
+            <Piece key={c.id} c={c} />
+          ))}
         </div>
       </div>
 
