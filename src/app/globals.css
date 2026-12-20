@@ -155,6 +155,12 @@
      Anything that would otherwise run to the right edge -- the content
      column, the footer's credit line -- stops here instead. */
   --fab-gutter: calc(66px + clamp(18px,2vw,30px) + 32px);
+  /* --fab-gutter with 9px of air instead of 32px. The launcher really
+     is 66px and really does sit clamp(18,2vw,30) off the edge, so the
+     95px footprint stays reserved -- only the generous margin beyond
+     it is given back. Used by the design wall, where every pixel taken
+     off the sides comes off the squares three times over. */
+  --dw-gutter: calc(66px + clamp(18px,2vw,30px) + 9px);
 }
 
 /* The column itself. Pages opt in with class="page-col"; anything that
@@ -1911,7 +1917,7 @@ section[id] { scroll-margin-top: 96px; }
   cursor: pointer;
   transition: background-color .2s ease, border-color .2s ease;
 }
-.dw-pill img { display: block; width: 13px; height: 13px; }
+.dw-pill svg { display: block; width: 15px; height: 15px; }
 .dw-pill.is-on { background: #eaf4fd; border-color: #9fcdf0; font-weight: var(--weight-medium); }
 @media (hover: hover) { .dw-pill:hover { border-color: #c9ccd1; } .dw-pill.is-on:hover { border-color: #9fcdf0; } }
 
@@ -1926,8 +1932,8 @@ section[id] { scroll-margin-top: 96px; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  column-gap: clamp(20px, 3.6vw, 50px);
-  row-gap: clamp(26px, 2.8vw, 42px);
+  column-gap: clamp(14px, 1.6vw, 24px);
+  row-gap: clamp(22px, 2.2vw, 34px);
 }
 /* Two to a row before the phone layout: three squares across a tablet
    leaves each one too small to read the work inside it. */
@@ -1944,8 +1950,8 @@ section[id] { scroll-margin-top: 96px; }
 }
 /* The marks sit on the first line's optical centre rather than its top,
    and never wrap with the words -- hence the fixed column. */
-.dw-cap-marks { flex: none; display: flex; gap: 3px; padding-top: .42em; }
-.dw-cap-marks img { display: block; width: 11px; height: 11px; }
+.dw-cap-marks { flex: none; display: flex; gap: 4px; padding-top: .3em; }
+.dw-cap-marks svg { display: block; width: 15px; height: 15px; }
 .dw-cap-note { font-weight: var(--weight-medium); color: var(--color-headline); }
 
 /* TILE -- a flat colour square with the art contained inside it.
@@ -1953,7 +1959,8 @@ section[id] { scroll-margin-top: 96px; }
    the only thing separating one from the next is the grid gap.
    The padding is the board's own (~11px on a 207px tile). */
 .dw-tile {
-  position: relative; display: block; width: 100%;
+  position: relative; display: flex; width: 100%;
+  align-items: center; justify-content: center;
   aspect-ratio: 1;
   margin: 0; padding: 5.3%;
   background: var(--bg, #f6f6f6);
@@ -1963,6 +1970,20 @@ section[id] { scroll-margin-top: 96px; }
 .dw-tile.is-bleed { padding: 0; }
 .dw-tile.is-bleed .dw-art { object-fit: cover; }
 .dw-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* THE ELEMENT IS SIZED TO THE MEDIA, not to the square.
+   `object-fit: contain` fits the picture inside a box that stays the
+   full square, so the element's corners sit out in the empty letterbox
+   bands and a border-radius there rounds nothing you can see -- the
+   media keeps its own square, and in the one case this exists for,
+   black, corners. Letting the box shrink to the media (auto sizes,
+   capped by the square) puts the element's edge on the art's edge, so
+   the clip lands where it was meant to. */
+.dw-art.is-exact {
+  width: auto; height: auto;
+  max-width: 100%; max-height: 100%;
+  object-fit: contain;
+}
 
 /* Prototype overlay: the link always covers the frame so a tap works
    without hover; the dark wash and CTA are the pointer-device
@@ -3216,6 +3237,13 @@ html.hb-open .hb-panel {
     padding-left: var(--fab-gutter);
     padding-right: var(--fab-gutter);
   }
+
+  /* The design wall pays for this reserve three times over: it is a
+     grid, so every pixel off the sides comes off each of the three
+     squares. The launcher's own 95px footprint still stays clear --
+     measured, the tiles end 9px short of it at 1440 -- but the 32px of
+     air past that is spent on the work instead. See --dw-gutter. */
+  .dw-wrap { padding-left: var(--dw-gutter); padding-right: var(--dw-gutter); }
 
   /* A CASE STUDY IS DELIBERATELY NOT IN THIS LIST. Its row is laid out
      with inline styles, so the clearance would have to go on the two

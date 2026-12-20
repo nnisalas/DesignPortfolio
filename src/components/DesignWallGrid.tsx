@@ -35,13 +35,36 @@ import Lightbox from "./Lightbox";
 
 /* ---------------------------------------------------------------- types */
 
-/** The three filters, and the pixel mark each one is drawn with. */
+/** The three filters, and the colour the pixel mark is drawn in. */
 const CATS = {
-  brand: { label: "Brand/Graphic", px: "/assets/px-green.webp" },
-  motion: { label: "Motion", px: "/assets/px-orange.webp" },
-  ai: { label: "AI Experiments", px: "/assets/px-yellow.webp" },
+  brand: { label: "Brand/Graphic", color: "#8bba6b" },
+  motion: { label: "Motion", color: "#f2a738" },
+  ai: { label: "AI Experiments", color: "#efca50" },
 } as const;
 type Cat = keyof typeof CATS;
+
+const ALL_COLOR = "#3f9fe5";
+
+/**
+ * The pixel mark, drawn upright.
+ *
+ * The px-*.webp files the rest of the site uses have the cross rotated
+ * about 20 degrees inside the image. Floating around a hero that reads
+ * as scatter; sitting at the head of a caption it reads as a bullet
+ * that has slipped. Drawing it here instead makes it square to the
+ * text, and makes it vector, so it can be sized up without going soft
+ * the way the 177px source would.
+ *
+ * The shape is the site's own: a 3x3 grid with the four edge-middle
+ * cells filled.
+ */
+function Mark({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 3 3" aria-hidden="true" focusable="false">
+      <path fill={color} d="M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z" />
+    </svg>
+  );
+}
 
 type Card = {
   id: string;
@@ -62,6 +85,13 @@ type Card = {
    * carry transparency, so a rounded card exported to video arrives as
    * a rounded card on a black field; clipping the element to the art's
    * own radius is what keeps those corners off a coloured tile.
+   *
+   * Setting this also switches the element off `object-fit: contain`.
+   * That had to change: contain letterboxes the media INSIDE a square
+   * element, so a radius on that element rounds the empty bands and
+   * leaves the media's own corners exactly as black as they were. The
+   * element is sized to the media instead (.dw-art.is-exact), which is
+   * what puts the clip on the art rather than around it.
    */
   radius?: string;
   src: string;
@@ -151,7 +181,7 @@ const CARDS: Card[] = [
   {
     id: "lavender",
     caption: "The Lavender Field",
-    cats: ["ai"],
+    cats: ["brand"],
     bg: "#e4c3ff",
     src: `${W}/lavender-desktop.webp`,
     alt: "The Lavender Field brand board: logo variations, colour palette, type specimens and a coffee bag mockup",
@@ -160,12 +190,25 @@ const CARDS: Card[] = [
   {
     id: "flower-bubble",
     caption: "Flower and Bubble Field (made with Figma Motion)",
-    cats: ["ai"],
+    cats: ["motion"],
     bg: "#ffe490",
-    // 598x902 with ~35px rounded corners burnt in over black; the pair
-    // of percentages is that one radius expressed on each axis, so the
-    // corners come out circular rather than elliptical.
-    radius: "6% / 4%",
+    // 598x902 with its rounded corners burnt in over black.
+    //
+    // Measured off a decoded frame, not off a Quick Look thumbnail --
+    // qlmanage rounds video thumbnails itself, and reading that gives
+    // you ITS corner rather than the file's. The real corner runs 36px
+    // along the top edge, but the profile is a squircle, not an arc:
+    // 8px down it still reaches 18px in, where a 36px circle would
+    // have closed to 13px. So a circular clip set to 36px leaves the
+    // black it was supposed to remove.
+    //
+    // 48px is the smallest circle that stays outside that squircle at
+    // every point along it. On a 598x902 box that is 8% of the width
+    // and 5.3% of the height -- the same radius expressed on each
+    // axis, so the corner comes out round rather than oval. See
+    // `radius` on the type for why the element has to be sized to the
+    // media before any of this bites.
+    radius: "8% / 5.3%",
     src: `${W}/flower-bubble.mp4`,
     alt: "Flowers and soap bubbles drifting across a blue sky",
     video: true,
@@ -218,8 +261,17 @@ const CARDS: Card[] = [
     alt: "A carousel of cafe photographs sliding behind a liquid glass lens",
     video: true,
   },
+  {
+    id: "pixel-loader",
+    caption: "Pixel Loader",
+    cats: ["motion"],
+    bg: "#f6f6f6",
+    src: `${W}/pixel-loader.mp4`,
+    alt: "A loading animation: four pixel-cluster diamonds turning in sequence above a caption cycling from Thinking to Generating to Complete",
+    video: true,
+  },
   // Off the wall for now, their files still in public/assets/wall:
-  //   pixel-loader.mp4, komorebi-desktop.webp, komorebi-mobile.webp,
+  //   komorebi-desktop.webp, komorebi-mobile.webp,
   //   video-editing.mp4, sachacks-*, doze-festival-logo.webp.
 ];
 
@@ -281,10 +333,11 @@ function LazyVideo({ src, alt, className, style }: { src: string; alt: string; c
 function Piece({ c }: { c: Card }) {
   const artStyle = c.radius ? ({ borderRadius: c.radius } as React.CSSProperties) : undefined;
 
+  const artClass = "dw-art" + (c.radius ? " is-exact" : "");
   const art = c.video ? (
-    <LazyVideo className="dw-art" src={c.src} alt={c.alt} style={artStyle} />
+    <LazyVideo className={artClass} src={c.src} alt={c.alt} style={artStyle} />
   ) : (
-    <img className="dw-art" src={c.src} alt={c.alt} style={artStyle} draggable={false} />
+    <img className={artClass} src={c.src} alt={c.alt} style={artStyle} draggable={false} />
   );
 
   return (
@@ -314,7 +367,7 @@ function Piece({ c }: { c: Card }) {
       <p className="dw-cap">
         <span className="dw-cap-marks" aria-hidden="true">
           {c.cats.map((k) => (
-            <img key={k} src={CATS[k].px} alt="" />
+            <Mark key={k} color={CATS[k].color} />
           ))}
         </span>
         <span>
@@ -335,9 +388,9 @@ export default function DesignWallGrid() {
     [filter]
   );
 
-  const pills: { key: Cat | "all"; label: string; px: string }[] = [
-    { key: "all", label: "All Works", px: "/assets/px-blue.webp" },
-    ...(Object.keys(CATS) as Cat[]).map((k) => ({ key: k, label: CATS[k].label, px: CATS[k].px })),
+  const pills: { key: Cat | "all"; label: string; color: string }[] = [
+    { key: "all", label: "All Works", color: ALL_COLOR },
+    ...(Object.keys(CATS) as Cat[]).map((k) => ({ key: k, label: CATS[k].label, color: CATS[k].color })),
   ];
 
   return (
@@ -370,7 +423,7 @@ export default function DesignWallGrid() {
               aria-pressed={filter === p.key}
               onClick={() => setFilter(p.key)}
             >
-              <img src={p.px} alt="" aria-hidden="true" />
+              <Mark color={p.color} />
               {p.label}
             </button>
           ))}
