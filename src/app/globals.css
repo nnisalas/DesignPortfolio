@@ -1966,6 +1966,11 @@ section[id] { scroll-margin-top: 96px; }
   background: var(--bg, #f6f6f6);
   overflow: hidden;
 }
+/* A square that opens the piece is a real button; strip the UA chrome
+   but keep the focus ring. */
+button.dw-tile { appearance: none; -webkit-appearance: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.dw-tile:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
+
 /* art that is the whole square rather than something sitting in it */
 .dw-tile.is-bleed { padding: 0; }
 .dw-tile.is-bleed .dw-art { object-fit: cover; }
@@ -2004,6 +2009,126 @@ section[id] { scroll-margin-top: 96px; }
   .dw-proto:hover .dw-cta { opacity: 1; }
   .dw-proto:hover .dw-cta-blue { opacity: 1; }
   .dw-proto:hover .dw-cta-white { opacity: 0; }
+}
+
+/* ================= THE PIECE, OPENED =================
+
+   A sheet over the page that stops at the rail rather than painting
+   over it: --rail-w is 0 until 1080, so `left` is 0 on the screens
+   that have no rail and exactly the rail's width on the ones that do.
+   That one expression is the whole responsive story, and it is why
+   the navigation stays readable beside an open piece.
+
+   The sheet is opaque, so it also hides HakoBot's launcher (z-index
+   44) without having to know about it. */
+.dwm {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  left: var(--rail-w, 0px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(56px, 7vh, 88px) clamp(20px, 4vw, 48px) clamp(28px, 5vh, 56px);
+  background: #ffffff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: dwmIn .18s ease-out both;
+}
+@keyframes dwmIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* The rail stays legible but steps back while a piece is open. */
+body.dwm-open .rail-nav { opacity: .45; transition: opacity .2s ease; }
+
+.dwm-x {
+  position: absolute;
+  top: clamp(18px, 3vh, 34px);
+  right: clamp(18px, 2.4vw, 40px);
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-headline);
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+.dwm-x svg { width: 22px; height: 22px; display: block; }
+.dwm-x:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 2px; }
+@media (hover: hover) { .dwm-x:hover { background: #f1f2f4; } }
+
+/* One column, the width of its own frame, centred in what is left of
+   the viewport beside the rail. */
+.dwm-col {
+  width: min(520px, 100%);
+  margin: auto;
+  display: flex; flex-direction: column;
+}
+
+.dwm-title {
+  display: flex; gap: 10px; margin: 0 0 var(--space-headline-to-body);
+  font-family: var(--font-family);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  line-height: 1.25;
+  font-weight: var(--weight-medium); letter-spacing: var(--headline-tracking);
+  color: var(--color-headline);
+}
+/* the marks ride the first line, and never wrap with the words */
+.dwm-title-marks { flex: none; display: flex; gap: 4px; padding-top: .36em; }
+.dwm-title-marks svg { display: block; width: 17px; height: 17px; }
+
+.dwm-body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--body-size); line-height: var(--body-line);
+  font-weight: var(--weight-regular); letter-spacing: var(--body-tracking);
+  color: var(--color-headline);
+}
+.dwm-hint { color: var(--color-body); opacity: .75; }
+
+/* SET INDICATOR -- the active graphic is a bar, the rest are stubs. */
+.dwm-bar { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
+.dwm-seg {
+  width: 13px; height: 5px; padding: 0; border: 0; border-radius: 3px;
+  background: #dcdfe3; cursor: pointer;
+  transition: width .25s ease, background-color .25s ease;
+}
+.dwm-seg.is-on { width: 32px; background: #3F9FE5; }
+.dwm-seg:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
+@media (hover: hover) { .dwm-seg:hover { background: #c3c7cc; } .dwm-seg.is-on:hover { background: #3F9FE5; } }
+
+/* The frame is the wall's square again, at reading size. */
+.dwm-frame {
+  position: relative; display: flex; width: 100%;
+  align-items: center; justify-content: center;
+  aspect-ratio: 1;
+  margin: 16px 0 0; padding: 5.3%;
+  background: var(--bg, #f6f6f6);
+  overflow: hidden;
+}
+.dwm-frame.is-bleed { padding: 0; }
+.dwm-frame.is-bleed .dw-art { object-fit: cover; }
+button.dwm-frame { appearance: none; -webkit-appearance: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+button.dwm-frame:focus-visible { outline: 2px solid #3F9FE5; outline-offset: 3px; }
+
+.dwm-meta {
+  display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 0 24px; margin: 22px 0 0;
+  font-family: var(--font-family);
+}
+.dwm-meta > div { display: contents; }
+.dwm-meta dt {
+  grid-row: 1;
+  font-size: var(--body-size); line-height: var(--body-line);
+  font-weight: var(--weight-medium); color: var(--color-headline);
+}
+.dwm-meta dd {
+  grid-row: 2; margin: 0;
+  font-size: var(--body-size); line-height: var(--body-line);
+  font-weight: var(--weight-regular); color: var(--color-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dwm { animation: none; }
+  .dwm-seg { transition: none; }
 }
 
 /* ================= STICKIES =================
