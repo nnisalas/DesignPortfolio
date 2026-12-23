@@ -2,7 +2,6 @@ import SubpageHeader from "@/components/SubpageHeader";
 import MusicSnippets from "@/components/MusicSnippets";
 import RevealText from "@/components/RevealText";
 import AboutCarousel from "@/components/AboutCarousel";
-import PolaroidStack, { type Pola } from "@/components/PolaroidStack";
 
 /* The icons beside each community name. Leave a field out and that icon
    renders as a plain glyph instead of a dead link. */
@@ -15,12 +14,7 @@ const LINKS: Record<string, { instagram?: string; site?: string }> = {
   hackdavis: { instagram: "https://www.instagram.com/hackdavis/" },
 };
 
-const P = "/assets/about/polaroids";
-
-/* Each pile is ordered front-to-back: the first entry is the card that
-   greets you, and it is the one the mockups put on top. The caption is
-   printed on the image itself, so it lives in the alt text here rather
-   than in markup. */
+type Shot = { src: string; alt: string; caption: string };
 
 const COMMUNITIES: {
   key: keyof typeof LINKS;
@@ -29,7 +23,8 @@ const COMMUNITIES: {
   /** Only Design Interactive shows the house icon in the mockups. */
   hasSite?: boolean;
   blurb: string;
-  photos: Pola[];
+  duo: [Shot, Shot];
+  wide: Shot;
 }[] = [
   {
     key: "di",
@@ -38,13 +33,23 @@ const COMMUNITIES: {
     hasSite: true,
     blurb:
       "I co-lead a 60-member program teaching and mentoring beginner designers in UI/UX & Figma fundamentals through weekly workshops!",
-    photos: [
-      { src: `${P}/di-exec.webp`, alt: 'The Design Interactive exec board posing together under a tree on campus, captioned "(Most of) Our Exec. Board!"' },
-      { src: `${P}/di-workshop.webp`, alt: 'Nathan and his co-lead Alyse running a workshop from the front of a classroom, captioned "Leading a workshop with my co-lead (Alyse)!"' },
-      { src: `${P}/di-community.webp`, alt: 'The whole Design Interactive cohort filling a lecture room, making a heart shape with their hands, captioned "The best design community ever"' },
-      { src: `${P}/di-fellowship.webp`, alt: 'The Design Interactive fellowship cohort in a classroom, two of them holding gold D and I balloons, captioned "My fellowship program members!"' },
-      { src: `${P}/di-cohort.webp`, alt: 'Five people holding certificates in front of a silver streamer backdrop, captioned "My wonderful cohort team that I led ;D"' },
+    duo: [
+      {
+        src: "/assets/about/di-exec.webp",
+        alt: "The Design Interactive exec board posing together under a tree on campus",
+        caption: "(Most of) Our Exec. Board!",
+      },
+      {
+        src: "/assets/about/di-workshop.webp",
+        alt: "Nathan and his co-lead Alyse running a workshop from the front of a classroom",
+        caption: "Leading a workshop with my co-lead (Alyse)!",
+      },
     ],
+    wide: {
+      src: "/assets/about/di-community.webp",
+      alt: "The whole Design Interactive cohort filling a lecture room, making a heart shape with their hands",
+      caption: "The best design community ever",
+    },
   },
   {
     key: "figma",
@@ -52,11 +57,23 @@ const COMMUNITIES: {
     logo: "/assets/about/logo-figma.webp",
     blurb:
       "As a Figma Campus Leader, with my co-leads, we plan and host events that bring design education and resources to students!",
-    photos: [
-      { src: `${P}/figma-coleads.webp`, alt: 'Nathan and his Figma co-leads around a dinner table of ramen, throwing peace signs, captioned "My Figma Co-Leads!"' },
-      { src: `${P}/figma-tabling.webp`, alt: "The Figma @ UCD table at the Tech Mixer, stocked with stickers and swag, captioned \u201CTabling at UCD\u2019s Tech Mixer\u201D" },
-      { src: `${P}/figma-fof.webp`, alt: 'A room full of students posing together, captioned "Friends of Figma (FoF) x Figma @ UCD Event!"' },
+    duo: [
+      {
+        src: "/assets/about/figma-coleads.webp",
+        alt: "Nathan and his Figma co-leads around a dinner table of ramen, throwing peace signs",
+        caption: "My Figma Co-Leads!",
+      },
+      {
+        src: "/assets/about/figma-tabling.webp",
+        alt: "The Figma @ UCD table at the Tech Mixer, stocked with stickers and swag",
+        caption: "Tabling at UCD's Tech Mixer",
+      },
     ],
+    wide: {
+      src: "/assets/about/figma-fof.webp",
+      alt: "A room full of students at the Friends of Figma x Figma @ UCD event",
+      caption: "Friends of Figma (FoF) x Figma @ UCD Event!",
+    },
   },
   {
     key: "hackdavis",
@@ -64,32 +81,70 @@ const COMMUNITIES: {
     logo: "/assets/about/logo-hackdavis.webp",
     blurb:
       "As Creative Director and Design Lead, I mentor design directors through structured syncs to prepare for UC Davis' annual hackathon!",
-    photos: [
-      { src: `${P}/hd-team.webp`, alt: 'The HackDavis design team crowded around a long dining-hall table, captioned "My Design Team!"' },
-      { src: `${P}/hd-arena.webp`, alt: 'The UC Davis arena filled with rows of hackers at work, captioned "HackDavis 2026!"' },
-      { src: `${P}/hd-group.webp`, alt: 'The full HackDavis organizing team on stage under a balloon arch, captioned "Stay Tuned for 2027!"' },
+    duo: [
+      {
+        src: "/assets/about/hd-team.webp",
+        alt: "The HackDavis design team crowded around a long dining-hall table",
+        caption: "My Design Team!",
+      },
+      {
+        src: "/assets/about/hd-arena.webp",
+        alt: "The UC Davis arena filled with rows of hackers at work during HackDavis",
+        caption: "HackDavis 2027!",
+      },
     ],
+    wide: {
+      src: "/assets/about/hd-group.webp",
+      alt: "The full HackDavis organizing team on stage under a balloon arch",
+      caption: "Stay Tuned for 2027!",
+    },
   },
 ];
 
-const FOOD: Pola[] = [
-  { src: `${P}/food-tadaima.webp`, alt: 'Katsu sandwiches and three iced drinks on a cafe table, captioned "Tadaima in SF!"' },
-  { src: `${P}/food-sohn-cafe.webp`, alt: 'Pastries, popcorn chicken and iced matcha spread across a wooden table, captioned "Sohn Cafe in SF!"' },
-  { src: `${P}/food-komeya.webp`, alt: 'Two bento boxes and iced drinks on a red picnic blanket, captioned "Komeya No Bento in SF!"' },
-  { src: `${P}/food-marnee-thai.webp`, alt: 'A spread of Thai dishes \u2014 noodles, curry and broccoli beef \u2014 across a table, captioned "Marnee Thai in SF!"' },
-  { src: `${P}/food-toast-in-town.webp`, alt: 'Avocado toast with chips, salsa and salad on a black plate, captioned "Toast In Town in Foster City!"' },
-  { src: `${P}/food-udessert.webp`, alt: 'Two bingsu desserts on brass trays, one mango and one ube, captioned "U:Dessert Story in SF!"' },
+const FOOD: Shot[] = [
+  {
+    src: "/assets/about/food-1.webp",
+    alt: "Two bento boxes and iced drinks on a red picnic blanket",
+    caption: "Komeya No Bento in SF!",
+  },
+  {
+    src: "/assets/about/food-2.webp",
+    alt: "A spread of Thai dishes — noodles, curry and broccoli beef — across a table",
+    caption: "Marnee Thai in SF!",
+  },
+  {
+    src: "/assets/about/food-3.webp",
+    alt: "Two bingsu desserts on brass trays, one mango and one ube",
+    caption: "U:Dessert Story in SF & Berkeley!",
+  },
 ];
 
-const FUN: Pola[] = [
-  { src: `${P}/fun-photobooth.webp`, alt: 'A six-frame photobooth strip of friends piling in with props, captioned "Photobooths anyone?"' },
-  { src: `${P}/fun-mahjong.webp`, alt: 'A mahjong wall built up on a wooden table mid-game, captioned "I love mahjong!"' },
-  { src: `${P}/fun-cafe-hopping.webp`, alt: 'Friends posing at a garden and outside a cafe called JANDii, captioned "Cafe hopping!"' },
-  { src: `${P}/fun-kbbq.webp`, alt: 'A big group crowded together at a Korean barbecue night, chopsticks up, captioned "KBBQ Night!"' },
-  { src: `${P}/fun-dogs.webp`, alt: 'Two small dogs on a cypress-lined trail, captioned "My dogs <3"' },
-  { src: `${P}/fun-pokemon.webp`, alt: 'Hands holding Snorlax and other Pokemon plushes in a shop, captioned "Pokemon...my childhood"' },
-  { src: `${P}/fun-chiikawa.webp`, alt: 'A Chiikawa plush held up on a cobbled street, captioned "I love Chiikawa!"' },
+const FUN: Shot[] = [
+  {
+    src: "/assets/about/fun-1.webp",
+    alt: "A six-frame photobooth strip of friends piling in with props",
+    caption: "Photobooths anyone?",
+  },
+  {
+    src: "/assets/about/fun-2.webp",
+    alt: "A mahjong wall built up on a wooden table mid-game",
+    caption: "I love mahjong!",
+  },
+  {
+    src: "/assets/about/fun-3.webp",
+    alt: "Friends posing at a garden and outside a cafe called JANDii",
+    caption: "Cafe hopping!",
+  },
 ];
+
+function Figure({ shot, ratio }: { shot: Shot; ratio: string }) {
+  return (
+    <figure className="ab-fig">
+      <img src={shot.src} alt={shot.alt} loading="lazy" style={{ aspectRatio: ratio }} />
+      <figcaption className="ab-cap">{shot.caption}</figcaption>
+    </figure>
+  );
+}
 
 function IconLink({ href, src, label }: { href?: string; src: string; label: string }) {
   const img = <img className="ab-ident-icon" src={src} alt="" />;
@@ -183,12 +238,18 @@ export default function AboutMe() {
                     )}
                   </p>
                   <p className="t-body" style={{ margin: 0, maxWidth: "var(--measure-display)" }}>
-                    {c.blurb} <strong>(click through each photo!)</strong>
+                    {c.blurb}
                   </p>
                 </div>
               </div>
 
-              <PolaroidStack photos={c.photos} label={c.name} variant="community" />
+              <div className="ab-duo">
+                <Figure shot={c.duo[0]} ratio="888 / 754" />
+                <Figure shot={c.duo[1]} ratio="1 / 1" />
+              </div>
+              <div className="ab-wide">
+                <Figure shot={c.wide} ratio="1670 / 602" />
+              </div>
             </div>
           ))}
         </AboutCarousel>
@@ -200,14 +261,22 @@ export default function AboutMe() {
               I believe food + cafes are the best thing to experience in life. Psst… you can follow me on Beli!
               @HakoBako
             </p>
-            <PolaroidStack photos={FOOD} label="Food and cafes" />
+            <div className="ab-trio">
+              {FOOD.map((s) => (
+                <Figure key={s.src} shot={s} ratio="545 / 656" />
+              ))}
+            </div>
           </div>
 
           <div>
             <p className="t-body ab-blurb">
               I also believe having fun with friends is the best thing to experience in life.
             </p>
-            <PolaroidStack photos={FUN} label="Fun with friends" />
+            <div className="ab-trio">
+              {FUN.map((s) => (
+                <Figure key={s.src} shot={s} ratio="545 / 656" />
+              ))}
+            </div>
           </div>
 
           <div>
