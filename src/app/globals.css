@@ -1635,31 +1635,103 @@ nav a:hover { color: #2f7ff0 !important; }
 .ab-ident-link { display: inline-flex; opacity: .85; transition: opacity .2s ease; }
 .ab-ident-link:hover { opacity: 1; }
 
-/* ---- picture grids ---- */
-.ab-duo {
-  display: grid;
-  grid-template-columns: minmax(0,888fr) minmax(0,754fr);
-  gap: clamp(14px,1.7vw,28px);
+/* ---- polaroid piles ----
+
+   The photos are exports: white frame, caption and drop shadow are all
+   inside the image, so there is no frame to build here and no caption
+   to style. What this does is arrange them -- scatter, depth, and the
+   travel when one is clicked to the back. See PolaroidStack.tsx.       */
+
+.ps-wrap { margin: clamp(10px,1.6vw,24px) 0 0; }
+
+.ps-stage {
+  position: relative;
+  height: var(--stage-h);
 }
-.ab-trio {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  gap: clamp(10px,1vw,16px);
+/* The spread is a multiple of --fan rather than a share of the card,
+   so a panorama and a square scatter by the same distance and the pile
+   stays a pile. It is a clamp, so the fan closes up on a phone where
+   there is no room to throw the cards about. */
+/* --card-h is a length, not a percentage of the stage, even though that
+   is what it means. A percentage would resolve against the card's own
+   box, and that box is content-sized -- a cycle, which the spec says to
+   treat as `none`. Measured: the community cards came out 644px tall
+   inside a 540px stage and spilled over the heading below. Lengths it
+   is, kept in step with --stage-h by hand. */
+.ps-stage.is-life {
+  --stage-h: clamp(370px, 42vw, 460px);
+  --card-w: min(286px, 48vw);
+  --card-h: clamp(286px, 33vw, 378px);
+  --fan: clamp(22px, 3.4vw, 46px);
 }
-.ab-wide { margin-top: clamp(14px,1.7vw,28px); }
-.ab-fig { margin: 0; }
-.ab-fig img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 4px; }
-.ab-cap {
-  margin-top: 12px;
-  font-family: var(--font-family);
-  font-size: var(--body-size);
-  line-height: var(--body-line);
-  font-weight: var(--weight-regular);
-  letter-spacing: var(--body-tracking);
-  /* Body, muted: a caption sits under the picture it names and should not
-     compete with the running copy beside it. Colour variation only -- no
-     new size or weight, the same move .t-label-accent makes. */
-  color: var(--color-label-muted);
+.ps-stage.is-community {
+  --stage-h: clamp(400px, 44vw, 560px);
+  --card-w: min(600px, 74vw);
+  --card-h: clamp(300px, 34vw, 440px);
+  --fan: clamp(26px, 5vw, 72px);
+}
+
+.ps-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform:
+    translate(calc(var(--x) * var(--fan)), calc(var(--y) * var(--fan)))
+    rotate(calc(var(--r) * 1deg))
+    scale(var(--s));
+  /* NO transition, on purpose. The slots do not move when the pile is
+     shuffled, so there is nothing to animate: the cards simply take
+     their new slot, and the pile looks the same shape either side of
+     the click with a different photo in front. z-index flips with
+     them for the same reason -- nothing is travelling, so nothing
+     needs it held back. */
+}
+
+/* The lift is on a wrapper rather than on .ps-card so that it can be
+   eased without the shuffle inheriting the easing. */
+.ps-lift {
+  display: block;
+  transition: transform .18s ease-out;
+}
+.ps-card img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: var(--card-w);
+  max-height: var(--card-h);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* The front card lifts under the cursor -- the only hint the pile is
+   something you can touch, since the design carries no arrows. */
+@media (hover: hover) {
+  .ps-stage:hover .ps-card[data-front="true"] .ps-lift { transform: translateY(-7px); }
+}
+
+/* Clicking anywhere on the pile deals the next card. The hit area is
+   the pile's own footprint, not the whole column: on a 1300px page the
+   stage is mostly white space, and white space should not be a button. */
+.ps-hit {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 200;
+  height: 100%;
+  width: min(100%, calc(var(--card-w) + var(--fan) * 5.5));
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.ps-hit:focus-visible { outline: 2px solid #3F9FE5; outline-offset: -6px; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-lift { transition: none; }
+  .ps-stage:hover .ps-card[data-front="true"] .ps-lift { transform: none; }
 }
 
 /* Desktop only: one set at a time. Below the breakpoint this rule is absent,
@@ -1678,7 +1750,23 @@ nav a:hover { color: #2f7ff0 !important; }
        column the headshot dwarfs the copy under it. */
     max-width: 440px;
   }
-  .ab-duo, .ab-trio { grid-template-columns: minmax(0,1fr); gap: clamp(18px,4vw,26px); }
+  /* A pile on a phone is the same pile with the throw dialled right
+     down. There is no room either side for a card to swing out, and a
+     card sliced off by the edge of the screen reads as broken rather
+     than scattered -- measured, the community pile ran from -12px to
+     399px across a 375px viewport. Rotation is what costs the width:
+     a 9.5deg card is a good 50px wider than it looks. */
+  .ps-stage.is-life {
+    --stage-h: clamp(300px, 86vw, 340px);
+    --card-w: min(200px, 54vw);
+    --fan: clamp(10px, 3.4vw, 14px);
+  }
+  .ps-stage.is-community {
+    --stage-h: clamp(300px, 88vw, 360px);
+    --card-w: min(240px, 64vw);
+    --card-h: clamp(230px, 62vw, 290px);
+    --fan: clamp(9px, 2.8vw, 16px);
+  }
   /* The blurb runs to four or five lines on a phone, so a centred logo
      floats in the middle of it; top-align it with the name instead. */
   .ab-ident { grid-template-columns: 48px minmax(0,1fr); column-gap: 14px; align-items: start; }
