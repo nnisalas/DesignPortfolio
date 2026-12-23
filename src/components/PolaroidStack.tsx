@@ -28,16 +28,21 @@ import { useState } from "react";
  *   and `top` moves on by one, so every card moves back a slot and the
  *   pile re-deals itself.
  *
- *   The re-deal is INSTANT, by request. The slots do not move, so the
- *   pile looks identical before and after -- the same scattered shape,
- *   with a different photo in the straight front slot. Nothing travels
- *   and nothing bounces, so there is no transition on .ps-card and no
- *   delay on its z-index: both just take their new value.
+ *   Nothing has to be animated by hand: the cards are already
+ *   transitioning to wherever their new slot is. The curve is an
+ *   ease-out that LANDS on the slot rather than carrying past it --
+ *   smooth, with no bounce at the end. Each photo sits in a wrapper so
+ *   the hover lift can be eased separately from that travel.
  *
- *   The one thing that is still eased is the hover lift, and that is
- *   why each photo has a wrapper around it. The lift lives on the
- *   wrapper and the scatter lives on the card, so the lift can have a
- *   transition without dragging the shuffle into one with it.
+ * THE ONE AWKWARD BIT
+ *
+ *   The card you click has to go from the front of the pile to the
+ *   back, and z-index cannot be eased -- it would snap behind the
+ *   others the instant you clicked, which reads as the card vanishing
+ *   rather than being tucked under. So z-index gets its own
+ *   transition with a delay: it holds the old value for 240ms while
+ *   the card is visibly travelling, then flips. You watch it move,
+ *   and then it is underneath.
  */
 
 export type Pola = {

@@ -1681,12 +1681,14 @@ nav a:hover { color: #2f7ff0 !important; }
     translate(calc(var(--x) * var(--fan)), calc(var(--y) * var(--fan)))
     rotate(calc(var(--r) * 1deg))
     scale(var(--s));
-  /* NO transition, on purpose. The slots do not move when the pile is
-     shuffled, so there is nothing to animate: the cards simply take
-     their new slot, and the pile looks the same shape either side of
-     the click with a different photo in front. z-index flips with
-     them for the same reason -- nothing is travelling, so nothing
-     needs it held back. */
+  /* The cards glide to their new slot, and the curve lands on it
+     rather than carrying past: an ease-out with its last control
+     point at 1, so there is no overshoot and no bounce at the end.
+     z-index gets its own line -- see the component for why it has to
+     lag the movement instead of flipping with it. */
+  transition:
+    transform .5s cubic-bezier(.22, .61, .36, 1),
+    z-index 1ms linear .24s;
 }
 
 /* The lift is on a wrapper rather than on .ps-card so that it can be
@@ -1730,7 +1732,7 @@ nav a:hover { color: #2f7ff0 !important; }
 .ps-hit:focus-visible { outline: 2px solid #3F9FE5; outline-offset: -6px; border-radius: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ps-lift { transition: none; }
+  .ps-card, .ps-lift { transition: none; }
   .ps-stage:hover .ps-card[data-front="true"] .ps-lift { transform: none; }
 }
 
