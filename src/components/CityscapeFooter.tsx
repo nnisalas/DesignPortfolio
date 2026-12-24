@@ -8,7 +8,7 @@ const RESUME_URL = "/resume.pdf";
 // Bumped by hand whenever a change goes out -- not auto-computed, since a
 // build-time Date() in a client component would drift/mismatch on hydration
 // once a visitor loads the page after the actual deploy.
-const LAST_UPDATED = "November 29, 2026";
+const LAST_UPDATED = "December 24, 2026";
 
 /* THE DAY/NIGHT COLOURS LIVE IN GLOBALS.CSS, not here, and they are keyed
    off the [data-night] attribute this component sets. They used to be two
